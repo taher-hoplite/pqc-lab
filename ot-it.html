@@ -41,12 +41,12 @@
   <div class="card"><div class="stat">2030</div><div class="stat-l">Échéance européenne pour les systèmes à haut risque et des mises à jour de firmware quantum-safe par défaut. Recommandation non contraignante.</div></div>
 </div>
 <div class="note retenir"><div class="nt">À retenir</div>
-<p>En OT, la question n'est pas seulement « quand migrer le chiffrement ? » mais « <strong>comment signer, vérifier et mettre à jour</strong> des équipements qui resteront vingt ans sur le terrain ? ». Les textes officiels que j'ai lus insistent davantage sur l'intégrité (mises à jour signées, accès distant) que sur la confidentialité à long terme.</p></div>
+<p>Le chantier tient autant à la façon de <strong>signer, vérifier et mettre à jour</strong> des équipements qui resteront vingt ans sur le terrain qu'au calendrier du chiffrement. Les textes officiels que j'ai lus insistent davantage sur l'intégrité (mises à jour signées, accès distant) que sur la confidentialité à long terme.</p></div>
 </section>
 
 <section>
-<h2 id="difference">Ce qui sépare vraiment l'OT de l'IT</h2>
-<p><abbr class="g" data-g="ot">OT</abbr> désigne les systèmes qui surveillent ou pilotent des processus physiques. La référence de base est le guide <strong>NIST SP 800-82 révision 3</strong> (septembre 2023). <span class="badge b-prim">source primaire</span></p>
+<h2 id="difference">Ce qui sépare l'OT de l'IT</h2>
+<p><abbr class="g" data-g="ot">OT</abbr> regroupe les systèmes qui surveillent ou pilotent des processus physiques. Le guide <strong>NIST SP 800-82 révision 3</strong> (septembre 2023) sert ici de référence de base. <span class="badge b-prim">source primaire</span></p>
 <div class="tw"><table style="min-width:600px">
 <thead><tr><th>Point</th><th>IT</th><th>OT</th></tr></thead>
 <tbody>
@@ -57,26 +57,26 @@
 <tr><td>Protocoles</td><td>TLS, SSH, HTTPS</td><td>Modbus, DNP3, OPC UA, PROFINET, EtherNet/IP, protocoles propriétaires</td></tr>
 </tbody><caption>Durée de vie, priorités et temps : NIST SP 800-82r3 (<a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-82r3.pdf">PDF</a>). Les autres lignes sont des généralités.</caption></table></div>
 <div class="lv2">
-<h3>Pourquoi on ne « patche » pas simplement</h3>
+<h3>Le patch impossible</h3>
 <ul>
-<li>Un arrêt peut coûter de la production, voire créer un risque pour des personnes. Les mises à jour attendent une fenêtre de maintenance.</li>
-<li>Un changement logiciel peut obliger à requalifier un équipement ou un système de sûreté.</li>
+<li>Un arrêt peut coûter de la production, voire créer un risque pour des personnes : les mises à jour attendent donc une fenêtre de maintenance.</li>
+<li>Un changement logiciel peut aussi obliger à requalifier un équipement ou un système de sûreté.</li>
 <li>Certains équipements n'ont plus de fournisseur, ou n'ont jamais prévu de mécanisme de mise à jour.</li>
 </ul>
-<div class="note verif"><div class="nt">À vérifier</div><p>Je n'ai pas trouvé de source primaire pour la durée de vie des relais de protection, ni pour les fenêtres de maintenance ou le rôle exact des systèmes instrumentés de sûreté (IEC 61508). Ce sont des généralités répandues, pas des faits sourcés ici.</p></div>
+<div class="note verif"><div class="nt">À vérifier</div><p>Aucune source primaire trouvée pour la durée de vie des relais de protection, les fenêtres de maintenance ou le rôle exact des systèmes instrumentés de sûreté (IEC 61508). Ces points relèvent de généralités répandues, non de faits sourcés ici.</p></div>
 </div>
 </section>
 
 <section>
-<h2 id="modele-purdue">Le modèle de Purdue : où se loge la cryptographie</h2>
-<p>Le modèle de Purdue (lié à ISA-95 / IEC 62264) découpe un système industriel en niveaux, du procédé physique à l'entreprise. Le NIST SP 800-82r3 le cite comme exemple d'architecture segmentée et recommande une <abbr class="g" data-g="dmz">DMZ</abbr> entre l'OT et l'entreprise. <span class="badge b-prim">primaire</span> Cliquez sur un niveau.</p>
+<h2 id="modele-purdue">Le modèle de Purdue</h2>
+<p>Le modèle de Purdue (lié à ISA-95 / IEC 62264) découpe un système industriel en niveaux, du procédé physique à l'entreprise. Le NIST SP 800-82r3 le cite comme exemple d'architecture segmentée et recommande d'installer une <abbr class="g" data-g="dmz">DMZ</abbr> entre l'OT et l'entreprise. <span class="badge b-prim">primaire</span> Cliquez sur un niveau.</p>
 <div id="purdue" class="purdue"><div class="pl"></div><div class="pd" aria-live="polite"></div></div>
-<div class="note piege"><div class="nt">Piège</div><p>Le niveau 3.5 (DMZ) ne fait pas partie du modèle d'origine ; il s'est imposé en pratique. Certains vendeurs affirment que Purdue est dépassé au profit des zones et conduits de l'IEC 62443 : <span class="badge b-ver">non vérifié</span>. Les colonnes « cryptographie » et « enjeu PQC » du schéma ci-dessus sont des synthèses indicatives, pas des citations.</p></div>
+<div class="note piege"><div class="nt">Piège</div><p>Le niveau 3.5 (DMZ) est absent du modèle d'origine et s'est imposé en pratique. Certains vendeurs affirment que Purdue est dépassé au profit des zones et conduits de l'IEC 62443 : <span class="badge b-ver">non vérifié</span>. Les colonnes « cryptographie » et « enjeu PQC » du schéma ci-dessus sont des synthèses indicatives, pas des citations.</p></div>
 </section>
 
 <section>
 <h2 id="protocoles">Les protocoles industriels et leur cryptographie</h2>
-<p>Ce tableau résume ce que j'ai pu vérifier. La dernière colonne est <strong>mon inférence</strong>, sauf pour OPC UA où une étude existe.</p>
+<p>Le tableau résume ce que j'ai pu vérifier. La dernière colonne relève de <strong>mon inférence</strong>, sauf pour OPC UA, qui a fait l'objet d'une étude.</p>
 <div class="tw"><table style="min-width:820px">
 <thead><tr><th>Protocole</th><th>Sécurité native</th><th>Cryptographie</th><th>Impact PQC probable (inférence)</th></tr></thead>
 <tbody>
@@ -88,23 +88,23 @@
 <tr><td>EtherNet/IP CIP Security</td><td>TLS pour les messages explicites, DTLS pour le cyclique, certificats X.509 gérés par un objet dédié.</td><td>TLS, DTLS, X.509. <a class="src" href="https://www.odva.org/?p=22">ODVA</a></td><td>Celui de TLS, DTLS et X.509.</td></tr>
 <tr><td>MQTT / Sparkplug</td><td colspan="3"><span class="badge b-ver">non recherché</span></td></tr>
 </tbody></table></div>
-<div class="note verif"><div class="nt">À vérifier</div><p>Plusieurs de ces lignes viennent d'extraits de pages résumés par l'outil de lecture, pas de lectures intégrales des spécifications (OPC UA, CIP Security, PROFINET). Les spécifications Modbus/TCP Security et OPC UA n'étaient pas lisibles dans mon environnement.</p></div>
+<div class="note verif"><div class="nt">À vérifier</div><p>Plusieurs lignes viennent d'extraits de pages résumés par l'outil de lecture, et non de lectures intégrales des spécifications (OPC UA, CIP Security, PROFINET). Les spécifications Modbus/TCP Security et OPC UA n'étaient pas lisibles dans mon environnement.</p></div>
 </section>
 
 <section>
-<h2 id="priorite">Confidentialité ou intégrité : quelle menace passe en premier ?</h2>
-<p>La menace « stocker maintenant, déchiffrer plus tard » (<abbr class="g" data-g="hndl">HNDL</abbr>) concerne la <strong>confidentialité</strong>. En OT, la valeur est souvent ailleurs : l'<strong>authenticité</strong> d'une commande ou d'un firmware. Que disent les sources ?</p>
+<h2 id="priorite">Confidentialité et intégrité</h2>
+<p>La menace « stocker maintenant, déchiffrer plus tard » (<abbr class="g" data-g="hndl">HNDL</abbr>) vise la <strong>confidentialité</strong>. En OT, la valeur se trouve souvent ailleurs, dans l'<strong>authenticité</strong> d'une commande ou d'un firmware. Voici ce qu'en disent les sources.</p>
 <div class="grid g3">
   <div class="card"><h4>Union européenne</h4><p>La feuille de route du 23 juin 2025 recommande de sécuriser tôt les mises à jour de logiciels et de firmware avec des signatures post-quantiques, et cite un cas à risque élevé : une transition de plus de 8 ans à fort impact, comme les mises à jour logicielles. Elle ne parle pas explicitement d'OT. <span class="badge b-prim">primaire</span></p></div>
   <div class="card"><h4>NCSC (Royaume-Uni)</h4><p>Jalons 2028 (découverte et plan), 2031 (migrations prioritaires), 2035 (tout). Pour l'OT : chemin moins clair, peu de produits attendus à court terme ; les données de terrain ont besoin d'intégrité, la confidentialité compte parfois moins ; les accès distants devront devenir quantum-safe. <a class="src" href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines">NCSC</a> <span class="badge b-sec">extrait résumé</span></p></div>
   <div class="card"><h4>CISA, NSA, NIST (août 2023)</h4><p>La fiche « Quantum-Readiness » demande de prioriser les systèmes à fort impact, les systèmes de contrôle industriels et ceux à besoin de confidentialité longue, et d'inventorier les signatures, y compris celles des mises à jour de firmware. <a class="src" href="https://www.cisa.gov/resources-tools/resources/quantum-readiness-migration-post-quantum-cryptography">CISA</a> <span class="badge b-prim">primaire</span></p></div>
 </div>
 <div class="note retenir"><div class="nt">Ma synthèse</div><p>Trois sources étayent l'idée que l'intégrité (signatures, accès distant, mises à jour) est un sujet prioritaire en OT. <strong>Aucune ne classe explicitement l'authenticité avant la confidentialité</strong>, et les mêmes textes gardent la confidentialité à long terme comme critère de risque élevé. C'est une lecture défendable, pas une position officielle. Je n'ai pas trouvé d'article qui argumente l'inverse spécifiquement pour l'OT.</p></div>
-<div class="lv2 note piege"><div class="nt">Raisonnement, pas une source</div><p>L'inégalité de Mosca (voir plus bas) ne couvre que la confidentialité. Pour un firmware, la menace est une <em>falsification en temps réel</em> une fois que l'ordinateur quantique existe, pas une collecte préalable. L'urgence vient alors de la durée pendant laquelle l'équipement continuera de faire confiance à une clé ancienne, et de la capacité à en changer.</p></div>
+<div class="lv2 note piege"><div class="nt">Un raisonnement</div><p>L'inégalité de Mosca (voir plus bas) ne couvre que la confidentialité. Pour un firmware, la menace est une <em>falsification en temps réel</em> une fois que l'ordinateur quantique existe, pas une collecte préalable. L'urgence vient alors de la durée pendant laquelle l'équipement continuera de faire confiance à une clé ancienne, et de la capacité à en changer.</p></div>
 </section>
 
 <section>
-<h2 id="horloge">Outils : l'horloge quantique</h2>
+<h2 id="horloge">L'horloge quantique</h2>
 <div class="tool" id="tool-mosca">
 <div class="tool-h"><h3>Inégalité de Mosca : x + y &gt; z ?</h3><span class="tag">Interactif</span></div>
 <p style="margin:0;color:var(--fg-3);font-size:.92rem">x = durée pendant laquelle la donnée doit rester confidentielle. y = durée de la migration. z = délai avant un ordinateur quantique pertinent. Si x + y &gt; z, vous êtes déjà exposé. Source : Mosca, IACR ePrint 2015/1075 <span class="badge b-prim">primaire</span> (je n'ai lu que le résumé ; la définition x, y, z est confirmée par des sources secondaires).</p>
@@ -124,12 +124,12 @@
 <div class="verdict mid" id="ms-verdict"></div>
 <div class="legend"><span><i style="background:var(--accent-2)"></i>migration (y)</span><span><i style="background:var(--accent)"></i>confidentialité (x), après la migration</span><span><i style="background:var(--bad)"></i>z : arrivée du quantique</span></div>
 </div>
-<p>Et z ? C'est l'inconnue. Quelques repères, tous <strong>incertains</strong> :</p>
+<p>Reste z, l'inconnue. Les repères disponibles sont tous <strong>incertains</strong> :</p>
 <ul>
 <li><strong>Global Risk Institute, édition 2025</strong> : 28 à 49 % de chances d'un ordinateur quantique cryptographiquement pertinent sous 10 ans, 51 à 70 % sous 15 ans (26 experts ; page de synthèse, rapport complet non lu). <a class="src" href="https://globalriskinstitute.org/publication/quantum-threat-timeline-report-2025b/">GRI</a> <span class="badge b-sec">secondaire</span></li>
 <li><strong>Gidney, mai 2025</strong> : factoriser RSA-2048 demanderait moins d'un million de qubits bruités pendant moins d'une semaine, contre 20 millions de qubits en 8 heures dans l'estimation de 2019, sous des hypothèses précises. <a class="src" href="https://arxiv.org/abs/2505.15917">arXiv 2505.15917</a> <span class="badge b-prim">primaire</span></li>
 </ul>
-<p class="lv2">Ces scénarios ne sont <strong>pas des prévisions</strong> : choisissez un z prudent plutôt qu'un z central quand l'enjeu est élevé.</p>
+<p class="lv2">Ces scénarios <strong>ne sont pas des prévisions</strong>. Quand l'enjeu est élevé, mieux vaut retenir un z prudent qu'un z central.</p>
 
 <div class="tool" id="tool-life">
 <div class="tool-h"><h3>Cycle de vie d'un équipement face aux jalons européens</h3><span class="tag">Interactif</span></div>
@@ -159,7 +159,7 @@
 <ul>
 <li>Un brouillon de l'IETF traite des signatures de firmware (ML-DSA, SLH-DSA, hash à état) pour dispositifs contraints et HSM. <a class="src" href="https://datatracker.ietf.org/doc/html/draft-ietf-pquip-pqc-hsm-constrained-01">IETF</a></li>
 <li>La feuille de route européenne parle d'une « voie de mise à niveau quantum-safe » : même un produit non migré devrait utiliser des signatures PQC pour ses routines de mise à jour.</li>
-<li>Passerelles ou DMZ qui terminent un TLS post-quantique devant des équipements qui ne migrent pas : piste plausible (voir Purdue, niveau 3.5), je n'ai pas de source qui la documente.</li>
+<li>Des passerelles ou DMZ pourraient terminer un TLS post-quantique devant les équipements qui ne migrent pas. La piste est plausible (voir Purdue, niveau 3.5), mais je n'ai pas de source qui la documente.</li>
 </ul>
 </div>
 </section>

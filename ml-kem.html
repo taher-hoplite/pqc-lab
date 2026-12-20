@@ -44,7 +44,7 @@
   <header class="pagehead">
     <div class="crumbs"><a href="index.html">Accueil</a> / <a href="crypto.html">Cryptographie</a> / ML-KEM</div>
     <h1>ML-KEM expliqué</h1>
-    <p class="lead">Comment deux personnes se mettent d'accord sur une clé secrète, même face à un ordinateur quantique : les trois opérations, le principe des équations bruitées, et une démonstration à manipuler.</p>
+    <p class="lead">Deux personnes qui ne se sont jamais rencontrées veulent partager une clé secrète sur un réseau que tout le monde peut écouter. ML-KEM, normalisé par le NIST, permet de le faire, même face à un ordinateur quantique.</p>
     <div class="meta"><span>Lecture : 10 à 20 min selon le niveau</span><span>La démonstration est un modèle jouet, expliqué comme tel</span></div>
   </header>
 </div>
@@ -55,18 +55,18 @@
 <div id="toc-m"></div>
 
 <section>
-<h2 id="probleme" style="margin-top:28px">À quoi sert ML-KEM</h2>
-<p>Pour chiffrer des données, on utilise un algorithme symétrique comme AES : rapide et sûr, mais il demande que les deux interlocuteurs possèdent <strong>la même clé</strong>. Reste à la leur faire parvenir, sur un réseau que tout le monde peut écouter.</p>
-<p>ML-KEM règle ce problème. C'est un <abbr class="g" data-g="kem">KEM</abbr> (<em>Key Encapsulation Mechanism</em>) : un mécanisme qui <strong>fabrique une clé secrète partagée</strong> à partir de la clé publique de l'un des deux. Il est décrit dans la norme <a class="src" href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203</a> du NIST.</p>
-<div class="note retenir"><div class="nt">À retenir</div><p>ML-KEM ne chiffre pas vos données : il sert uniquement à <strong>s'accorder sur une clé</strong>. Les données sont ensuite chiffrées avec AES. Et il ne signe rien : pour cela, il faut un autre algorithme (voir la dernière section).</p></div>
+<h2 id="probleme" style="margin-top:28px">Le problème de la clé</h2>
+<p>Pour chiffrer des données, on utilise un algorithme symétrique comme AES. Il est rapide et sûr, mais il exige que les deux interlocuteurs possèdent la même clé, qu'il faut encore leur faire parvenir sur un réseau que tout le monde peut écouter.</p>
+<p>ML-KEM répond à ce problème. C'est un <abbr class="g" data-g="kem">KEM</abbr> (<em>Key Encapsulation Mechanism</em>), un mécanisme qui fabrique une clé secrète partagée à partir de la clé publique de l'un des deux. Il est décrit dans la norme <a class="src" href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203</a> du NIST.</p>
+<div class="note retenir"><div class="nt">À retenir</div><p>ML-KEM ne chiffre pas vos données, qui le sont ensuite avec AES : il sert seulement à s'accorder sur une clé. Il ne signe rien non plus, ce qui relève d'un autre algorithme, présenté en fin de page.</p></div>
 <div class="lv2">
-<p>Pourquoi remplacer ce qui existe ? Les échanges de clés actuels (RSA, courbes elliptiques) tombent devant l'algorithme de Shor sur un ordinateur quantique assez puissant. Et un attaquant peut enregistrer le trafic chiffré dès aujourd'hui pour le déchiffrer plus tard (<abbr class="g" data-g="hndl">harvest now, decrypt later</abbr>). La page <a href="comprendre.html#casse">Comprendre la PQC</a> détaille ce que le quantique casse et ce qu'il épargne.</p>
+<p>Les échanges de clés actuels (RSA, courbes elliptiques) tombent devant l'algorithme de Shor, dès lors qu'on dispose d'un ordinateur quantique assez puissant. Un attaquant peut en outre enregistrer dès aujourd'hui le trafic chiffré pour le déchiffrer plus tard, ce que l'on appelle <abbr class="g" data-g="hndl">harvest now, decrypt later</abbr>). La page <a href="comprendre.html#casse">Comprendre la PQC</a> détaille ce que le quantique casse et ce qu'il épargne.</p>
 </div>
 </section>
 
 <section>
 <h2 id="operations">Les trois opérations</h2>
-<p>Un KEM comporte toujours trois opérations. Alice veut recevoir une clé, Bob la lui fait parvenir.</p>
+<p>Un KEM comporte trois opérations. Alice veut recevoir une clé, et Bob la lui fait parvenir.</p>
 <div class="proto" role="group" aria-label="Échange de clés entre Alice et Bob">
   <div class="who">Alice</div><div class="who"></div><div class="who">Bob</div>
 
@@ -82,24 +82,24 @@
   <div class="mid"><strong>même secret</strong><span>des deux côtés</span></div>
   <div class="box">Alice et Bob dérivent de ce secret une clé <strong>AES</strong> pour chiffrer la suite de leur échange.</div>
 </div>
-<p>Un espion qui écoute tout voit la clé publique et le chiffré. Pour retrouver le secret, il devrait résoudre un problème mathématique que l'on croit difficile même pour un ordinateur quantique. C'est le sujet de la section suivante.</p>
+<p>Un espion qui écoute tout voit la clé publique et le chiffré, mais pour retrouver le secret il lui faudrait résoudre un problème mathématique que l'on croit difficile même pour un ordinateur quantique. Ce problème est l'objet de la section suivante.</p>
 </section>
 
 <section>
-<h2 id="bruit">L'idée : un secret caché derrière du bruit</h2>
-<p>ML-KEM repose sur le problème <abbr class="g" data-g="lwe">LWE</abbr> (<em>Learning With Errors</em>). On publie des équations <em>presque</em> justes : chacune est faussée par une petite erreur aléatoire.</p>
-<p>Sans l'erreur, quelques équations suffisent pour retrouver les inconnues. Avec elle, les équations ne sont plus cohérentes, et avec des centaines d'inconnues, les retrouver devient extrêmement difficile. On compte sur cette difficulté, étudiée depuis plus de quinze ans : elle n'est pas démontrée, elle est le résultat d'un très grand nombre de tentatives d'attaque qui ont échoué.</p>
+<h2 id="bruit">Un secret caché dans le bruit</h2>
+<p>ML-KEM repose sur le problème <abbr class="g" data-g="lwe">LWE</abbr> (<em>Learning With Errors</em>). Le principe est de publier des équations presque justes, chacune faussée par une petite erreur aléatoire.</p>
+<p>Sans l'erreur, quelques équations suffisent pour retrouver les inconnues. Avec elle, les équations cessent d'être cohérentes entre elles, et dès qu'on compte des centaines d'inconnues, les retrouver devient extrêmement difficile. Cette difficulté est étudiée depuis plus de quinze ans. Elle n'est pas démontrée : on s'y fie parce qu'un très grand nombre de tentatives d'attaque ont échoué.</p>
 <ul>
-<li>Les <strong>inconnues</strong> forment la <strong>clé privée</strong>.</li>
-<li>Les <strong>équations bruitées</strong> forment la <strong>clé publique</strong>.</li>
-<li>Celui qui connaît les inconnues peut <strong>enlever la grosse partie du calcul</strong> : il ne reste qu'un petit bruit, qu'il élimine en arrondissant. Les autres n'ont pas cette possibilité.</li>
+<li>Les inconnues forment la clé privée.</li>
+<li>Les équations bruitées forment la clé publique.</li>
+<li>Celui qui connaît les inconnues peut retirer la grosse partie du calcul : il ne reste qu'un petit bruit, qu'il élimine en arrondissant. Les autres n'ont pas cette possibilité.</li>
 </ul>
-<p>La page <a href="comprendre.html#lwe">Comprendre la PQC</a> montre la difficulté du problème avec un secret à une seule dimension. La démonstration ci-dessous va plus loin : elle fait <em>chiffrer un bit</em>.</p>
+<p>La page <a href="comprendre.html#lwe">Comprendre la PQC</a> montre la difficulté du problème avec un secret à une seule dimension. La démonstration ci-dessous va plus loin, puisqu'elle chiffre un bit.</p>
 </section>
 
 <section>
-<h2 id="demo">À manipuler : un chiffrement jouet</h2>
-<p>Quatre inconnues, huit équations, des calculs modulo 97. Alice fabrique ses clés, Bob chiffre un bit avec la clé publique, Alice le retrouve avec la clé privée. Relancez plusieurs fois : les nombres changent, le résultat est toujours juste.</p>
+<h2 id="demo">Un chiffrement jouet</h2>
+<p>Le jouet compte quatre inconnues et huit équations, et tous les calculs se font modulo 97. Alice fabrique ses clés, Bob chiffre un bit avec la clé publique, Alice le retrouve avec la clé privée. On peut relancer plusieurs fois : les nombres changent, le résultat reste toujours juste.</p>
 
 <div class="tool" id="tool-mlkem">
 <div class="tool-h"><h3>kem --toy</h3><span class="tag">Interactif</span></div>
@@ -122,21 +122,21 @@
 <div id="mk-result" aria-live="polite"></div>
 </div>
 
-<div class="note piege"><div class="nt">Piège</div><p>Ce jouet <strong>n'a aucune sécurité</strong> : avec quatre inconnues, on retrouve la clé privée en quelques secondes. Il montre le principe (cacher un bit dans du bruit, le retrouver en arrondissant), pas les vrais paramètres. Il ne fabrique pas non plus une clé : il chiffre directement un bit.</p></div>
+<div class="note piege"><div class="nt">Piège</div><p>Ce jouet n'offre aucune sécurité : avec quatre inconnues, on retrouve la clé privée en quelques secondes. Il montre le principe, cacher un bit dans du bruit puis le retrouver en arrondissant, mais pas les vrais paramètres. Il ne fabrique pas non plus de clé : il chiffre directement un bit.</p></div>
 </section>
 
 <section>
-<h2 id="reel">Ce que le vrai ML-KEM change</h2>
+<h2 id="reel">Du jouet à la norme</h2>
 <ul>
-<li><strong>Des polynômes, pas des nombres seuls.</strong> On manipule des paquets de 256 coefficients, modulo <strong>q = 3329</strong>. Un seul chiffrement transporte ainsi 256 bits, soit un secret de 256 bits.</li>
-<li><strong>Des vecteurs de polynômes.</strong> Leur longueur k (2, 3 ou 4) fixe le niveau de sécurité : la clé privée d'ML-KEM-768 compte 3 × 256 = 768 coefficients.</li>
-<li><strong>Un secret aléatoire, pas un bit choisi.</strong> L'encapsulation tire elle-même le secret, puis le chiffre avec la clé publique.</li>
-<li><strong>Une vérification au déchiffrement</strong> qui protège contre les chiffrés modifiés.</li>
+<li>Au lieu de nombres seuls, on manipule des polynômes, des paquets de 256 coefficients modulo q = 3329. Un seul chiffrement transporte ainsi 256 bits, soit un secret de 256 bits.</li>
+<li>Ces polynômes sont réunis en vecteurs, dont la longueur k (2, 3 ou 4) fixe le niveau de sécurité : la clé privée d'ML-KEM-768 compte 3 × 256 = 768 coefficients.</li>
+<li>Le secret est aléatoire plutôt que choisi : l'encapsulation le tire elle-même, puis le chiffre avec la clé publique.</li>
+<li>Le déchiffrement comporte une vérification qui protège contre les chiffrés modifiés.</li>
 </ul>
 
 <div class="lv2">
-<h3>Les trois variantes et leurs tailles</h3>
-<p>La norme définit trois jeux de paramètres. Plus la catégorie est haute, plus les clés sont grosses.</p>
+<h3>Les trois variantes</h3>
+<p>La norme définit trois jeux de paramètres, et plus la catégorie est haute, plus les clés sont grosses.</p>
 <div class="tw"><table style="min-width:560px">
 <thead><tr><th>Variante</th><th class="n">Clé publique</th><th class="n">Clé privée</th><th class="n">Chiffré</th><th class="n">Catégorie NIST</th></tr></thead>
 <tbody>
@@ -144,7 +144,7 @@
 <tr><td>ML-KEM-768</td><td class="n">1 184</td><td class="n">2 400</td><td class="n">1 088</td><td class="n">3</td></tr>
 <tr><td>ML-KEM-1024</td><td class="n">1 568</td><td class="n">3 168</td><td class="n">1 568</td><td class="n">5</td></tr>
 </tbody><caption>Tailles en octets, valeurs de la FIPS 203 ; à recouper avec le document du NIST. Le secret partagé fait toujours 32 octets.</caption></table></div>
-<p>Pour comparer : une clé publique X25519 fait 32 octets. Ce coût compte surtout sur les liaisons radio et les objets contraints : l'<a href="iot.html#outil-tailles">explorateur de tailles</a> compte les trames nécessaires.</p>
+<p>À titre de comparaison, une clé publique X25519 fait 32 octets. Ce surcoût pèse surtout sur les liaisons radio et les objets contraints, et l'<a href="iot.html#outil-tailles">explorateur de tailles</a> compte les trames nécessaires.</p>
 </div>
 
 <div class="lv3">
@@ -157,35 +157,35 @@
 <tr><td>ML-KEM-1024</td><td class="n">4</td><td class="n">2</td><td class="n">2</td><td class="n">11</td><td class="n">5</td></tr>
 </tbody><caption>k : longueur des vecteurs ; η : taille du bruit (coefficients entre −η et +η) ; d<sub>u</sub>, d<sub>v</sub> : nombre de bits conservés à la compression du chiffré. Valeurs de la FIPS 203 ; à recouper avec le document du NIST.</caption></table></div>
 <ul>
-<li><strong>La <abbr class="g" data-g="ntt">NTT</abbr></strong> (transformée en nombres) rend la multiplication de polynômes rapide : c'est elle qui fait d'ML-KEM un algorithme efficace.</li>
-<li><strong>La compression</strong> des coefficients du chiffré réduit sa taille, au prix d'un peu de bruit supplémentaire que les paramètres absorbent.</li>
-<li><strong>Les fonctions de hachage</strong> (de la famille SHA-3) génèrent l'aléa à partir d'une graine et dérivent le secret final.</li>
-<li><strong>La transformation de Fujisaki-Okamoto.</strong> À la décapsulation, Alice <em>rechiffre</em> le secret obtenu et compare avec le chiffré reçu. Si les deux diffèrent, elle ne renvoie pas d'erreur : elle renvoie une valeur pseudo-aléatoire dérivée d'un secret de sa clé privée (rejet implicite), ce qui ne donne aucune information à un attaquant qui envoie des chiffrés modifiés.</li>
+<li>La <abbr class="g" data-g="ntt">NTT</abbr> (transformée en nombres) rend la multiplication de polynômes rapide, ce qui fait d'ML-KEM un algorithme efficace.</li>
+<li>La compression des coefficients du chiffré réduit sa taille, au prix d'un peu de bruit supplémentaire que les paramètres absorbent.</li>
+<li>Des fonctions de hachage (de la famille SHA-3) génèrent l'aléa à partir d'une graine et dérivent le secret final.</li>
+<li>Enfin, la transformation de Fujisaki-Okamoto : à la décapsulation, Alice <em>rechiffre</em> le secret obtenu et compare avec le chiffré reçu. Si les deux diffèrent, elle ne renvoie pas d'erreur mais une valeur pseudo-aléatoire dérivée d'un secret de sa clé privée (rejet implicite), ce qui ne donne aucune information à un attaquant qui envoie des chiffrés modifiés.</li>
 </ul>
-<div class="note piege"><div class="nt">Piège</div><p>Cette comparaison doit se faire <strong>en temps constant</strong>, sinon le temps de calcul trahit une information (voir la démonstration de <a href="comprendre.html#temps">fuite par le temps</a>). Des implémentations de Kyber, l'ancien nom d'ML-KEM, ont été vulnérables à des attaques de ce type. <span class="badge b-ver">à vérifier</span> Pour l'ordre de grandeur, la première attaque publique de ce genre date de 2024 (KyberSlash) ; je n'ai pas relu la source.</p></div>
+<div class="note piege"><div class="nt">Piège</div><p>Cette comparaison doit se faire en temps constant, faute de quoi le temps de calcul trahit une information (voir la démonstration de <a href="comprendre.html#temps">fuite par le temps</a>). Des implémentations de Kyber, l'ancien nom d'ML-KEM, ont été vulnérables à des attaques de ce type. <span class="badge b-ver">à vérifier</span> Pour l'ordre de grandeur, la première attaque publique de ce genre date de 2024 (KyberSlash) ; je n'ai pas relu la source.</p></div>
 </div>
 </section>
 
 <section>
-<h2 id="usages">Où on le rencontre</h2>
-<p>ML-KEM est déjà déployé, surtout en <strong>mode hybride</strong> avec X25519, pour que la clé reste protégée si l'un des deux algorithmes est un jour cassé. La page <a href="comprendre.html#hybride">Comprendre la PQC</a> montre pourquoi, avec les tailles réelles dans TLS.</p>
+<h2 id="usages">Les usages</h2>
+<p>ML-KEM est déjà déployé, le plus souvent en mode hybride avec X25519, de sorte que la clé reste protégée si l'un des deux algorithmes est un jour cassé. La page <a href="comprendre.html#hybride">Comprendre la PQC</a> montre pourquoi, avec les tailles réelles dans TLS.</p>
 <ul>
-<li><strong>TLS</strong> : le groupe hybride <code>X25519MLKEM768</code>, proposé par les principaux navigateurs et fournisseurs d'infrastructure.</li>
-<li><strong>SSH</strong> : OpenSSH propose un échange <code>mlkem768x25519-sha256</code>.</li>
-<li><strong>Messageries</strong> : Signal et iMessage ont ajouté un échange post-quantique à leurs protocoles.</li>
-<li><strong>Bibliothèques</strong> : OpenSSL (à partir de la 3.5), liboqs, Bouncy Castle, Go, entre autres.</li>
+<li>Dans TLS, on trouve le groupe hybride <code>X25519MLKEM768</code>, proposé par les principaux navigateurs et fournisseurs d'infrastructure.</li>
+<li>OpenSSH propose un échange <code>mlkem768x25519-sha256</code>.</li>
+<li>Signal et iMessage ont ajouté un échange post-quantique à leurs protocoles.</li>
+<li>Côté bibliothèques : OpenSSL (à partir de la 3.5), liboqs, Bouncy Castle, Go, entre autres.</li>
 </ul>
 <div class="note verif"><div class="nt">À vérifier</div><p>Cette liste vient de mes notes, sans source relue pour cette page. <span class="badge b-ver">à vérifier</span> Contrôlez la version et la date avant de citer un de ces usages.</p></div>
 </section>
 
 <section>
-<h2 id="signatures">Et les signatures ?</h2>
-<p>ML-KEM sert uniquement à <strong>échanger une clé</strong>. Pour prouver qu'un document ou un logiciel vient bien de vous, on utilise un autre algorithme, <strong>ML-DSA</strong> (norme FIPS 204), qui repose sur la même famille de problèmes bruités. Pour les signatures de firmware, on peut aussi utiliser des signatures à base de hachage : voir la page <a href="firmware.html">Firmware</a>.</p>
+<h2 id="signatures">Les signatures</h2>
+<p>ML-KEM sert uniquement à échanger une clé. Pour prouver qu'un document ou un logiciel vient bien de vous, on utilise un autre algorithme, <strong>ML-DSA</strong> (norme FIPS 204), qui repose sur la même famille de problèmes bruités. Les signatures de firmware peuvent aussi reposer sur le hachage, comme le montre la page <a href="firmware.html">Firmware</a>.</p>
 </section>
 
 <section>
 <h2 id="limites">Limites de cette page</h2>
-<div class="note verif"><div class="nt">À vérifier</div><p>La démonstration est un <strong>modèle jouet</strong> écrit pour illustrer une idée : ce n'est pas une implémentation d'ML-KEM et elle n'offre aucune sécurité. Les tailles et les paramètres sont ceux de la FIPS 203, recoupés avec l'explorateur de tailles de ce site, mais <strong>pas relus dans le document du NIST</strong> pour cette page. Les usages de la section « Où on le rencontre » ne sont pas sourcés. Cette page explique le fonctionnement ; elle ne décrit pas comment l'implémenter, ce qui viendra dans une page dédiée.</p></div>
+<div class="note verif"><div class="nt">À vérifier</div><p>La démonstration est un modèle jouet écrit pour illustrer une idée : ce n'est pas une implémentation d'ML-KEM et elle n'offre aucune sécurité. Les tailles et les paramètres sont ceux de la FIPS 203, recoupés avec l'explorateur de tailles de ce site, mais <strong>pas relus dans le document du NIST</strong> pour cette page. Les usages cités plus haut ne sont pas sourcés. Cette page explique le fonctionnement sans décrire l'implémentation, qui viendra dans une page dédiée.</p></div>
 </section>
 
 </article>
