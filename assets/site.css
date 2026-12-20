@@ -509,12 +509,23 @@ figcaption{color:var(--fg-3);font-size:.82rem;margin-top:8px}
 
 /* Lecture : texte courant en serif, ligne d'environ 66 caractères, interligne généreux */
 article p,article li,article .note p,article td,article dd{font-family:var(--serif)}
-article>p,article li,article .note p{font-size:1.17rem;line-height:1.72}
-article>p{margin:0 0 1.05em}
-article>p,article>ul,article>ol,article .note p,.lead{max-width:66ch}
+article>p,article :is(section,.lv2,.lv3,details)>p,article :is(section,.lv2,.lv3)>ul>li,article :is(section,.lv2,.lv3)>ol>li,article .note p{font-size:1.17rem;line-height:1.72}
+article>p,article :is(section,.lv2,.lv3,details)>p{margin:0 0 1.05em}
+article>p,article>ul,article>ol,article :is(section,.lv2,.lv3,details)>:is(p,ul,ol),article .note p,.lead{max-width:66ch}
 article h2{margin-top:2.4em;font-size:1.5rem}
 .lead{font-family:var(--serif);font-size:1.32rem;line-height:1.55;color:var(--fg)}
 
 /* Cartes : texte plus petit que le texte de lecture */
 article .card p,article .card li{font-size:.98rem;line-height:1.6;max-width:none}
 article .card h3{margin-bottom:6px}
+
+/* Titre et intro dans la colonne de lecture, à côté de l'arbre : une seule lecture continue */
+.page.has-rail{padding-top:28px}
+@media (min-width:760px){.page.has-rail{padding-top:44px}}
+.has-rail article>.pagehead{padding:0 0 18px}
+.has-rail article>.pagehead h1{font-size:clamp(1.8rem,4.2vw,2.5rem)}
+.has-rail article>.pagehead .lead{max-width:none}
+/* Texte justifié avec césure, comme dans un livre */
+@media (min-width:760px){
+  article>p,article :is(section,.lv2,.lv3,details)>p,article :is(section,.lv2,.lv3)>:is(ul,ol)>li,article .note p{text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+}

@@ -223,6 +223,11 @@
     body.classList.add('with-rail');
     pg.classList.remove('has-toc'); pg.classList.add('has-rail');
     pg.insertBefore(rail, art.parentNode === pg ? art : pg.firstChild);
+    var ph = document.querySelector('header.pagehead');
+    if (ph && art.parentNode === pg) {
+      var old = ph.parentNode; art.insertBefore(ph, art.firstChild);
+      if (old && old !== pg && !old.children.length) old.remove();
+    }
   }
 
   function buildSubnav() {
