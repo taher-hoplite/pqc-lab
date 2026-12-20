@@ -45,7 +45,7 @@
 </section>
 
 <section>
-<h2 id="difference">1. Ce qui sépare vraiment l'OT de l'IT</h2>
+<h2 id="difference">Ce qui sépare vraiment l'OT de l'IT</h2>
 <p><abbr class="g" data-g="ot">OT</abbr> désigne les systèmes qui surveillent ou pilotent des processus physiques. La référence de base est le guide <strong>NIST SP 800-82 révision 3</strong> (septembre 2023). <span class="badge b-prim">source primaire</span></p>
 <div class="tw"><table style="min-width:600px">
 <thead><tr><th>Point</th><th>IT</th><th>OT</th></tr></thead>
@@ -68,14 +68,14 @@
 </section>
 
 <section>
-<h2 id="modele-purdue">2. Le modèle de Purdue : où se loge la cryptographie</h2>
+<h2 id="modele-purdue">Le modèle de Purdue : où se loge la cryptographie</h2>
 <p>Le modèle de Purdue (lié à ISA-95 / IEC 62264) découpe un système industriel en niveaux, du procédé physique à l'entreprise. Le NIST SP 800-82r3 le cite comme exemple d'architecture segmentée et recommande une <abbr class="g" data-g="dmz">DMZ</abbr> entre l'OT et l'entreprise. <span class="badge b-prim">primaire</span> Cliquez sur un niveau.</p>
 <div id="purdue" class="purdue"><div class="pl"></div><div class="pd" aria-live="polite"></div></div>
 <div class="note piege"><div class="nt">Piège</div><p>Le niveau 3.5 (DMZ) ne fait pas partie du modèle d'origine ; il s'est imposé en pratique. Certains vendeurs affirment que Purdue est dépassé au profit des zones et conduits de l'IEC 62443 : <span class="badge b-ver">non vérifié</span>. Les colonnes « cryptographie » et « enjeu PQC » du schéma ci-dessus sont des synthèses indicatives, pas des citations.</p></div>
 </section>
 
 <section>
-<h2 id="protocoles">3. Les protocoles industriels et leur cryptographie</h2>
+<h2 id="protocoles">Les protocoles industriels et leur cryptographie</h2>
 <p>Ce tableau résume ce que j'ai pu vérifier. La dernière colonne est <strong>mon inférence</strong>, sauf pour OPC UA où une étude existe.</p>
 <div class="tw"><table style="min-width:820px">
 <thead><tr><th>Protocole</th><th>Sécurité native</th><th>Cryptographie</th><th>Impact PQC probable (inférence)</th></tr></thead>
@@ -92,7 +92,7 @@
 </section>
 
 <section>
-<h2 id="priorite">4. Confidentialité ou intégrité : quelle menace passe en premier ?</h2>
+<h2 id="priorite">Confidentialité ou intégrité : quelle menace passe en premier ?</h2>
 <p>La menace « stocker maintenant, déchiffrer plus tard » (<abbr class="g" data-g="hndl">HNDL</abbr>) concerne la <strong>confidentialité</strong>. En OT, la valeur est souvent ailleurs : l'<strong>authenticité</strong> d'une commande ou d'un firmware. Que disent les sources ?</p>
 <div class="grid g3">
   <div class="card"><h4>Union européenne</h4><p>La feuille de route du 23 juin 2025 recommande de sécuriser tôt les mises à jour de logiciels et de firmware avec des signatures post-quantiques, et cite un cas à risque élevé : une transition de plus de 8 ans à fort impact, comme les mises à jour logicielles. Elle ne parle pas explicitement d'OT. <span class="badge b-prim">primaire</span></p></div>
@@ -104,7 +104,7 @@
 </section>
 
 <section>
-<h2 id="horloge">5. Outils : l'horloge quantique</h2>
+<h2 id="horloge">Outils : l'horloge quantique</h2>
 <div class="tool" id="tool-mosca">
 <div class="tool-h"><h3>Inégalité de Mosca : x + y &gt; z ?</h3><span class="tag">Interactif</span></div>
 <p style="margin:0;color:var(--fg-3);font-size:.92rem">x = durée pendant laquelle la donnée doit rester confidentielle. y = durée de la migration. z = délai avant un ordinateur quantique pertinent. Si x + y &gt; z, vous êtes déjà exposé. Source : Mosca, IACR ePrint 2015/1075 <span class="badge b-prim">primaire</span> (je n'ai lu que le résumé ; la définition x, y, z est confirmée par des sources secondaires).</p>
@@ -147,7 +147,7 @@
 </section>
 
 <section>
-<h2 id="limites">6. Ce qui rend la migration difficile</h2>
+<h2 id="limites">Ce qui rend la migration difficile</h2>
 <div class="grid g2">
   <div class="card"><h4>Ressources</h4><p>La PQC demande plus de bande passante et de stockage que RSA ou ECC. Exemple cité : vérification de signature au démarrage sécurisé sur un Cortex-M0+ avec 32 Kio de RAM. <span class="badge b-sec">vendeur</span> Voir la page <a href="iot.html">objets contraints</a> pour les chiffres.</p></div>
   <div class="card"><h4>Cryptographie figée</h4><p>Un bootloader en ROM ou sans chemin de mise à jour sûr ne peut pas changer d'algorithme. <span class="badge b-sec">vendeur</span></p></div>
@@ -165,7 +165,7 @@
 </section>
 
 <section>
-<h2 id="reglementation">7. Le calendrier réglementaire européen</h2>
+<h2 id="reglementation">Le calendrier réglementaire européen</h2>
 <div class="tw"><table style="min-width:600px">
 <thead><tr><th>Texte</th><th>Dates et contenu</th><th>Confiance</th></tr></thead>
 <tbody>

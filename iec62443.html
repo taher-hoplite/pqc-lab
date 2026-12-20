@@ -46,7 +46,7 @@
 </section>
 
 <section>
-<h2 id="roles">1. Qui lit quelle partie</h2>
+<h2 id="roles">Qui lit quelle partie</h2>
 <p>La série s'adresse à trois acteurs. Le découpage ci-dessous est un repère général ; vérifiez-le sur le sommaire officiel.</p>
 <div class="grid g3">
   <div class="card"><h4>Exploitant (asset owner)</h4><p>Il possède et exploite l'installation. Il applique le programme de sécurité (<strong>2-1</strong>), gère les correctifs (<strong>2-3</strong>) et fait l'analyse de risque qui fixe zones et niveaux cibles (<strong>3-2</strong>).</p></div>
@@ -56,14 +56,14 @@
 </section>
 
 <section>
-<h2 id="carte">2. La carte de la série</h2>
+<h2 id="carte">La carte de la série</h2>
 <p>Quatre groupes, numérotés X-Y où X est le groupe. Cliquez sur une partie. Le nombre exact de documents varie de 9 à 14 selon les sources, et je n'ai pas trouvé d'inventaire officiel unique. Les titres et années des parties 1-1, 2-1 à 2-4, 3-1 à 3-3, 4-1 et 4-2 viennent de la <a href="https://www.isa.org/standards-and-publications/isa-standards/isa-iec-62443-series-of-standards">page de la série sur le site de l'ISA</a> <span class="badge b-prim">source primaire</span>.</p>
 <div class="tool" style="padding:16px"><div id="iec-map" class="im"><div class="im-list"></div><div class="im-det" aria-live="polite"></div></div></div>
 <div class="lv2 note verif"><div class="nt">À vérifier</div><p>Les parties 1-5 et 6-1 viennent de Wikipedia (source secondaire). Les parties 1-2, 1-3, 1-6 et 6-2 n'apparaissent pas comme publiées sur la page ISA : leur statut varie selon les sources. Les titres sont ceux de l'édition ISA, préfixés par « Security for industrial automation and control systems ».</p></div>
 </section>
 
 <section>
-<h2 id="fr">3. Les sept exigences fondamentales</h2>
+<h2 id="fr">Les sept exigences fondamentales</h2>
 <p>Toutes les exigences techniques de 3-3 (SR) et de 4-2 (CR) se rattachent à l'une de ces sept familles. Les intitulés viennent d'un livre blanc Cisco <span class="badge b-sec">secondaire</span>.</p>
 <div class="grid g3">
   <div class="card"><span class="chip k1">FR 1</span><h4 style="margin-top:8px">Identification et authentification</h4><p>Savoir qui ou quoi se connecte, et le prouver. Contient les SR 1.8 (certificats PKI) et SR 1.9 (robustesse de l'authentification à clé publique).</p></div>
@@ -77,7 +77,7 @@
 </section>
 
 <section>
-<h2 id="niveaux">4. Les niveaux de sécurité</h2>
+<h2 id="niveaux">Les niveaux de sécurité</h2>
 <p>Le niveau de sécurité (<abbr class="g" data-g="sl">SL</abbr>) mesure la force de l'attaquant que l'on cherche à contrer. Sélectionnez un niveau. Source : résumé de la série sur Wikipedia <span class="badge b-sec">secondaire</span>.</p>
 <div class="tool" id="sl-picker"><div class="seg" role="group" aria-label="Niveau de sécurité"><button type="button" data-sl="1">SL 1</button><button type="button" data-sl="2">SL 2</button><button type="button" data-sl="3">SL 3</button><button type="button" data-sl="4">SL 4</button></div><div class="sl-out" aria-live="polite"></div></div>
 <div class="note retenir"><div class="nt">À retenir</div><p>Un SL s'évalue <strong>par exigence technique</strong>, pas sur un produit en bloc. Une exigence comme SR 4.3 (cryptographie) doit être satisfaite pour tous les SL-C de 1 à 4, sans amélioration supplémentaire (guide PLCnext, secondaire).</p></div>
@@ -95,7 +95,7 @@
 </section>
 
 <section>
-<h2 id="zones">5. Zones et conduits</h2>
+<h2 id="zones">Zones et conduits</h2>
 <p>Une <abbr class="g" data-g="zone">zone</abbr> regroupe des actifs qui partagent les mêmes exigences de sécurité ; un <abbr class="g" data-g="conduit">conduit</abbr> est le canal qui relie deux zones et porte ses propres protections. L'analyse de risque de la partie 3-2 les définit et fixe un niveau cible par zone. <span class="badge b-sec">secondaire</span></p>
 <figure class="fig">
 <div class="zc" aria-label="Exemple illustratif de zones et de conduits">
@@ -123,7 +123,7 @@
 </section>
 
 <section>
-<h2 id="maturite">6. Maturité, développement sécurisé et certification</h2>
+<h2 id="maturite">Maturité, développement sécurisé et certification</h2>
 <div class="grid g2">
   <div class="card"><h4>Niveaux de maturité (ML 1 à 4)</h4><ul style="margin:6px 0 0">
     <li><strong>ML 1 Initial</strong> : développement souvent ad hoc.</li>
@@ -146,7 +146,7 @@
 </section>
 
 <section>
-<h2 id="crypto">7. La cryptographie dans l'IEC 62443</h2>
+<h2 id="crypto">La cryptographie dans l'IEC 62443</h2>
 <p>C'est la section qui compte pour la PQC. Les textes de 3-3 et 4-2 sont payants et je ne les ai pas lus. Voici ce que des sources secondaires en disent.</p>
 <div class="grid g2">
   <div class="card"><h4>SR 4.3, « Use of cryptography » (3-3, FR 4)</h4>
@@ -171,7 +171,7 @@
 </section>
 
 <section>
-<h2 id="affirmations">8. Affirmations de vendeurs : vrai ou faux ?</h2>
+<h2 id="affirmations">Affirmations de vendeurs : vrai ou faux ?</h2>
 <div class="tw"><table style="min-width:640px">
 <thead><tr><th>Affirmation</th><th>Verdict</th><th>Pourquoi</th></tr></thead>
 <tbody>
@@ -181,7 +181,7 @@
 </section>
 
 <section>
-<h2 id="droit">9. Lien avec le droit européen</h2>
+<h2 id="droit">Lien avec le droit européen</h2>
 <div class="grid g2">
 <div class="card"><h4>CRA : calendrier</h4><p>Entré en vigueur le 10/12/2024 ; organismes d'évaluation de la conformité à partir du 11/06/2026 ; obligations de signalement (art. 14) à partir du 11/09/2026 ; application générale le 11/12/2027. <a class="src" href="https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX:32024R2847">EUR-Lex</a> <span class="badge b-prim">primaire</span></p></div>
 <div class="card"><h4>Normes harmonisées</h4><p>Un commentaire de juillet 2026 sur la demande de normalisation M/606 indique : série horizontale EN 40000, série verticale prEN 50770 qui s'appuie sur l'IEC 62443 sans que plusieurs de ses parties soient forcément citées au Journal officiel ; aucune norme harmonisée du CRA n'y était citée. Statut de 4-1 et 4-2 vis-à-vis du CRA : <span class="badge b-ver">non trouvé</span> <span class="badge b-sec">site non officiel</span></p></div>
@@ -190,7 +190,7 @@
 </section>
 
 <section>
-<h2 id="acces">10. Accéder au texte</h2>
+<h2 id="acces">Accéder au texte</h2>
 <ul>
 <li>Les normes sont <strong>payantes</strong> : PDF vendus par l'ISA (avec un lot remisé hors 2-4), par l'IEC et par l'AFNOR. <span class="badge b-prim">ISA</span> Je n'ai pas vérifié les prix ni l'AFNOR.</li>
 <li>Les membres de l'ISA peuvent consulter la plupart des normes en lecture seule sur Pub Hub, sauf les adoptions IEC identiques.</li>

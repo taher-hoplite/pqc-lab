@@ -46,7 +46,7 @@
 </section>
 
 <section>
-<h2 id="cbom">1. Qu'est-ce qu'un CBOM ?</h2>
+<h2 id="cbom">Qu'est-ce qu'un CBOM ?</h2>
 <p>CBOM signifie <em>Cryptographic Bill of Materials</em> : la nomenclature des actifs cryptographiques d'un système, par analogie avec la nomenclature logicielle (SBOM). Son format de référence est une extension de <strong>CycloneDX</strong> : un composant de type <code>cryptographic-asset</code>, décrit par un bloc <code>cryptoProperties</code>. <a class="src" href="https://cyclonedx.org/capabilities/cbom/">CycloneDX</a> <span class="badge b-prim">source primaire</span></p>
 <div class="tw"><table style="min-width:600px">
 <thead><tr><th>Version</th><th>Ce qu'elle apporte</th><th>Source</th></tr></thead>
@@ -86,19 +86,19 @@
 </section>
 
 <section>
-<h2 id="decouverte">2. Comment découvre-t-on les usages cryptographiques ?</h2>
+<h2 id="decouverte">Comment découvre-t-on les usages cryptographiques ?</h2>
 <p>Aucune méthode ne voit tout. Chacune regarde un endroit différent, et rate ce que les autres voient. Choisissez une approche.</p>
 <div class="tool" id="tool-disc">
 <div class="tool-h"><h3>discover --method</h3><span class="tag">Interactif</span></div>
 <div class="tabs" role="group" aria-label="Méthode de découverte" id="disc-tabs" style="margin-top:0"></div>
 <div id="disc-out"></div>
 </div>
-<div class="note verif"><div class="nt">À vérifier</div><p>Ce tableau d'approches est <strong>ma synthèse</strong> : les sources citées ne l'énoncent pas telle quelle, et je n'ai pas cherché de source primaire pour chaque outil d'exemple. L'idée que le trafic réseau ne voit pas la cryptographie « au repos » ou interne, ou que les scanners de code manquent les arguments calculés à l'exécution, est confirmée par les limites de l'article de Näther et Hirsch (voir section 4).</p></div>
+<div class="note verif"><div class="nt">À vérifier</div><p>Ce tableau d'approches est <strong>ma synthèse</strong> : les sources citées ne l'énoncent pas telle quelle, et je n'ai pas cherché de source primaire pour chaque outil d'exemple. L'idée que le trafic réseau ne voit pas la cryptographie « au repos » ou interne, ou que les scanners de code manquent les arguments calculés à l'exécution, est confirmée par les limites de l'article de Näther et Hirsch (voir <a href="#recherche">Ce que dit la recherche</a>).</p></div>
 <p>Les directives américaines demandent de chercher les algorithmes vulnérables dans trois zones : les <strong>protocoles réseau</strong>, les <strong>applications et bibliothèques</strong> (y compris le firmware et les mises à jour), et les <strong>dépendances du pipeline CI/CD</strong>. <a class="src" href="https://www.nccoe.nist.gov/sites/default/files/2023-08/quantum-readiness-fact-sheet.pdf">CISA, NSA, NIST 2023</a> <span class="badge b-prim">source primaire</span></p>
 </section>
 
 <section>
-<h2 id="outils">3. Les outils existants</h2>
+<h2 id="outils">Les outils existants</h2>
 <p>Licences et langages relevés sur les dépôts GitHub eux-mêmes <span class="badge b-prim">source primaire</span>. Je n'ai pas vérifié les produits commerciaux (Keyfactor, SandboxAQ).</p>
 <div class="tw"><table style="min-width:760px">
 <thead><tr><th>Outil</th><th>Rôle</th><th>Licence</th><th>Langage</th></tr></thead>
@@ -117,7 +117,7 @@
 </section>
 
 <section>
-<h2 id="recherche">4. Ce que dit la recherche</h2>
+<h2 id="recherche">Ce que dit la recherche</h2>
 
 <div class="card"><h3>« Hidden Ciphers and Where to Find Them »</h3>
 <p>Christian Näther et Eduard Hirsch, arXiv 2608.04857 (soumis le 5 août 2026), annoncé comme accepté à ICICS 2026. <a class="src" href="https://arxiv.org/abs/2608.04857">arXiv</a> <span class="badge b-prim">source primaire</span></p>
@@ -140,7 +140,7 @@
 </section>
 
 <section>
-<h2 id="cadre">5. Ce que disent les textes officiels</h2>
+<h2 id="cadre">Ce que disent les textes officiels</h2>
 <div class="tw"><table style="min-width:640px">
 <thead><tr><th>Source</th><th>Ce qu'elle demande</th><th>Confiance</th></tr></thead>
 <tbody>
@@ -155,7 +155,7 @@
 </section>
 
 <section>
-<h2 id="ouvert">6. Les problèmes encore ouverts</h2>
+<h2 id="ouvert">Les problèmes encore ouverts</h2>
 <div class="grid g2">
   <div class="card"><h4>Les faux négatifs</h4><p>Rappel de 0,66 pour Crypsy sur Cryben, 11 faiblesses sur 15 pour Cryptoscope sur CamBench, couverture limitée en langages et en formats. <span class="badge b-prim">primaire</span></p></div>
   <div class="card"><h4>La cryptographie embarquée ou propriétaire</h4><p>Non détectable par les outils selon la CISA, d'où la demande de listes aux fournisseurs. <span class="badge b-prim">primaire</span></p></div>

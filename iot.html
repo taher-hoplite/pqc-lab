@@ -48,7 +48,7 @@
 </section>
 
 <section>
-<h2 id="classes">1. Ce qu'on appelle « contraint »</h2>
+<h2 id="classes">Ce qu'on appelle « contraint »</h2>
 <p>La RFC 7228 classe les dispositifs contraints en trois catégories d'ordre de grandeur, pas en frontières strictes <a class="src" href="https://www.rfc-editor.org/rfc/rfc7228.html">RFC 7228</a> <span class="badge b-prim">source primaire</span>.</p>
 <div class="tw"><table>
 <thead><tr><th>Classe</th><th class="n">RAM</th><th class="n">Flash</th><th>Ce que ça permet</th></tr></thead>
@@ -57,12 +57,12 @@
 <tr><td>Classe 1</td><td class="n">≈ 10 KiB</td><td class="n">≈ 100 KiB</td><td>Peut parler CoAP et une sécurité légère ; hors de portée d'un TLS classique complet.</td></tr>
 <tr><td>Classe 2</td><td class="n">≈ 50 KiB</td><td class="n">≈ 250 KiB</td><td>Pile protocolaire plus complète, mais les ressources restent comptées.</td></tr>
 </tbody></table></div>
-<p class="lv2">Un microcontrôleur Cortex-M4 courant, qui sert de référence aux benchmarks de la section 5, dispose typiquement de quelques dizaines à quelques centaines de KiB de RAM : il est donc plus riche qu'un capteur de classe 1. Beaucoup de produits de masse choisissent pourtant la classe 1 pour le coût et la consommation.</p>
+<p class="lv2">Un microcontrôleur Cortex-M4 courant, qui sert de référence aux benchmarks de la section « Temps, pile et code sur Cortex-M4 », dispose typiquement de quelques dizaines à quelques centaines de KiB de RAM : il est donc plus riche qu'un capteur de classe 1. Beaucoup de produits de masse choisissent pourtant la classe 1 pour le coût et la consommation.</p>
 <div class="note piege lv2"><div class="nt">Piège</div><p>Les benchmarks publiés tournent presque toujours sur un MCU de développement confortable. Sur un composant de classe 1 déployé à des millions d'exemplaires, la même implémentation peut ne pas tenir. Demandez toujours la <em>pile</em>, pas seulement les cycles.</p></div>
 </section>
 
 <section>
-<h2 id="tailles">2. Combien d'octets ?</h2>
+<h2 id="tailles">Combien d'octets ?</h2>
 <p>Voici les tailles de référence, en octets. Les valeurs ML-KEM, ML-DSA et SLH-DSA viennent des tables des RFC de l'IETF qui reprennent les FIPS 203, 204 et 205. <span class="badge b-prim">source primaire via IETF</span></p>
 <div class="tw"><table id="sizes-table" style="min-width:560px">
 <thead><tr><th>Algorithme</th><th>Type</th><th class="n">Clé publique</th><th class="n">Clé secrète</th><th class="n">Chiffré / signature</th></tr></thead>
@@ -85,7 +85,7 @@
 </section>
 
 <section>
-<h2 id="liens">3. Les liens radio : l'autre moitié du problème</h2>
+<h2 id="liens">Les liens radio : l'autre moitié du problème</h2>
 <div class="tw"><table style="min-width:620px">
 <thead><tr><th>Lien</th><th class="n">Charge utile typique</th><th>Source et réserve</th></tr></thead>
 <tbody>
@@ -100,7 +100,7 @@
 </section>
 
 <section>
-<h2 id="outil-tailles">4. Outil : combien de trames pour un handshake ?</h2>
+<h2 id="outil-tailles">Outil : combien de trames pour un handshake ?</h2>
 <div class="tool" id="tool-sizes">
 <div class="tool-h"><h3>Explorateur de tailles et de fragmentation</h3><span class="tag">Interactif</span></div>
 <p class="sub" style="color:var(--fg-3);margin:0">Choisissez un KEM, une signature, une chaîne de certificats et un lien radio. L'outil additionne les <strong>octets cryptographiques bruts</strong> d'un handshake authentifié (clé publique et chiffré du KEM, signatures, clés publiques des certificats), sans les en-têtes de protocole.</p>
@@ -125,7 +125,7 @@
 </section>
 
 <section>
-<h2 id="calcul">5. Temps, pile et code sur Cortex-M4</h2>
+<h2 id="calcul">Temps, pile et code sur Cortex-M4</h2>
 <p>Le projet <strong>pqm4</strong> mesure des implémentations de la PQC sur un ARM Cortex-M4 (STM32F4). Les chiffres ci-dessous viennent de sa page de benchmarks : moyennes de cycles, pile maximale et taille du code, à 24 MHz. <a class="src" href="https://github.com/mupq/pqm4">pqm4</a> <span class="badge b-prim">source primaire</span> Le dépôt annonce son archivage en lecture seule à partir de janvier 2027.</p>
 <div class="tool" id="tool-bench">
 <div class="tool-h"><h3>Durées selon la fréquence et la RAM disponible</h3><span class="tag">Interactif</span></div>
@@ -156,7 +156,7 @@
 </section>
 
 <section>
-<h2 id="protocoles">6. Protocoles légers</h2>
+<h2 id="protocoles">Protocoles légers</h2>
 <p>Un protocole d'authentification pour objets contraints ne doit pas multiplier les octets. Le plus avancé aujourd'hui est <abbr class="g" data-g="edhoc">EDHOC</abbr>, normalisé dans la RFC 9528.</p>
 <div class="tw"><table style="min-width:560px">
 <thead><tr><th>Type d'authentification</th><th class="n">Message 1</th><th class="n">Message 2</th><th class="n">Message 3</th><th class="n">Total</th></tr></thead>
@@ -179,7 +179,7 @@
 </section>
 
 <section>
-<h2 id="firmware">7. Signature de firmware et démarrage sécurisé</h2>
+<h2 id="firmware">Signature de firmware et démarrage sécurisé</h2>
 <p>C'est le cas d'usage où la PQC devient la plus urgente sur les objets : un firmware signé aujourd'hui peut rester vérifié pendant vingt ans, et un équipement déployé ne peut pas toujours changer son algorithme de vérification.</p>
 <div class="grid g2">
   <div class="card"><h4>Signatures à base de hash (LMS, XMSS)</h4><p>Standardisées par le NIST dans la SP 800-208 depuis octobre 2020. <a class="src" href="https://csrc.nist.gov/pubs/sp/800/208/final">NIST</a> <span class="badge b-prim">primaire</span> Exemple LMS_SHA256_M32_H10 avec LMOTS W8 : clé publique de 56 octets, signature de 1 452 octets. <a class="src" href="https://datatracker.ietf.org/doc/html/rfc8554">RFC 8554</a></p></div>
@@ -197,7 +197,7 @@
 </section>
 
 <section>
-<h2 id="attaques">8. Attaques physiques : l'implémentation compte autant que les maths</h2>
+<h2 id="attaques">Attaques physiques : l'implémentation compte autant que les maths</h2>
 <div class="card"><h4>KyberSlash : un exemple concret</h4>
 <p>Une division dont la durée dépend du secret dans des implémentations de Kyber permettait, par une simple mesure de temps, de récupérer la clé. Démontré sur Cortex-M4 (à 168 MHz) et Cortex-A7 : clé Kyber-768 retrouvée en environ 4 minutes de bout en bout, 10 essais sur 10, l’essentiel du temps étant celui de la transmission de 6 144 chiffrés (33 secondes seulement de décapsulations). Les bibliothèques ont été corrigées après divulgation. <a class="src" href="https://eprint.iacr.org/2024/1049">ePrint 2024/1049</a> <a class="src" href="https://tches.iacr.org/index.php/TCHES/article/view/12046">TCHES 2025</a> <span class="badge b-prim">primaire</span></p></div>
 <div class="lv2 note retenir"><div class="nt">À retenir</div><p>Les standards décrivent des algorithmes, pas des implémentations sûres. Une implémentation conforme peut fuir. Sur objet physiquement accessible, il faut du code à temps constant et, pour certaines menaces, du <abbr class="g" data-g="masquage">masquage</abbr>.</p></div>

@@ -55,7 +55,7 @@
 <div id="toc-m"></div>
 
 <section>
-<h2 id="probleme" style="margin-top:28px">1. À quoi sert ML-KEM</h2>
+<h2 id="probleme" style="margin-top:28px">À quoi sert ML-KEM</h2>
 <p>Pour chiffrer des données, on utilise un algorithme symétrique comme AES : rapide et sûr, mais il demande que les deux interlocuteurs possèdent <strong>la même clé</strong>. Reste à la leur faire parvenir, sur un réseau que tout le monde peut écouter.</p>
 <p>ML-KEM règle ce problème. C'est un <abbr class="g" data-g="kem">KEM</abbr> (<em>Key Encapsulation Mechanism</em>) : un mécanisme qui <strong>fabrique une clé secrète partagée</strong> à partir de la clé publique de l'un des deux. Il est décrit dans la norme <a class="src" href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203</a> du NIST.</p>
 <div class="note retenir"><div class="nt">À retenir</div><p>ML-KEM ne chiffre pas vos données : il sert uniquement à <strong>s'accorder sur une clé</strong>. Les données sont ensuite chiffrées avec AES. Et il ne signe rien : pour cela, il faut un autre algorithme (voir la dernière section).</p></div>
@@ -65,7 +65,7 @@
 </section>
 
 <section>
-<h2 id="operations">2. Les trois opérations</h2>
+<h2 id="operations">Les trois opérations</h2>
 <p>Un KEM comporte toujours trois opérations. Alice veut recevoir une clé, Bob la lui fait parvenir.</p>
 <div class="proto" role="group" aria-label="Échange de clés entre Alice et Bob">
   <div class="who">Alice</div><div class="who"></div><div class="who">Bob</div>
@@ -86,7 +86,7 @@
 </section>
 
 <section>
-<h2 id="bruit">3. L'idée : un secret caché derrière du bruit</h2>
+<h2 id="bruit">L'idée : un secret caché derrière du bruit</h2>
 <p>ML-KEM repose sur le problème <abbr class="g" data-g="lwe">LWE</abbr> (<em>Learning With Errors</em>). On publie des équations <em>presque</em> justes : chacune est faussée par une petite erreur aléatoire.</p>
 <p>Sans l'erreur, quelques équations suffisent pour retrouver les inconnues. Avec elle, les équations ne sont plus cohérentes, et avec des centaines d'inconnues, les retrouver devient extrêmement difficile. On compte sur cette difficulté, étudiée depuis plus de quinze ans : elle n'est pas démontrée, elle est le résultat d'un très grand nombre de tentatives d'attaque qui ont échoué.</p>
 <ul>
@@ -98,7 +98,7 @@
 </section>
 
 <section>
-<h2 id="demo">4. À manipuler : un chiffrement jouet</h2>
+<h2 id="demo">À manipuler : un chiffrement jouet</h2>
 <p>Quatre inconnues, huit équations, des calculs modulo 97. Alice fabrique ses clés, Bob chiffre un bit avec la clé publique, Alice le retrouve avec la clé privée. Relancez plusieurs fois : les nombres changent, le résultat est toujours juste.</p>
 
 <div class="tool" id="tool-mlkem">
@@ -126,7 +126,7 @@
 </section>
 
 <section>
-<h2 id="reel">5. Ce que le vrai ML-KEM change</h2>
+<h2 id="reel">Ce que le vrai ML-KEM change</h2>
 <ul>
 <li><strong>Des polynômes, pas des nombres seuls.</strong> On manipule des paquets de 256 coefficients, modulo <strong>q = 3329</strong>. Un seul chiffrement transporte ainsi 256 bits, soit un secret de 256 bits.</li>
 <li><strong>Des vecteurs de polynômes.</strong> Leur longueur k (2, 3 ou 4) fixe le niveau de sécurité : la clé privée d'ML-KEM-768 compte 3 × 256 = 768 coefficients.</li>
@@ -167,7 +167,7 @@
 </section>
 
 <section>
-<h2 id="usages">6. Où on le rencontre</h2>
+<h2 id="usages">Où on le rencontre</h2>
 <p>ML-KEM est déjà déployé, surtout en <strong>mode hybride</strong> avec X25519, pour que la clé reste protégée si l'un des deux algorithmes est un jour cassé. La page <a href="comprendre.html#hybride">Comprendre la PQC</a> montre pourquoi, avec les tailles réelles dans TLS.</p>
 <ul>
 <li><strong>TLS</strong> : le groupe hybride <code>X25519MLKEM768</code>, proposé par les principaux navigateurs et fournisseurs d'infrastructure.</li>
@@ -179,13 +179,13 @@
 </section>
 
 <section>
-<h2 id="signatures">7. Et les signatures ?</h2>
+<h2 id="signatures">Et les signatures ?</h2>
 <p>ML-KEM sert uniquement à <strong>échanger une clé</strong>. Pour prouver qu'un document ou un logiciel vient bien de vous, on utilise un autre algorithme, <strong>ML-DSA</strong> (norme FIPS 204), qui repose sur la même famille de problèmes bruités. Pour les signatures de firmware, on peut aussi utiliser des signatures à base de hachage : voir la page <a href="firmware.html">Firmware</a>.</p>
 </section>
 
 <section>
 <h2 id="limites">Limites de cette page</h2>
-<div class="note verif"><div class="nt">À vérifier</div><p>La démonstration est un <strong>modèle jouet</strong> écrit pour illustrer une idée : ce n'est pas une implémentation d'ML-KEM et elle n'offre aucune sécurité. Les tailles et les paramètres sont ceux de la FIPS 203, recoupés avec l'explorateur de tailles de ce site, mais <strong>pas relus dans le document du NIST</strong> pour cette page. Les usages de la section 6 ne sont pas sourcés. Cette page explique le fonctionnement ; elle ne décrit pas comment l'implémenter, ce qui viendra dans une page dédiée.</p></div>
+<div class="note verif"><div class="nt">À vérifier</div><p>La démonstration est un <strong>modèle jouet</strong> écrit pour illustrer une idée : ce n'est pas une implémentation d'ML-KEM et elle n'offre aucune sécurité. Les tailles et les paramètres sont ceux de la FIPS 203, recoupés avec l'explorateur de tailles de ce site, mais <strong>pas relus dans le document du NIST</strong> pour cette page. Les usages de la section « Où on le rencontre » ne sont pas sourcés. Cette page explique le fonctionnement ; elle ne décrit pas comment l'implémenter, ce qui viendra dans une page dédiée.</p></div>
 </section>
 
 </article>

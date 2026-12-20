@@ -34,7 +34,7 @@
 <div id="toc-m"></div>
 
 <section>
-<h2 id="casse" style="margin-top:28px">1. Ce que le quantique casse, et ce qu'il épargne</h2>
+<h2 id="casse" style="margin-top:28px">Ce que le quantique casse, et ce qu'il épargne</h2>
 <p>Deux algorithmes quantiques comptent pour la cryptographie, et ils n'ont pas du tout le même effet.</p>
 <div class="tw"><table style="min-width:600px">
 <thead><tr><th>Algorithme</th><th>Ce qu'il attaque</th><th>Effet</th></tr></thead>
@@ -63,7 +63,7 @@
 </section>
 
 <section>
-<h2 id="lwe">2. Pourquoi le bruit protège : le problème LWE</h2>
+<h2 id="lwe">Pourquoi le bruit protège : le problème LWE</h2>
 <p>ML-KEM et ML-DSA reposent sur le problème <abbr class="g" data-g="lwe">LWE</abbr> (Learning With Errors). L'idée : on publie des équations <em>presque</em> justes. Sans l'erreur, un système linéaire se résout facilement ; avec une petite erreur ajoutée à chaque équation, retrouver le secret devient très difficile quand les dimensions sont grandes.</p>
 <p>La démonstration ci-dessous est un <strong>jouet à une seule dimension</strong>. Un secret caché s multiplie chaque nombre a, on ajoute une petite erreur e, et on publie b = a·s + e (modulo 97). Chaque point est un couple (a, b). Cherchez s en déplaçant votre hypothèse : les points verts sont ceux que votre hypothèse explique, à l'erreur près.</p>
 
@@ -93,7 +93,7 @@
 </section>
 
 <section>
-<h2 id="hybride">3. Pourquoi combiner deux algorithmes</h2>
+<h2 id="hybride">Pourquoi combiner deux algorithmes</h2>
 <p>Un schéma récent peut cacher une faille ; un schéma ancien tombera devant un ordinateur quantique. L'<abbr class="g" data-g="hybride">hybridation</abbr> dérive la clé de session des <strong>deux</strong> secrets : il faut casser les deux pour la perdre. Activez des scénarios.</p>
 <div class="tool" id="tool-hybrid">
 <div class="tool-h"><h3>hybrid --scenario</h3><span class="tag">Interactif</span></div>
@@ -113,7 +113,7 @@
 </section>
 
 <section>
-<h2 id="temps">4. Quand le temps de calcul trahit le secret</h2>
+<h2 id="temps">Quand le temps de calcul trahit le secret</h2>
 <p>Un algorithme peut être mathématiquement sûr et son implémentation fuir. L'exemple classique : comparer un code chiffre par chiffre et s'arrêter dès qu'un chiffre est faux. Plus le début du code est juste, plus la comparaison dure. Un attaquant qui <em>mesure</em> ce temps devine le code chiffre par chiffre.</p>
 <div class="tool" id="tool-timing">
 <div class="tool-h"><h3>timing --pin</h3><span class="tag">Interactif</span></div>
@@ -134,7 +134,7 @@
 </section>
 
 <section>
-<h2 id="chronologie">5. La chronologie des standards</h2>
+<h2 id="chronologie">La chronologie des standards</h2>
 <p>Qui a décidé quoi, et quand. Les dates ont été recoupées avec des pages officielles du NIST, de l'Union européenne et de la NSA lues pour ce site ; les éléments à venir sont signalés.</p>
 <div id="tl">
 <div class="filters" role="group" aria-label="Filtrer la chronologie">

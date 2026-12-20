@@ -46,14 +46,14 @@
 </section>
 
 <section>
-<h2 id="chaine">1. La chaîne de confiance du démarrage</h2>
+<h2 id="chaine">La chaîne de confiance du démarrage</h2>
 <p>Un démarrage sécurisé vérifie chaque étage avant de lui donner la main : une signature, vérifiée avec une clé publique que l'étage précédent connaît. Cliquez sur un étage.</p>
 <div id="boot" class="purdue"><div class="pl"></div><div class="pd" aria-live="polite"></div></div>
 <div class="note piege"><div class="nt">Piège</div><p>Le schéma générique « ROM, puis bootloader, puis système, puis application » est <strong>ma synthèse</strong> : je n'ai pas trouvé de source unique qui l'énonce ainsi. Les éléments sourcés (MCUboot, TF-M) sont indiqués dans chaque étage. Où sont stockées les clés (fusibles, ROM, flash protégée) et comment on les révoque : <span class="badge b-ver">non sourcé</span>.</p></div>
 </section>
 
 <section>
-<h2 id="lms">2. Les signatures à état : le piège de l'index</h2>
+<h2 id="lms">Les signatures à état : le piège de l'index</h2>
 <p>Les signatures à base de hachage comme <abbr class="g" data-g="lms">LMS</abbr> et <abbr class="g" data-g="xmss">XMSS</abbr> sont standardisées par le NIST (SP 800-208, octobre 2020). <a class="src" href="https://csrc.nist.gov/pubs/sp/800/208/final">NIST</a> <span class="badge b-prim">primaire</span> Leur défaut : une clé privée contient un grand nombre de clés à usage unique, et chacune ne doit signer <strong>qu'un seul message</strong>. La RFC 8554 est catégorique : si l'état d'une clé est utilisé deux fois, plus aucune garantie cryptographique ne subsiste.</p>
 <p>Essayez : signez des firmwares, puis « restaurez une sauvegarde », comme le ferait un administrateur qui remet un serveur d'avant.</p>
 
@@ -87,7 +87,7 @@
 </section>
 
 <section>
-<h2 id="ietf">3. L'architecture de mise à jour de l'IETF</h2>
+<h2 id="ietf">L'architecture de mise à jour de l'IETF</h2>
 <p>Le groupe SUIT (<em>Software Updates for Internet of Things</em>) normalise comment décrire, signer et distribuer une mise à jour. Les numéros ci-dessous viennent du datatracker de l'IETF, lu via des résumés : à confirmer auprès du RFC Editor.</p>
 <div class="tw"><table style="min-width:660px">
 <thead><tr><th>Document</th><th>Contenu</th><th>Statut relevé</th></tr></thead>
@@ -104,7 +104,7 @@
 </section>
 
 <section>
-<h2 id="implementations">4. Qui implémente quoi</h2>
+<h2 id="implementations">Qui implémente quoi</h2>
 <div class="tw"><table style="min-width:660px">
 <thead><tr><th>Projet</th><th>État relevé</th><th>Confiance</th></tr></thead>
 <tbody>
@@ -117,7 +117,7 @@
 </section>
 
 <section>
-<h2 id="calendriers">5. Les calendriers et les recommandations</h2>
+<h2 id="calendriers">Les calendriers et les recommandations</h2>
 <div class="grid g2">
   <div class="card"><h4>Union européenne</h4><p>La feuille de route recommande de sécuriser tôt les mises à jour de logiciels et de firmware avec des signatures post-quantiques, y compris pour un produit non migré (« voie de mise à niveau »). Fin 2030 pour des mises à jour quantum-safe par défaut. Recommandation non contraignante. <span class="badge b-prim">primaire</span></p></div>
   <div class="card"><h4>NSA, CNSA 2.0</h4><p>Pour signer firmware et logiciels : LMS et XMSS (tous paramètres, LMS SHA-256/192 recommandé) ou ML-DSA-87. <strong>HSS et XMSS^MT sont interdits</strong> ; SLH-DSA n'est approuvé pour aucun usage. Échéances : 1er janvier 2027 pour les nouvelles acquisitions, 31 décembre 2030 pour retirer les équipements non conformes, 31 décembre 2031 pour la pleine conformité. <a class="src" href="https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF">FAQ v2.2, octobre 2026</a> <span class="badge b-prim">primaire</span></p></div>
@@ -130,7 +130,7 @@
 </section>
 
 <section>
-<h2 id="rollback">6. Retour en arrière, révocation et attaques</h2>
+<h2 id="rollback">Retour en arrière, révocation et attaques</h2>
 <ul>
 <li><strong>Anti-rollback</strong> : dans TF-M, un compteur de sécurité figure dans la partie du manifeste protégée en intégrité ; il est comparé à un compteur non volatile, et chaque étage ne doit pas pouvoir décrémenter son compteur. Sans compteur de confiance, la réinstallation d'une image valide mais ancienne n'est pas traitée. Dans l'implémentation actuelle, le bootloader BL2 n'est pas mettable à jour. <a class="src" href="https://trustedfirmware-m.readthedocs.io/en/latest/design_docs/booting/secure_boot_rollback_protection.html">TF-M</a> <span class="badge b-sec">extrait de recherche</span></li>
 <li><strong>Crypto-agilité</strong> : clés multiples dans MCUboot (jusqu'à 8), blocs d'authentification multiples dans SUIT. <span class="badge b-prim">primaire</span></li>
