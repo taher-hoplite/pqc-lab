@@ -216,10 +216,11 @@
       a(PAGES.filter(function (p) { return p.id === 'rev'; })[0], 'Réviser');
     var rail = document.createElement('aside');
     rail.className = 'rail'; rail.setAttribute('aria-label', 'Où suis-je ?');
-    rail.innerHTML = '<h4>Tout le site</h4><nav class="rl"><a href="index.html">Accueil</a>' +
+    rail.innerHTML = '<nav class="rl"><a href="index.html">Accueil</a>' +
       det('Cryptographie', curSec === 'crypto', crypto) + det('Autres sujets', curSec !== 'crypto', other) + '</nav>';
-    var toc = document.getElementById('toc');
-    if (toc) rail.appendChild(toc);
+    var toc = document.getElementById('toc'), curLink = rail.querySelector('.rl a.cur');
+    if (toc) { if (curLink) curLink.parentNode.insertBefore(toc, curLink.nextSibling); else rail.appendChild(toc); }
+    body.classList.add('with-rail');
     pg.classList.remove('has-toc'); pg.classList.add('has-rail');
     pg.insertBefore(rail, art.parentNode === pg ? art : pg.firstChild);
   }
