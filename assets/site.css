@@ -559,3 +559,34 @@ article .card h3{margin-bottom:6px}
 .rl .toc{margin-left:18px}
 .rail summary:focus-visible,.rl a:focus-visible{outline:1px solid var(--accent);outline-offset:-1px}
 .rail summary{-webkit-tap-highlight-color:transparent;user-select:none}
+
+/* Page centrée comme une feuille, navigation dans la marge gauche, échelle de tailles réduite */
+@media (min-width:1020px){
+  .page.has-rail{max-width:none;padding:0 32px;grid-template-columns:210px minmax(0,660px);gap:0 44px;justify-content:center}
+  .has-rail article,.has-rail article.wide{max-width:none!important}
+}
+@media (min-width:1300px){
+  .page.has-rail{grid-template-columns:minmax(0,1fr) minmax(0,660px) minmax(0,1fr);gap:0 56px}
+  .page.has-rail .rail{justify-self:end;width:230px}
+}
+.page.has-rail{padding-top:36px}
+.rail .rl a,.rail .rl .soon2{font-size:.875rem;padding-top:6px;padding-bottom:6px;color:var(--fg-3)}
+.rail .rl a:hover{color:var(--fg)}
+.rail .rl a.cur{color:var(--accent);background:none}
+.rail summary{font-size:.72rem;padding-top:7px;padding-bottom:7px;color:var(--fg-3)}
+.rail summary:hover{background:none;color:var(--fg)}
+.rail .ind summary{font-size:.875rem}
+.rail .rl .toc a{font-size:.8rem;padding-top:4px;padding-bottom:4px}
+.rail .rl a:hover{background:none}
+/* échelle : 14 / 18 / 20 / 24 / 36 */
+article>p,article :is(section,.lv2,.lv3,details)>p,article :is(section,.lv2,.lv3)>ul>li,article :is(section,.lv2,.lv3)>ol>li,article .note p{font-size:1.125rem;line-height:1.7}
+article .lead,.lead{font-size:1.25rem;line-height:1.6}
+.has-rail article>.pagehead h1{font-size:clamp(1.8rem,3vw,2.25rem)}
+article h2{font-size:1.5rem;margin-top:2em}
+article h3{font-size:1.2rem}
+article h4{font-size:1.05rem}
+.grid.lst .card h3,.grid.lst .card h4{font-size:1.05rem}
+article .card p,article .card li{font-size:.9rem}
+.note{margin:20px 0}
+.has-rail article>.pagehead{padding-bottom:6px}
+.has-rail article p,.has-rail article ul,.has-rail article ol,.has-rail article .lead,.has-rail article .note p,.has-rail article :is(section,.lv2,.lv3,details)>:is(p,ul,ol),.grid.lst .card p{max-width:none}
