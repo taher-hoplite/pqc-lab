@@ -210,8 +210,7 @@
     var crypto = inSec('crypto').filter(function (p) { return p.id !== 'crypto'; }).map(function (p) { return a(p); }).join('') +
       SOON.map(function (s) { return '<span class="soon2">' + s[0] + ' · à venir</span>'; }).join('');
     var ot = inSec('ot').filter(function (p) { return p.id !== 'otspec'; }).map(function (p) { return a(p); }).join('');
-    var other = a(PAGES.filter(function (p) { return p.id === 'otspec'; })[0], 'Spécialité OT') +
-      (curSec === 'ot' ? '<div class="ind">' + ot + '</div>' : '') +
+    var other = '<div class="grp">Spécialité OT</div><div class="ind">' + ot + '</div>' +
       a(PAGES.filter(function (p) { return p.id === 'ecw'; })[0], 'ECW 2026') +
       a(PAGES.filter(function (p) { return p.id === 'rev'; })[0], 'Réviser');
     var rail = document.createElement('aside');

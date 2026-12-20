@@ -620,3 +620,7 @@ article .card p,article .card li{font-size:.9rem}
 .page.has-rail article{grid-column:2}
 
 .subnav-t{display:none}
+
+.rail .grp{font:600 .72rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--fg-3);padding:14px 10px 4px}
+.rail .rl>.grp:first-child{padding-top:0}
+.rail .ind{margin:0 0 8px}
