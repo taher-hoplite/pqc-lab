@@ -544,3 +544,18 @@ article .card h3{margin-bottom:6px}
 
 .grid.lst .uni{min-height:0;box-shadow:none}
 .grid.lst .uni:hover{box-shadow:none;border-color:var(--line)}
+
+/* Arbre : un seul alignement de texte, la flèche et le repère vivent dans une gouttière */
+.rail .rl>a,.rail .rl .soon2{padding-left:10px}
+.rail .rl details>a,.rail .rl details>.soon2{position:relative;padding-left:28px}
+.rail summary{position:relative;padding-left:28px}
+.rail summary::before{position:absolute;left:10px;width:auto;top:50%;transform:translateY(-50%);font-size:.7rem}
+.rail details[open]>summary::before{transform:translateY(-50%) rotate(90deg)}
+.rail .ind summary{font-weight:400}
+.rail .ind>a,.rail .ind>.soon2{padding-left:28px}
+.rl a.cur::before{content:"›";position:absolute;left:12px;top:8px}
+.rail .rl>a.cur{position:relative;padding-left:28px}
+.rail details{margin:2px 0}
+.rl .toc{margin-left:18px}
+.rail summary:focus-visible,.rl a:focus-visible{outline:1px solid var(--accent);outline-offset:-1px}
+.rail summary{-webkit-tap-highlight-color:transparent;user-select:none}
