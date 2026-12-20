@@ -635,3 +635,9 @@ article .card p,article .card li{font-size:.9rem}
 .rl .toc a{padding-left:24px}
 .rl .toc a[aria-current="true"]::before{content:none}
 .rail .grp{padding-left:10px}
+
+/* Arbre fixe : le même sur toutes les pages, accueils de rubrique compris */
+.rl a.gl{font:600 .72rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--fg-3);padding:16px 10px 4px}
+.rl>a.gl:first-child{padding-top:0}
+.rl a.gl.cur{color:var(--accent)}
+.rl .sep{height:10px}
