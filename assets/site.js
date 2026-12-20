@@ -10,23 +10,23 @@
      et une barre secondaire liste les pages de cet univers. */
   var PAGES = [
     { id: 'home',   sec: 'home',   href: 'index.html',         label: 'Accueil',        sub: 'Vue d’ensemble du site' },
-    { id: 'crypto', sec: 'crypto', href: 'crypto.html',        label: 'Vue d’ensemble', sub: 'Entrée de l’univers cryptographie' },
-    { id: 'comp',   sec: 'crypto', href: 'comprendre.html',    label: 'Comprendre',     sub: 'LWE, hybride, temps de calcul, chronologie' },
-    { id: 'mlkem',  sec: 'crypto', href: 'ml-kem.html',        label: 'ML-KEM',         sub: 'L’échange de clés, étape par étape' },
-    { id: 'otspec', sec: 'ot',     href: 'specialite-ot.html', label: 'Vue d’ensemble', sub: 'Entrée de la spécialité OT et IoT' },
-    { id: 'iot',    sec: 'ot',     href: 'iot.html',           label: 'Objets',         sub: 'Objets contraints : tailles, radio, énergie' },
+    { id: 'crypto', sec: 'crypto', href: 'crypto.html',        label: 'Cryptographie', sub: 'Entrée de l’univers cryptographie' },
+    { id: 'comp',   sec: 'crypto', href: 'comprendre.html',    label: 'Comprendre la PQC', sub: 'LWE, hybride, temps de calcul, chronologie' },
+    { id: 'mlkem',  sec: 'crypto', href: 'ml-kem.html',        label: 'ML-KEM expliqué', sub: 'L’échange de clés, étape par étape' },
+    { id: 'otspec', sec: 'ot',     href: 'specialite-ot.html', label: 'Spécialité OT', sub: 'Entrée de la spécialité OT et IoT' },
+    { id: 'iot',    sec: 'ot',     href: 'iot.html',           label: 'Objets contraints', sub: 'Objets contraints : tailles, radio, énergie' },
     { id: 'ot',     sec: 'ot',     href: 'ot-it.html',         label: 'OT vs IT',       sub: 'Durée de vie, protocoles, Purdue' },
     { id: 'iec',    sec: 'ot',     href: 'iec62443.html',      label: 'IEC 62443',      sub: 'La norme, partie par partie' },
-    { id: 'inv',    sec: 'ot',     href: 'inventaire.html',    label: 'Inventaire',     sub: 'Inventaire cryptographique (CBOM)' },
+    { id: 'inv',    sec: 'ot',     href: 'inventaire.html',    label: 'Inventaire cryptographique', sub: 'Inventaire cryptographique (CBOM)' },
     { id: 'fw',     sec: 'ot',     href: 'firmware.html',      label: 'Firmware',       sub: 'Signer, démarrer, mettre à jour' },
-    { id: 'ecw',    sec: 'ecw',    href: 'ecw.html',           label: 'Programme',      sub: 'Workshop PQC, Rennes, 18 et 19 novembre 2026' },
+    { id: 'ecw',    sec: 'ecw',    href: 'ecw.html',           label: 'ECW 2026',      sub: 'Workshop PQC, Rennes, 18 et 19 novembre 2026' },
     { id: 'more',   sec: 'more',   href: 'autres.html',        label: 'Autres sujets',  sub: 'Spécialité OT, ECW 2026, révision' },
     { id: 'rev',    sec: 'rev',    href: 'reviser.html',       label: 'Réviser',        sub: 'Fiches, chiffres, glossaire' }
   ];
   var SECTIONS = [
     { id: 'home',   href: 'index.html',         label: 'Accueil',       short: 'Accueil', icon: 'home' },
     { id: 'crypto', href: 'crypto.html',        label: 'Cryptographie', short: 'Crypto',  icon: 'crypto' },
-    { id: 'more',   href: 'autres.html',        label: 'Autres',        short: 'Autres',  icon: 'more' },
+    { id: 'more',   href: 'autres.html',        label: 'Autres sujets', short: 'Autres',  icon: 'more' },
     { id: 'ot',     href: 'specialite-ot.html', label: 'Spécialité OT', short: 'OT',      icon: 'ot' },
     { id: 'ecw',    href: 'ecw.html',           label: 'ECW',           short: 'ECW',     icon: 'ecw' },
     { id: 'rev',    href: 'reviser.html',       label: 'Réviser',       short: 'Réviser', icon: 'rev' }
