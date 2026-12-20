@@ -641,3 +641,8 @@ article .card p,article .card li{font-size:.9rem}
 .rl>a.gl:first-child{padding-top:0}
 .rl a.gl.cur{color:var(--accent)}
 .rl .sep{height:10px}
+
+/* Les sections de la page : dans la marge de droite, séparées de l'arbre du site (qui, lui, ne change jamais) */
+.page.has-rail>.toc{display:none}
+@media (min-width:1300px){.page.has-rail>.toc{display:block;grid-column:3;grid-row:1;justify-self:start;width:210px;margin-left:28px}}
+@media (min-width:1020px) and (max-width:1299px){body.with-rail .toc-m{display:block}}
