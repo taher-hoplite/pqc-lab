@@ -607,3 +607,10 @@ article .card p,article .card li{font-size:.9rem}
 .has-rail article h3{font-size:calc(var(--read)*1.1)}
 .has-rail article .card p,.has-rail article .card li{font-size:calc(var(--read)*.82)}
 .has-rail .rail .rl a,.has-rail .rail .rl .soon2{font-size:.9rem}
+
+/* Justification partout dans le texte courant, y compris intro et listes, sauf outils et tableaux */
+@media (min-width:760px){
+  .has-rail article :is(p,li,.lead){text-align:justify;hyphens:auto;-webkit-hyphens:auto;text-justify:inter-word}
+  .has-rail article :is(.tool,table,.term,.tw,.crumbs,.meta,.nt,.badge,.chip,.tabs,.seg) :is(p,li,div,span){text-align:left}
+  .has-rail article .meta,.has-rail article .crumbs{text-align:left}
+}
