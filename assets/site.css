@@ -459,7 +459,7 @@ figcaption{color:var(--fg-3);font-size:.82rem;margin-top:8px}
   .page.has-rail{grid-template-columns:270px minmax(0,1fr);gap:0 56px}
   .rail{display:block;position:sticky;top:calc(var(--header-h) + 28px);align-self:start;max-height:calc(100vh - var(--header-h) - 56px);overflow-y:auto;scrollbar-width:none;padding-bottom:24px}
   .rail::-webkit-scrollbar{display:none}
-  body.with-rail .subnav{display:none}
+  body.with-rail .subnav,body.with-rail .crumbs{display:none}
 }
 .rl a,.rl .soon2{display:block;color:var(--fg-2);text-decoration:none;padding:8px 10px;font-size:.95rem;line-height:1.35;border-radius:2px}
 .rl a:hover{color:var(--fg);background:var(--bg-sunk)}
