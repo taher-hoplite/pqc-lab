@@ -20,16 +20,21 @@
     { id: 'inv',    sec: 'ot',     href: 'inventaire.html',    label: 'Inventaire',     sub: 'Inventaire cryptographique (CBOM)' },
     { id: 'fw',     sec: 'ot',     href: 'firmware.html',      label: 'Firmware',       sub: 'Signer, démarrer, mettre à jour' },
     { id: 'ecw',    sec: 'ecw',    href: 'ecw.html',           label: 'Programme',      sub: 'Workshop PQC, Rennes, 18 et 19 novembre 2026' },
+    { id: 'more',   sec: 'more',   href: 'autres.html',        label: 'Autres sujets',  sub: 'Spécialité OT, ECW 2026, révision' },
     { id: 'rev',    sec: 'rev',    href: 'reviser.html',       label: 'Réviser',        sub: 'Fiches, chiffres, glossaire' }
   ];
   var SECTIONS = [
     { id: 'home',   href: 'index.html',         label: 'Accueil',       short: 'Accueil', icon: 'home' },
     { id: 'crypto', href: 'crypto.html',        label: 'Cryptographie', short: 'Crypto',  icon: 'crypto' },
+    { id: 'more',   href: 'autres.html',        label: 'Autres',        short: 'Autres',  icon: 'more' },
     { id: 'ot',     href: 'specialite-ot.html', label: 'Spécialité OT', short: 'OT',      icon: 'ot' },
     { id: 'ecw',    href: 'ecw.html',           label: 'ECW',           short: 'ECW',     icon: 'ecw' },
     { id: 'rev',    href: 'reviser.html',       label: 'Réviser',       short: 'Réviser', icon: 'rev' }
   ];
-  var TABS = ['home', 'crypto', 'ot', 'ecw'];
+  var TABS = ['home', 'crypto', 'more'];
+  var HDR = ['home', 'crypto', 'more'];
+  var OTHERS = ['ot', 'ecw', 'rev', 'more'];
+  function isCur(id) { return id === curSec || (id === 'more' && OTHERS.indexOf(curSec) > -1); }
   var curPage = PAGES.filter(function (p) { return p.id === page; })[0];
   var curSec = curPage ? curPage.sec : '';
 
@@ -78,7 +83,7 @@
   function buildChrome() {
     var hdr = document.getElementById('site-header');
     if (hdr) {
-      var links = SECTIONS.map(function (x) { return '<a href="' + x.href + '"' + (x.id === curSec ? ' aria-current="page"' : '') + '>' + x.label + '</a>'; }).join('');
+      var links = SECTIONS.filter(function (x) { return HDR.indexOf(x.id) > -1; }).map(function (x) { return '<a href="' + x.href + '"' + (isCur(x.id) ? ' aria-current="page"' : '') + '>' + x.label + '</a>'; }).join('');
       hdr.className = 'hdr';
       hdr.innerHTML =
         '<div class="hdr-in">' +
@@ -110,8 +115,8 @@
     if (tb) {
       tb.className = 'tabbar'; tb.setAttribute('aria-label', 'Navigation');
       tb.innerHTML = SECTIONS.filter(function (x) { return TABS.indexOf(x.id) > -1; }).map(function (x) {
-        return '<a href="' + x.href + '"' + (x.id === curSec ? ' aria-current="page"' : '') + '>' + svg(x.icon) + '<span>' + x.short + '</span></a>';
-      }).join('') + '<button type="button" id="tab-more"' + (TABS.indexOf(curSec) === -1 ? ' aria-current="page"' : '') + ' aria-label="Autres pages">' + svg('more') + '<span>Plus</span></button>';
+        return '<a href="' + x.href + '"' + (isCur(x.id) ? ' aria-current="page"' : '') + '>' + svg(x.icon) + '<span>' + x.short + '</span></a>';
+      }).join('');
     }
     var ft = document.getElementById('site-footer');
     if (ft) {
