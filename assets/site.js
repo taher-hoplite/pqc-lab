@@ -199,7 +199,7 @@
 
   /* Barre secondaire : les pages de l'univers courant (uniquement s'il en a plusieurs). */
   /* ---------- Colonne latérale : arbre du site, « vous êtes ici » ---------- */
-  var SOON = [['Implémenter ML-KEM'], ['Tests avec les vecteurs NIST']];
+  var SOON = [['Implémenter ML-KEM'], ['Vérifier avec les vecteurs du NIST']];
   function buildRail() {
     if (!curPage || curSec === 'home') return;
     var pg = document.querySelector('.page'); if (!pg) return;
