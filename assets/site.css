@@ -614,3 +614,9 @@ article .card p,article .card li{font-size:.9rem}
   .has-rail article :is(.tool,table,.term,.tw,.crumbs,.meta,.nt,.badge,.chip,.tabs,.seg) :is(p,li,div,span){text-align:left}
   .has-rail article .meta,.has-rail article .crumbs{text-align:left}
 }
+
+/* Pas de fil d'Ariane : le menu du haut et le titre disent déjà où l'on est. Pages d'accueil de rubrique : la page est elle-même le menu, donc pas d'arbre. */
+.crumbs{display:none!important}
+.page.has-rail article{grid-column:2}
+
+.subnav-t{display:none}

@@ -207,21 +207,22 @@
     function a(p, ind) { return '<a href="' + p.href + '"' + (p.id === page ? ' class="cur" aria-current="page"' : '') + '>' + (ind || p.label) + '</a>'; }
     function inSec(s) { return PAGES.filter(function (p) { return p.sec === s; }); }
     function det(title, open, inner) { return '<details' + (open ? ' open' : '') + '><summary>' + title + '</summary><div class="ind">' + inner + '</div></details>'; }
-    var crypto = inSec('crypto').map(function (p) { return a(p); }).join('') +
+    var crypto = inSec('crypto').filter(function (p) { return p.id !== 'crypto'; }).map(function (p) { return a(p); }).join('') +
       SOON.map(function (s) { return '<span class="soon2">' + s[0] + ' · à venir</span>'; }).join('');
-    var ot = inSec('ot').map(function (p) { return a(p); }).join('');
-    var other = a(PAGES.filter(function (p) { return p.id === 'more'; })[0], 'Vue d’ensemble') +
-      det('Spécialité OT', curSec === 'ot', ot) +
+    var ot = inSec('ot').filter(function (p) { return p.id !== 'otspec'; }).map(function (p) { return a(p); }).join('');
+    var other = a(PAGES.filter(function (p) { return p.id === 'otspec'; })[0], 'Spécialité OT') +
+      (curSec === 'ot' ? '<div class="ind">' + ot + '</div>' : '') +
       a(PAGES.filter(function (p) { return p.id === 'ecw'; })[0], 'ECW 2026') +
       a(PAGES.filter(function (p) { return p.id === 'rev'; })[0], 'Réviser');
     var rail = document.createElement('aside');
     rail.className = 'rail'; rail.setAttribute('aria-label', 'Où suis-je ?');
     rail.innerHTML = '<nav class="rl">' + (curSec === 'crypto' ? crypto : other) + '</nav>';
+    var hub = ['crypto', 'more', 'otspec'].indexOf(page) > -1;
     var toc = document.getElementById('toc'), curLink = rail.querySelector('.rl a.cur');
     if (toc) { if (curLink) curLink.parentNode.insertBefore(toc, curLink.nextSibling); else rail.appendChild(toc); }
     body.classList.add('with-rail');
     pg.classList.remove('has-toc'); pg.classList.add('has-rail');
-    pg.insertBefore(rail, art.parentNode === pg ? art : pg.firstChild);
+    if (!hub) pg.insertBefore(rail, art.parentNode === pg ? art : pg.firstChild);
     var ph = document.querySelector('header.pagehead');
     if (ph && art.parentNode === pg) {
       var old = ph.parentNode; art.insertBefore(ph, art.firstChild);
@@ -230,7 +231,7 @@
   }
 
   function buildSubnav() {
-    var group = PAGES.filter(function (p) { return p.sec === curSec; });
+    var group = PAGES.filter(function (p) { return p.sec === curSec && ['crypto', 'more', 'otspec'].indexOf(p.id) < 0; });
     var main = document.getElementById('main');
     if (!main || group.length < 2) return;
     var sec = SECTIONS.filter(function (x) { return x.id === curSec; })[0];
