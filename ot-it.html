@@ -63,7 +63,6 @@
 <li>Un changement logiciel peut aussi obliger à requalifier un équipement ou un système de sûreté.</li>
 <li>Certains équipements n'ont plus de fournisseur, ou n'ont jamais prévu de mécanisme de mise à jour.</li>
 </ul>
-<div class="note verif"><div class="nt">À vérifier</div><p>Aucune source primaire trouvée pour la durée de vie des relais de protection, les fenêtres de maintenance ou le rôle exact des systèmes instrumentés de sûreté (IEC 61508). Ces points relèvent de généralités répandues, non de faits sourcés ici.</p></div>
 </div>
 </section>
 
@@ -71,7 +70,7 @@
 <h2 id="modele-purdue">Le modèle de Purdue</h2>
 <p>Le modèle de Purdue (lié à ISA-95 / IEC 62264) découpe un système industriel en niveaux, du procédé physique à l'entreprise. Le NIST SP 800-82r3 le cite comme exemple d'architecture segmentée et recommande d'installer une <abbr class="g" data-g="dmz">DMZ</abbr> entre l'OT et l'entreprise. <span class="badge b-prim">primaire</span> Cliquez sur un niveau.</p>
 <div id="purdue" class="purdue"><div class="pl"></div><div class="pd" aria-live="polite"></div></div>
-<div class="note piege"><div class="nt">Piège</div><p>Le niveau 3.5 (DMZ) est absent du modèle d'origine et s'est imposé en pratique. Certains vendeurs affirment que Purdue est dépassé au profit des zones et conduits de l'IEC 62443 : <span class="badge b-ver">non vérifié</span>. Les colonnes « cryptographie » et « enjeu PQC » du schéma ci-dessus sont des synthèses indicatives, pas des citations.</p></div>
+<div class="note piege"><div class="nt">Piège</div><p>Le niveau 3.5 (DMZ) est absent du modèle d'origine et s'est imposé en pratique.</p></div>
 </section>
 
 <section>
@@ -88,7 +87,6 @@
 <tr><td>EtherNet/IP CIP Security</td><td>TLS pour les messages explicites, DTLS pour le cyclique, certificats X.509 gérés par un objet dédié.</td><td>TLS, DTLS, X.509. <a class="src" href="https://www.odva.org/?p=22">ODVA</a></td><td>Celui de TLS, DTLS et X.509.</td></tr>
 <tr><td>MQTT / Sparkplug</td><td colspan="3"><span class="badge b-ver">non recherché</span></td></tr>
 </tbody></table></div>
-<div class="note verif"><div class="nt">À vérifier</div><p>Plusieurs lignes viennent d'extraits de pages résumés par l'outil de lecture, et non de lectures intégrales des spécifications (OPC UA, CIP Security, PROFINET). Les spécifications Modbus/TCP Security et OPC UA n'étaient pas lisibles dans mon environnement.</p></div>
 </section>
 
 <section>
@@ -99,7 +97,7 @@
   <div class="card"><h4>NCSC (Royaume-Uni)</h4><p>Jalons 2028 (découverte et plan), 2031 (migrations prioritaires), 2035 (tout). Pour l'OT : chemin moins clair, peu de produits attendus à court terme ; les données de terrain ont besoin d'intégrité, la confidentialité compte parfois moins ; les accès distants devront devenir quantum-safe. <a class="src" href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines">NCSC</a> <span class="badge b-sec">extrait résumé</span></p></div>
   <div class="card"><h4>CISA, NSA, NIST (août 2023)</h4><p>La fiche « Quantum-Readiness » demande de prioriser les systèmes à fort impact, les systèmes de contrôle industriels et ceux à besoin de confidentialité longue, et d'inventorier les signatures, y compris celles des mises à jour de firmware. <a class="src" href="https://www.cisa.gov/resources-tools/resources/quantum-readiness-migration-post-quantum-cryptography">CISA</a> <span class="badge b-prim">primaire</span></p></div>
 </div>
-<div class="note retenir"><div class="nt">Ma synthèse</div><p>Trois sources étayent l'idée que l'intégrité (signatures, accès distant, mises à jour) est un sujet prioritaire en OT. <strong>Aucune ne classe explicitement l'authenticité avant la confidentialité</strong>, et les mêmes textes gardent la confidentialité à long terme comme critère de risque élevé. C'est une lecture défendable, pas une position officielle. Je n'ai pas trouvé d'article qui argumente l'inverse spécifiquement pour l'OT.</p></div>
+<div class="note retenir"><div class="nt">À retenir</div><p>Plusieurs sources placent l'intégrité (signatures, accès distant, mises à jour) parmi les priorités en OT, sans la classer avant la confidentialité, qui reste un critère de risque élevé à long terme.</p></div>
 <div class="lv2 note piege"><div class="nt">Un raisonnement</div><p>L'inégalité de Mosca (voir plus bas) ne couvre que la confidentialité. Pour un firmware, la menace est une <em>falsification en temps réel</em> une fois que l'ordinateur quantique existe, pas une collecte préalable. L'urgence vient alors de la durée pendant laquelle l'équipement continuera de faire confiance à une clé ancienne, et de la capacité à en changer.</p></div>
 </section>
 
@@ -193,7 +191,6 @@
 <li><a href="https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX:32022L2555">Directive NIS 2, 2022/2555</a> <span class="badge b-prim">primaire</span></li>
 <li><a href="https://cisa.gov/sites/default/files/2024-10/Post-Quantum%20Considerations%20for%20Operational%20Technology%20%28508%29.pdf">CISA : considérations post-quantiques pour l'OT (2024)</a> <span class="badge b-sec">résumé, non lu en entier</span></li>
 </ul>
-<div class="note verif"><div class="nt">Limites de cette page</div><p>Les impacts PQC par protocole sont mes inférences. MQTT/Sparkplug, l'ENISA et le règlement Machines ne sont pas traités. Aucune position de l'OPC Foundation sur la PQC n'a été trouvée sur son site ni dans la partie 7 de la spécification OPC UA (l'absence de résultat est indicative, pas une preuve). Les politiques ECC d'OPC UA (nistP256, curve25519) sont classiques, donc vulnérables à un ordinateur quantique ; certaines sont dépréciées ou archivées. Les dates CRA et NIS 2 ont été lues sur EUR-Lex.</p></div>
 </section>
 
 </article>

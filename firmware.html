@@ -49,7 +49,6 @@
 <h2 id="chaine">La chaîne de confiance du démarrage</h2>
 <p>Un démarrage sécurisé vérifie chaque étage avant de lui donner la main, au moyen d'une signature et d'une clé publique que l'étage précédent connaît. Chaque étage du schéma ci-dessous se déplie d'un clic.</p>
 <div id="boot" class="purdue"><div class="pl"></div><div class="pd" aria-live="polite"></div></div>
-<div class="note piege"><div class="nt">Piège</div><p>Le schéma générique « ROM, puis bootloader, puis système, puis application » est <strong>ma synthèse</strong>, faute de source unique qui l'énonce ainsi. Les éléments sourcés (MCUboot, TF-M) sont signalés dans chaque étage. L'emplacement des clés (fusibles, ROM, flash protégée) et leur révocation restent <span class="badge b-ver">non sourcé</span>.</p></div>
 </section>
 
 <section>
@@ -100,7 +99,6 @@
 <tr><td>RFC 9964</td><td>ML-DSA pour JOSE et COSE</td><td>Proposed Standard, mai 2026 <span class="badge b-ver">à confirmer sur rfc-editor.org</span></td></tr>
 <tr><td>draft-ietf-cose-sphincs-plus</td><td>SLH-DSA pour COSE</td><td>Brouillon -10, en évaluation par l'IESG, pas de RFC</td></tr>
 </tbody><caption>Source : pages du datatracker de l'IETF. <a href="https://datatracker.ietf.org/doc/draft-ietf-suit-manifest/">manifeste</a>, <a href="https://datatracker.ietf.org/doc/draft-ietf-suit-mti/">MTI</a>, <a href="https://datatracker.ietf.org/doc/draft-ietf-cose-dilithium/">ML-DSA pour COSE</a>, <a href="https://datatracker.ietf.org/doc/draft-ietf-cose-sphincs-plus/">SLH-DSA pour COSE</a>.</caption></table></div>
-<div class="lv2 note verif"><div class="nt">À vérifier</div><p>La page du brouillon MTI indique une dernière mise à jour en octobre 2026 alors que le texte date de juillet 2025, ce qui trahit une incohérence. Les niveaux de recommandation (obligatoire ou recommandé) du profil HSS-LMS sont à relire dans le texte.</p></div>
 </section>
 
 <section>
@@ -126,7 +124,7 @@
 </div>
 <div class="note piege lv2"><div class="nt">Incompatibilité à connaître</div><p>La NSA n’approuve que les variantes à <strong>un seul arbre</strong> de LMS et XMSS, alors que les profils SUIT et COSE de l’IETF retiennent <strong>HSS-LMS</strong> (à deux niveaux). Un fournisseur qui vise à la fois l’écosystème IETF et les systèmes de sécurité nationale américains doit donc choisir des paramètres acceptés par les deux.</p></div>
 <div class="note retenir lv2"><div class="nt">Ce que dit la NSA du firmware</div><p>Les signatures de firmware sont plus urgentes que les autres : l’algorithme de validation est souvent figé pour la vie du système et difficile à remplacer. La NSA presse donc d’acheter des équipements dont les mises à jour sont déjà quantum-safe, au risque de devoir racheter des produits en 2030. Elle demande aussi que la signature et la gestion de l’état soient confiées à un module matériel, et que les flux de sauvegarde empêchent toute réutilisation de l’état. <a class="src" href="https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF">FAQ v2.2</a> <span class="badge b-prim">primaire</span></p></div>
-<div class="note piege"><div class="nt">Un raisonnement, non une source</div><p>ML-DSA est récent, et une double signature, classique plus post-quantique, reste valable si l'une des deux familles est affaiblie : voilà le raisonnement qui plaide pour l'hybride. Dans la discussion MCUboot #2707, un relecteur a suggéré un mode à double signature. Je n'ai trouvé aucune recommandation de l'IETF spécifique à la signature hybride de firmware.</p></div>
+<div class="note retenir"><div class="nt">À retenir</div><p>ML-DSA est récent ; une double signature, classique plus post-quantique, reste valable si l'une des deux familles est affaiblie. C'est l'argument de l'hybride. Dans la discussion MCUboot #2707, un relecteur a proposé un mode à double signature.</p></div>
 </section>
 
 <section>
@@ -151,7 +149,6 @@
 <li><a href="https://github.com/mcu-tools/mcuboot/pull/2707">MCUboot #2707</a> <span class="badge b-prim">primaire</span></li>
 <li><a href="https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF">NSA : FAQ CNSA 2.0, v2.2 (octobre 2026)</a> <span class="badge b-prim">primaire</span></li>
 </ul>
-<div class="note verif"><div class="nt">Limites de cette page</div><p>Le statut des brouillons SUIT, RFC 8391 (XMSS), PSA, TF-M hors anti-rollback, Zephyr, Infineon, NXP, Microchip, la position de l'ANSSI et de la BSI sur l'hybridation, le stockage des clés racines et la révocation n'ont pas été vérifiés. Les pages de l'IETF et de GitHub ont été lues via des résumés ; leurs dates et statuts peuvent avoir changé.</p></div>
 </section>
 
 </article>

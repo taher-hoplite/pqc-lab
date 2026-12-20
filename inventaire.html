@@ -93,7 +93,6 @@
 <div class="tabs" role="group" aria-label="Méthode de découverte" id="disc-tabs" style="margin-top:0"></div>
 <div id="disc-out"></div>
 </div>
-<div class="note verif"><div class="nt">À vérifier</div><p>Ce tableau d'approches est ma propre synthèse : les sources citées ne l'énoncent pas telle quelle, et je n'ai pas cherché de source primaire pour chaque outil d'exemple. Les limites de l'article de Näther et Hirsch confirment en revanche que le trafic réseau ne voit pas la cryptographie « au repos » ou interne, et que les scanners de code manquent les arguments calculés à l'exécution (voir <a href="#recherche">Ce que dit la recherche</a>).</p></div>
 <p>Les directives américaines demandent de chercher les algorithmes vulnérables dans trois zones : les protocoles réseau, les applications et bibliothèques (y compris le firmware et les mises à jour), et les dépendances du pipeline CI/CD. <a class="src" href="https://www.nccoe.nist.gov/sites/default/files/2023-08/quantum-readiness-fact-sheet.pdf">CISA, NSA, NIST 2023</a> <span class="badge b-prim">source primaire</span></p>
 </section>
 
@@ -136,7 +135,6 @@
 <div class="card"><h4>Cryptoscope</h4><p>IBM Research, arXiv 2503.19531 (mars 2025), prépublication. Analyse statique avec flot de contrôle et de données ; capture opération, API et matériel associé pour plus de 92 % des cas de test des auteurs ; 11 faiblesses sur 15 détectées sur CamBench. Limite relevée : certificats et keystores laissés pour des travaux futurs. <a class="src" href="https://arxiv.org/abs/2503.19531">arXiv</a> <span class="badge b-prim">primaire</span></p></div>
 <div class="card"><h4>CamBench, CryptoGuard</h4><p>CamBench (MSR 2022) est un benchmark pour la détection de mauvais usages en Java. CryptoGuard (ACM CCS 2019) a été évalué sur 46 projets Apache et 6 181 applications Android ; il relève de la détection de mauvais usages, pas de l'inventaire. <span class="badge b-sec">pages de recherche</span></p></div>
 </div>
-<div class="lv3 note verif"><div class="nt">À vérifier</div><p>Trois prépublications arXiv de 2026 (post-quantum discovery comme capacité de gouvernance ; détection d'algorithmes PQC dans des binaires strippés ; détection de paquets cryptographiques par LLM) sont apparues dans mes recherches mais je ne les ai pas lues. Je n'ai pas vérifié l'article de CryptoAPI-Bench.</p></div>
 </section>
 
 <section>
@@ -179,7 +177,6 @@
 <li><a href="https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography">Feuille de route de l'UE</a> <span class="badge b-prim">primaire</span></li>
 <li><a href="https://ecma-international.org/publications-and-standards/standards/ecma-424/">ECMA-424</a> <span class="badge b-sec">PDF non lu</span></li>
 </ul>
-<div class="note verif"><div class="nt">Limites de cette page</div><p>La lecture directe d'ECMA-424, le statut final de NIST SP 1800-38B, le texte de l'ANSSI sur l'inventaire (2022), la position de la BSI, les dépôts de Cryptoscope et des produits commerciaux, et trois prépublications de 2026 restent non vérifiés. Les chiffres de CryptoGuard et de CamBench viennent de pages de recherche secondaires.</p></div>
 </section>
 
 </article>

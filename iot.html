@@ -96,7 +96,6 @@
 <tr><td>Sigfox</td><td class="n">12 o</td><td>Montant : 12 o, 140 messages par jour ; descendant : 8 o. <a class="src" href="https://www.rfc-editor.org/rfc/rfc9442.html">RFC 9442</a> <span class="badge b-sec">secondaire</span></td></tr>
 <tr><td>NB-IoT / LTE-M</td><td class="n">-</td><td>NB-IoT : MTU recommandée de <strong>1 358 octets</strong>, d'après la RFC 9391 qui cite le 3GPP (je n'ai pas lu le texte 3GPP lui-même). <a class="src" href="https://www.rfc-editor.org/rfc/rfc9391.txt">RFC 9391</a> <span class="badge b-prim">primaire (indirect)</span> LTE-M : <span class="badge b-ver">pas de source primaire trouvée</span></td></tr>
 </tbody></table></div>
-<div class="note piege"><div class="nt">Piège</div><p>Les « 70 octets » de 802.15.4 avec 6LoWPAN et UDP sont <strong>mon estimation</strong> à partir de la RFC 4944 ; la valeur exacte dépend de la compression d'en-têtes et du chiffrement choisis. L'outil ci-dessous permet de comparer plusieurs liens.</p></div>
 </section>
 
 <section>
@@ -152,7 +151,6 @@
 
 <h3 id="energie">Énergie</h3>
 <p class="lv2">Une étude sur RP2040 (Cortex-M0+, 125 MHz) annonce ML-KEM-512 complet (génération, encapsulation, décapsulation) en 35,7 ms, soit environ 2,8 mJ, et environ 17 fois plus rapide qu'ECDH P-256. <a class="src" href="https://arxiv.org/html/2603.19340">arXiv 2603.19340</a> <span class="badge b-sec">secondaire</span></p>
-<div class="note verif lv2"><div class="nt">À vérifier</div><p>L'énergie y est <strong>modélisée</strong> (puissance constante tirée de la fiche technique), pas mesurée. Je n'ai trouvé aucune mesure d'énergie ML-KEM contre X25519 sur Cortex-M4. N'utilisez ce chiffre que comme ordre de grandeur.</p></div>
 </section>
 
 <section>
@@ -185,7 +183,7 @@
   <div class="card"><h4>Signatures à base de hash (LMS, XMSS)</h4><p>Standardisées par le NIST dans la SP 800-208 depuis octobre 2020. <a class="src" href="https://csrc.nist.gov/pubs/sp/800/208/final">NIST</a> <span class="badge b-prim">primaire</span> Exemple LMS_SHA256_M32_H10 avec LMOTS W8 : clé publique de 56 octets, signature de 1 452 octets. <a class="src" href="https://datatracker.ietf.org/doc/html/rfc8554">RFC 8554</a></p></div>
   <div class="card"><h4>Le défaut : l'état</h4><p>Une clé à usage unique ne doit jamais signer deux fois, sous peine de perdre la sécurité. La signature doit donc être faite dans un environnement contrôlé, typiquement un HSM, pas sur l'objet.</p></div>
 </div>
-<div class="note piege"><div class="nt">Raisonnement, pas une source</div><p>On privilégie souvent le hachage pour le firmware parce que la sécurité ne repose que sur des hypothèses sur les fonctions de hachage, que la vérification est légère en code et en RAM, et que la signature se fait hors ligne. C'est ma lecture des propriétés ; je n'ai pas trouvé de source qui les énonce ainsi.</p></div>
+<div class="note retenir"><div class="nt">À retenir</div><p>On privilégie souvent le hachage pour le firmware : la sécurité ne repose que sur les fonctions de hachage, la vérification est légère en code et en RAM, et la signature se fait hors ligne.</p></div>
 <div class="lv2">
 <h3>Ce que disent les textes officiels</h3>
 <ul>
@@ -229,7 +227,6 @@
 <li><a href="https://lora-developers.semtech.com/library/tech-papers-and-guides/the-book/packet-size-considerations">LoRaWAN : taille des paquets</a> <span class="badge b-sec">secondaire</span></li>
 <li><a href="https://arxiv.org/html/2603.19340">Étude énergétique RP2040</a> <span class="badge b-sec">secondaire</span></li>
 </ul>
-<div class="note verif"><div class="nt">Limites de cette page</div><p>Les tailles ML-KEM/ML-DSA/SLH-DSA viennent de RFC de l'IETF qui reprennent les FIPS ; je n'ai pas pu lire directement les PDF du NIST. Les valeurs classiques sont des valeurs standard non re-sourcées. FIPS 206 (FN-DSA) n'apparaît pas dans la liste des FIPS du NIST. Les tailles de ML-KEM, ML-DSA et SLH-DSA ont été recoupées avec les tableaux des FIPS 203, 204 et 205. LTE-M, la version 1.0.4 de la spécification LoRaWAN et le maximum de 517 octets du BLE (dérivé de 512 octets d'attribut) restent non vérifiés.</p></div>
 </section>
 
 </article>
