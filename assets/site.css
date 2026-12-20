@@ -672,3 +672,7 @@ body.with-rail .toc-m{display:none!important}
 .rail .subi .toc{margin:0!important;padding:0!important}
 .rail .subi .toc a[aria-current="true"]{color:var(--accent);font-weight:600}
 @media (prefers-reduced-motion:reduce){.rail .sub,.rail .tw::before{transition:none}}
+
+/* Temps de lecture : une horloge et une durée, rien d'autre */
+.meta .rt{display:inline-flex;align-items:center;gap:7px}
+.meta .rt svg{color:var(--accent);flex:none}
