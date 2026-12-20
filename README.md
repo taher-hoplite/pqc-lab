@@ -7,6 +7,7 @@ Carnet de notes sur la cryptographie post-quantique, organisé en trois univers.
 **Univers cryptographie** (comprendre et implémenter les algorithmes)
 - `crypto.html` : page d'entrée
 - `comprendre.html` : Shor et Grover, problème LWE, hybridation, fuite par le temps, chronologie des standards
+- `ml-kem.html` : ML-KEM expliqué (trois opérations, équations bruitées, démonstration, tailles réelles)
 
 **Univers spécialité OT et IoT**
 - `specialite-ot.html` : page d'entrée et outils

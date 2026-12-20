@@ -12,6 +12,7 @@
     { id: 'home',   sec: 'home',   href: 'index.html',         label: 'Accueil',        sub: 'Vue d’ensemble du site' },
     { id: 'crypto', sec: 'crypto', href: 'crypto.html',        label: 'Vue d’ensemble', sub: 'Entrée de l’univers cryptographie' },
     { id: 'comp',   sec: 'crypto', href: 'comprendre.html',    label: 'Comprendre',     sub: 'LWE, hybride, temps de calcul, chronologie' },
+    { id: 'mlkem',  sec: 'crypto', href: 'ml-kem.html',        label: 'ML-KEM',         sub: 'L’échange de clés, étape par étape' },
     { id: 'otspec', sec: 'ot',     href: 'specialite-ot.html', label: 'Vue d’ensemble', sub: 'Entrée de la spécialité OT et IoT' },
     { id: 'iot',    sec: 'ot',     href: 'iot.html',           label: 'Objets',         sub: 'Objets contraints : tailles, radio, énergie' },
     { id: 'ot',     sec: 'ot',     href: 'ot-it.html',         label: 'OT vs IT',       sub: 'Durée de vie, protocoles, Purdue' },
