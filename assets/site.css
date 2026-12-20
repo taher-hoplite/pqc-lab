@@ -435,3 +435,20 @@ figcaption{color:var(--fg-3);font-size:.82rem;margin-top:8px}
   padding:8px 2px 7px;color:var(--fg-3);font:600 .6rem var(--mono);letter-spacing:.05em;text-transform:uppercase;min-height:54px}
 .tabbar button[aria-current="page"]{color:var(--accent);border-top-color:var(--accent)}
 .tabbar button svg{width:21px;height:21px}
+
+/* Univers : barre secondaire, cartes d'entrée, pages à venir */
+.subnav{border-bottom:1px solid var(--line);background:var(--bg-sunk)}
+.subnav-in{max-width:1180px;margin:0 auto;padding:0 18px;display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none}
+.subnav-t{font:700 .68rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3);margin-right:12px;white-space:nowrap}
+.subnav a{color:var(--fg-2);text-decoration:none;font:600 .76rem var(--mono);letter-spacing:.04em;padding:11px 10px 9px;border-bottom:2px solid transparent;white-space:nowrap}
+.subnav a:hover{color:var(--fg)}
+.subnav a[aria-current="page"]{color:var(--accent);border-bottom-color:var(--accent)}
+.soon{display:inline-block;font:600 .62rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--amber);border:1px solid currentColor;padding:1px 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+.card.ghost{border-style:dashed;background:transparent}
+.card.ghost::before,.card.ghost::after{display:none}
+.uni{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit;min-height:210px}
+.uni h3{margin:4px 0 0;font-size:1.25rem}
+.uni p{margin:0;color:var(--fg-2)}
+.uni .go{margin-top:auto;padding-top:12px}
+.uni:hover{border-color:var(--accent);box-shadow:var(--glow)}
+.sheet h5{margin:18px 0 0;font:700 .7rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3)}

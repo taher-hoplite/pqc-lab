@@ -5,20 +5,37 @@
   var body = document.body;
   var page = body.getAttribute('data-page') || '';
 
+  /* Trois univers (cryptographie, spécialité OT, ECW), plus l'accueil et la révision.
+     Chaque page appartient à une section : l'en-tête met en évidence la section courante
+     et une barre secondaire liste les pages de cet univers. */
   var PAGES = [
-    { id: 'home', href: 'index.html',       label: 'Accueil',    short: 'Accueil', sub: 'Vue d’ensemble' },
-    { id: 'comp', href: 'comprendre.html',  label: 'Comprendre', short: 'Base',    sub: 'LWE, hybride, temps de calcul, chronologie' },
-    { id: 'iot',  href: 'iot.html',         label: 'Objets',     short: 'IoT',     sub: 'Objets contraints : tailles, radio, énergie' },
-    { id: 'ot',   href: 'ot-it.html',       label: 'OT vs IT',   short: 'OT/IT',   sub: 'Durée de vie, protocoles, Purdue' },
-    { id: 'iec',  href: 'iec62443.html',    label: 'IEC 62443',  short: '62443',   sub: 'La norme, partie par partie' },
-    { id: 'inv',  href: 'inventaire.html',  label: 'Inventaire', short: 'CBOM',    sub: 'Inventaire cryptographique (CBOM)' },
-    { id: 'fw',   href: 'firmware.html',    label: 'Firmware',   short: 'Firmware', sub: 'Signer, démarrer, mettre à jour' },
-    { id: 'rev',  href: 'reviser.html',     label: 'Réviser',    short: 'Réviser', sub: 'Fiches, chiffres, glossaire' }
+    { id: 'home',   sec: 'home',   href: 'index.html',         label: 'Accueil',        sub: 'Vue d’ensemble du site' },
+    { id: 'crypto', sec: 'crypto', href: 'crypto.html',        label: 'Vue d’ensemble', sub: 'Entrée de l’univers cryptographie' },
+    { id: 'comp',   sec: 'crypto', href: 'comprendre.html',    label: 'Comprendre',     sub: 'LWE, hybride, temps de calcul, chronologie' },
+    { id: 'otspec', sec: 'ot',     href: 'specialite-ot.html', label: 'Vue d’ensemble', sub: 'Entrée de la spécialité OT et IoT' },
+    { id: 'iot',    sec: 'ot',     href: 'iot.html',           label: 'Objets',         sub: 'Objets contraints : tailles, radio, énergie' },
+    { id: 'ot',     sec: 'ot',     href: 'ot-it.html',         label: 'OT vs IT',       sub: 'Durée de vie, protocoles, Purdue' },
+    { id: 'iec',    sec: 'ot',     href: 'iec62443.html',      label: 'IEC 62443',      sub: 'La norme, partie par partie' },
+    { id: 'inv',    sec: 'ot',     href: 'inventaire.html',    label: 'Inventaire',     sub: 'Inventaire cryptographique (CBOM)' },
+    { id: 'fw',     sec: 'ot',     href: 'firmware.html',      label: 'Firmware',       sub: 'Signer, démarrer, mettre à jour' },
+    { id: 'ecw',    sec: 'ecw',    href: 'ecw.html',           label: 'Programme',      sub: 'Workshop PQC, Rennes, 18 et 19 novembre 2026' },
+    { id: 'rev',    sec: 'rev',    href: 'reviser.html',       label: 'Réviser',        sub: 'Fiches, chiffres, glossaire' }
   ];
-  var TABS = ['home', 'iot', 'ot', 'iec'];
+  var SECTIONS = [
+    { id: 'home',   href: 'index.html',         label: 'Accueil',       short: 'Accueil', icon: 'home' },
+    { id: 'crypto', href: 'crypto.html',        label: 'Cryptographie', short: 'Crypto',  icon: 'crypto' },
+    { id: 'ot',     href: 'specialite-ot.html', label: 'Spécialité OT', short: 'OT',      icon: 'ot' },
+    { id: 'ecw',    href: 'ecw.html',           label: 'ECW',           short: 'ECW',     icon: 'ecw' },
+    { id: 'rev',    href: 'reviser.html',       label: 'Réviser',       short: 'Réviser', icon: 'rev' }
+  ];
+  var TABS = ['home', 'crypto', 'ot', 'ecw'];
+  var curPage = PAGES.filter(function (p) { return p.id === page; })[0];
+  var curSec = curPage ? curPage.sec : '';
 
   var I = {
     home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+    crypto: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',
+    ecw: '<rect x="4" y="5" width="16" height="15"/><path d="M4 10h16M9 3v4M15 3v4"/>',
     iot: '<rect x="7" y="7" width="10" height="10" rx="1"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/>',
     ot: '<path d="M3 20V9l6 4V9l6 4V5h6v15z"/>',
     iec: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
@@ -60,7 +77,7 @@
   function buildChrome() {
     var hdr = document.getElementById('site-header');
     if (hdr) {
-      var links = PAGES.map(function (p) { return '<a href="' + p.href + '"' + (p.id === page ? ' aria-current="page"' : '') + '>' + p.label + '</a>'; }).join('');
+      var links = SECTIONS.map(function (x) { return '<a href="' + x.href + '"' + (x.id === curSec ? ' aria-current="page"' : '') + '>' + x.label + '</a>'; }).join('');
       hdr.className = 'hdr';
       hdr.innerHTML =
         '<div class="hdr-in">' +
@@ -82,27 +99,46 @@
     var sh = document.getElementById('site-sheet');
     if (sh) {
       sh.className = 'sheet'; sh.id = 'sheet';
-      sh.innerHTML = PAGES.map(function (p) { return '<a href="' + p.href + '"' + (p.id === page ? ' aria-current="page"' : '') + '>' + p.label + '<span>' + p.sub + '</span></a>'; }).join('');
+      sh.innerHTML = SECTIONS.map(function (x) {
+        var group = PAGES.filter(function (p) { return p.sec === x.id; });
+        var links = group.map(function (p) { return '<a href="' + p.href + '"' + (p.id === page ? ' aria-current="page"' : '') + '>' + (group.length > 1 ? p.label : x.label) + '<span>' + p.sub + '</span></a>'; }).join('');
+        return group.length > 1 ? '<h5>' + x.label + '</h5>' + links : links;
+      }).join('');
     }
     var tb = document.getElementById('site-tabbar');
     if (tb) {
       tb.className = 'tabbar'; tb.setAttribute('aria-label', 'Navigation');
-      tb.innerHTML = PAGES.filter(function (p) { return TABS.indexOf(p.id) > -1; }).map(function (p) {
-        return '<a href="' + p.href + '"' + (p.id === page ? ' aria-current="page"' : '') + '>' + svg(p.id) + '<span>' + p.short + '</span></a>';
-      }).join('') + '<button type="button" id="tab-more"' + (TABS.indexOf(page) === -1 ? ' aria-current="page"' : '') + ' aria-label="Autres pages">' + svg('more') + '<span>Plus</span></button>';
+      tb.innerHTML = SECTIONS.filter(function (x) { return TABS.indexOf(x.id) > -1; }).map(function (x) {
+        return '<a href="' + x.href + '"' + (x.id === curSec ? ' aria-current="page"' : '') + '>' + svg(x.icon) + '<span>' + x.short + '</span></a>';
+      }).join('') + '<button type="button" id="tab-more"' + (TABS.indexOf(curSec) === -1 ? ' aria-current="page"' : '') + ' aria-label="Autres pages">' + svg('more') + '<span>Plus</span></button>';
     }
     var ft = document.getElementById('site-footer');
     if (ft) {
       ft.className = 'ftr';
       ft.innerHTML = '<div class="ftr-in"><div><strong style="color:var(--fg);font-family:var(--mono)">PQC·LAB</strong><p style="margin:8px 0 0;max-width:46ch">' +
-        'Carnet de notes pour apprendre et expliquer la cryptographie post-quantique, surtout là où elle est difficile : objets connectés et systèmes industriels. ' +
+        'Carnet de notes pour apprendre et expliquer la cryptographie post-quantique, de l’algorithme jusqu’aux objets connectés et aux systèmes industriels. ' +
         'Indépendant et non officiel ; chaque chiffre indique d’où il vient.</p>' +
         '<a class="vault" href="espace.html" aria-label="Espace privé" rel="nofollow">◇</a></div>' +
-        '<div><h5>Pages</h5>' + PAGES.slice(1).map(function (p) { return '<a href="' + p.href + '">' + p.label + '</a>'; }).join('') + '</div>' +
+        '<div><h5>Univers</h5>' + SECTIONS.slice(1).map(function (x) { return '<a href="' + x.href + '">' + x.label + '</a>'; }).join('') + '</div>' +
         '<div><h5>Aussi</h5><a href="reviser.html#glossaire">Glossaire</a><a href="https://github.com/taher-hoplite/pqc-lab">Code source</a></div></div>';
     }
     var prog = document.createElement('div'); prog.className = 'progress'; prog.id = 'progress'; body.appendChild(prog);
     var up = document.createElement('button'); up.type = 'button'; up.className = 'totop'; up.id = 'totop'; up.setAttribute('aria-label', 'Retour en haut'); up.innerHTML = svg('up'); body.appendChild(up);
+  }
+
+  /* Barre secondaire : les pages de l'univers courant (uniquement s'il en a plusieurs). */
+  function buildSubnav() {
+    var group = PAGES.filter(function (p) { return p.sec === curSec; });
+    var main = document.getElementById('main');
+    if (!main || group.length < 2) return;
+    var sec = SECTIONS.filter(function (x) { return x.id === curSec; })[0];
+    var bar = document.createElement('nav');
+    bar.className = 'subnav';
+    bar.setAttribute('aria-label', 'Pages de l’univers ' + sec.label);
+    bar.innerHTML = '<div class="subnav-in"><span class="subnav-t">' + sec.label + '</span>' + group.map(function (p) {
+      return '<a href="' + p.href + '"' + (p.id === page ? ' aria-current="page"' : '') + '>' + p.label + '</a>';
+    }).join('') + '</div>';
+    main.insertBefore(bar, main.firstChild);
   }
 
   function paintControls() {
@@ -236,7 +272,7 @@
     }).catch(function () { say('Non activé sur cet appareil.'); });
   }
 
-  buildChrome(); wireChrome(); anchors(); buildToc(); tooltips(); tabs(); offline();
+  buildChrome(); buildSubnav(); wireChrome(); anchors(); buildToc(); tooltips(); tabs(); offline();
   decode(document.querySelector('.hero h1, .pagehead h1'));
   window.PQC = {
     load: load, save: save, levelNow: levelNow, rebuildToc: buildToc,

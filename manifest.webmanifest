@@ -1,7 +1,7 @@
 {
   "name": "PQC·LAB",
   "short_name": "PQC·LAB",
-  "description": "Carnet de notes sur la cryptographie post-quantique pour objets connectés et systèmes industriels.",
+  "description": "Carnet de notes sur la cryptographie post-quantique : algorithmes et implémentation, spécialité OT et IoT, ECW 2026.",
   "lang": "fr",
   "start_url": "./index.html",
   "scope": "./",

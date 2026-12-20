@@ -1,9 +1,9 @@
 /* PQC·LAB : fonctionnement hors ligne.
    Stratégie : réseau d'abord (pour recevoir les mises à jour), puis cache si le réseau échoue.
    Au premier chargement, toutes les pages et ressources sont préchargées. */
-const VERSION = 'pqc-lab-v2';
+const VERSION = 'pqc-lab-v3';
 const PRECACHE = [
-  './', 'index.html', 'iot.html', 'ot-it.html', 'iec62443.html', 'reviser.html', 'espace.html', 'comprendre.html', 'inventaire.html', 'firmware.html',
+  './', 'index.html', 'crypto.html', 'specialite-ot.html', 'ecw.html', 'iot.html', 'ot-it.html', 'iec62443.html', 'reviser.html', 'espace.html', 'comprendre.html', 'inventaire.html', 'firmware.html',
   'assets/site.css', 'assets/site.js', 'assets/tools.js', 'assets/glossary.js', 'assets/vault.js', 'assets/vault.json',
   'assets/favicon.svg', 'assets/icon-32.png', 'assets/icon-180.png', 'assets/icon-192.png', 'assets/icon-512.png', 'manifest.webmanifest'
 ];
