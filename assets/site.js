@@ -219,9 +219,39 @@
       : gl('otspec', 'Spécialité OT') + '<div class="ind">' + ot + '</div>' +
         a(PAGES.filter(function (p) { return p.id === 'ecw'; })[0], 'ECW 2026') +
         a(PAGES.filter(function (p) { return p.id === 'rev'; })[0], 'Réviser')) + '</nav>';
-    var curLink = rail.querySelector('.rl a.cur:not(.gl)');
-    if (toc && curLink) curLink.parentNode.insertBefore(toc, curLink.nextSibling);
-    else if (toc) toc.remove();
+    /* Chaque page a une petite flèche : elle déplie ses sections sur place, sans quitter la page. */
+    var lvl = +body.getAttribute('data-level') || 2, OPEN = {};
+    try { OPEN = JSON.parse(sessionStorage.getItem('pqc-tree') || '{}'); } catch (e) {}
+    function okH(h) { return !((lvl < 2 && h.closest('.lv2')) || (lvl < 3 && h.closest('.lv3'))); }
+    var usedToc = false;
+    Array.prototype.forEach.call(rail.querySelectorAll('.rl a:not(.gl)'), function (lk) {
+      var href = lk.getAttribute('href'), isCur = lk.classList.contains('cur');
+      var nd = document.createElement('div'); nd.className = 'nd';
+      var row = document.createElement('div'); row.className = 'row';
+      var tw = document.createElement('button'); tw.type = 'button'; tw.className = 'tw';
+      tw.setAttribute('aria-label', 'Sections de ' + lk.textContent);
+      var sub = document.createElement('div'); sub.className = 'sub';
+      var inner = document.createElement('div'); inner.className = 'subi'; sub.appendChild(inner);
+      lk.parentNode.insertBefore(nd, lk); row.appendChild(tw); row.appendChild(lk); nd.appendChild(row); nd.appendChild(sub);
+      function done() { if (!inner.children.length) nd.classList.add('leaf'); }
+      if (isCur && toc) { inner.appendChild(toc); usedToc = true; }
+      else fetch(href).then(function (r) { return r.text(); }).then(function (t) {
+        var d = new DOMParser().parseFromString(t, 'text/html');
+        inner.innerHTML = Array.prototype.filter.call(d.querySelectorAll('article h2[id]'), okH).map(function (h) {
+          return '<a href="' + href + '#' + h.id + '">' + h.textContent.replace(/^\/\/\s*/, '').trim() + '</a>';
+        }).join('');
+        done();
+      }).catch(function () { done(); });
+      var open = isCur ? OPEN[href] !== false : OPEN[href] === true;
+      nd.classList.toggle('open', open); tw.setAttribute('aria-expanded', String(open));
+      tw.addEventListener('click', function () {
+        var o = !nd.classList.contains('open');
+        nd.classList.toggle('open', o); tw.setAttribute('aria-expanded', String(o));
+        OPEN[href] = o; try { sessionStorage.setItem('pqc-tree', JSON.stringify(OPEN)); } catch (e) {}
+      });
+    });
+    if (toc && !usedToc) toc.remove();
+    if (toc && usedToc) setTimeout(function () { var n = toc.closest('.nd'); if (n && !toc.querySelector('a')) n.classList.add('leaf'); }, 0);
     body.classList.add('with-rail');
     pg.classList.remove('has-toc'); pg.classList.add('has-rail');
     pg.insertBefore(rail, art.parentNode === pg ? art : pg.firstChild);
