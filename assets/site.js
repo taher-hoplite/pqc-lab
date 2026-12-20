@@ -133,6 +133,32 @@
   }
 
   /* Barre secondaire : les pages de l'univers courant (uniquement s'il en a plusieurs). */
+  /* ---------- Colonne latérale : arbre du site, « vous êtes ici » ---------- */
+  var SOON = [['Implémenter ML-KEM'], ['Tests avec les vecteurs NIST']];
+  function buildRail() {
+    if (!curPage || curSec === 'home') return;
+    var pg = document.querySelector('.page'); if (!pg) return;
+    var art = pg.querySelector('article'); if (!art) return;
+    function a(p, ind) { return '<a href="' + p.href + '"' + (p.id === page ? ' class="cur" aria-current="page"' : '') + '>' + (ind || p.label) + '</a>'; }
+    function inSec(s) { return PAGES.filter(function (p) { return p.sec === s; }); }
+    function det(title, open, inner) { return '<details' + (open ? ' open' : '') + '><summary>' + title + '</summary><div class="ind">' + inner + '</div></details>'; }
+    var crypto = inSec('crypto').map(function (p) { return a(p); }).join('') +
+      SOON.map(function (s) { return '<span class="soon2">' + s[0] + ' · à venir</span>'; }).join('');
+    var ot = inSec('ot').map(function (p) { return a(p); }).join('');
+    var other = a(PAGES.filter(function (p) { return p.id === 'more'; })[0], 'Vue d’ensemble') +
+      det('Spécialité OT', curSec === 'ot', ot) +
+      a(PAGES.filter(function (p) { return p.id === 'ecw'; })[0], 'ECW 2026') +
+      a(PAGES.filter(function (p) { return p.id === 'rev'; })[0], 'Réviser');
+    var rail = document.createElement('aside');
+    rail.className = 'rail'; rail.setAttribute('aria-label', 'Où suis-je ?');
+    rail.innerHTML = '<h4>Tout le site</h4><nav class="rl"><a href="index.html">Accueil</a>' +
+      det('Cryptographie', curSec === 'crypto', crypto) + det('Autres sujets', curSec !== 'crypto', other) + '</nav>';
+    var toc = document.getElementById('toc');
+    if (toc) rail.appendChild(toc);
+    pg.classList.remove('has-toc'); pg.classList.add('has-rail');
+    pg.insertBefore(rail, art.parentNode === pg ? art : pg.firstChild);
+  }
+
   function buildSubnav() {
     var group = PAGES.filter(function (p) { return p.sec === curSec; });
     var main = document.getElementById('main');
@@ -278,7 +304,7 @@
     }).catch(function () { say('Non activé sur cet appareil.'); });
   }
 
-  buildChrome(); buildSubnav(); wireChrome(); anchors(); buildToc(); tooltips(); tabs(); offline();
+  buildChrome(); buildSubnav(); buildRail(); wireChrome(); anchors(); buildToc(); tooltips(); tabs(); offline();
   decode(document.querySelector('.hero h1, .pagehead h1'));
   window.PQC = {
     load: load, save: save, levelNow: levelNow, rebuildToc: buildToc,

@@ -452,3 +452,23 @@ figcaption{color:var(--fg-3);font-size:.82rem;margin-top:8px}
 .uni .go{margin-top:auto;padding-top:12px}
 .uni:hover{border-color:var(--accent);box-shadow:var(--glow)}
 .sheet h5{margin:18px 0 0;font:700 .7rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3)}
+
+/* Colonne latérale : arbre du site */
+.rail{display:none}
+@media (min-width:1020px){
+  .page.has-rail{grid-template-columns:250px minmax(0,1fr);gap:0 44px}
+  .rail{display:block;position:sticky;top:calc(var(--header-h) + 28px);align-self:start;max-height:calc(100vh - var(--header-h) - 56px);overflow:auto;padding-bottom:20px}
+}
+.rail .toc{display:block;position:static;max-height:none;overflow:visible;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.rail h4{margin:0 0 8px;font:700 .7rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--fg-3)}
+.rail h4::before{content:"// ";color:var(--accent)}
+.rl a,.rl .soon2{display:block;text-decoration:none;color:var(--fg-3);font-size:.9rem;padding:5px 8px;line-height:1.35;border-left:2px solid transparent}
+.rl a:hover{color:var(--fg)}
+.rl a.cur{color:var(--fg);font-weight:600;border-left-color:var(--accent);background:var(--bg-sunk)}
+.rl .soon2{opacity:.55}
+.rl .ind{margin-left:14px}
+.rail details{margin:2px 0}
+.rail summary{cursor:pointer;color:var(--fg-2);font:600 .8rem var(--mono);padding:6px 8px;list-style:none}
+.rail summary::before{content:"▸ ";color:var(--accent)}
+.rail details[open]>summary::before{content:"▾ "}
+.rail details[open]>summary{color:var(--fg)}
