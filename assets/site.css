@@ -624,3 +624,14 @@ article .card p,article .card li{font-size:.9rem}
 .rail .grp{font:600 .72rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--fg-3);padding:14px 10px 4px}
 .rail .rl>.grp:first-child{padding-top:0}
 .rail .ind{margin:0 0 8px}
+
+/* Style retenu (maquette A) : arbre en texte simple, sans trait ni flèche, page en cours en vert et en gras */
+.rail .ind{border-left:0;margin-left:0;padding-left:0}
+.rail .rl a,.rail .rl .soon2{padding-left:10px}
+.rail .ind>a,.rail .ind>.soon2{padding-left:22px}
+.rl a.cur{font-weight:700;background:none}
+.rl a.cur::before{content:none}
+.rl .toc{border-left:0;margin-left:0;padding-left:0}
+.rl .toc a{padding-left:24px}
+.rl .toc a[aria-current="true"]::before{content:none}
+.rail .grp{padding-left:10px}
