@@ -651,3 +651,19 @@ article .card p,article .card li{font-size:.9rem}
 .page.has-rail>.toc{display:none}
 .rl .toc{display:block!important;grid-column:auto!important;width:auto!important;margin:2px 0 8px 0!important;justify-self:auto!important}
 body.with-rail .toc-m{display:none!important}
+
+/* Passage d'une page à l'autre en douceur : l'en-tête et l'arbre restent en place, seul le texte se fond */
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  .hdr{view-transition-name:hdr}
+  .rail{view-transition-name:rail}
+  .page.has-rail article{view-transition-name:art}
+  ::view-transition-group(hdr),::view-transition-group(rail){animation-duration:0s}
+  ::view-transition-old(hdr),::view-transition-new(hdr){animation:none;mix-blend-mode:normal}
+  ::view-transition-old(rail){animation:vt-out .2s ease both}
+  ::view-transition-new(rail){animation:vt-in .3s ease both}
+  ::view-transition-old(art){animation:vt-out .18s ease both}
+  ::view-transition-new(art){animation:vt-in .34s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes vt-out{to{opacity:0}}
+  @keyframes vt-in{from{opacity:0;transform:translateY(6px)}}
+}
