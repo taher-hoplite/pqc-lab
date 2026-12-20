@@ -407,7 +407,11 @@
     }).catch(function () { say('Non activé sur cet appareil.'); });
   }
 
-  buildChrome(); buildSubnav(); buildRail(); wireChrome(); glideWatch(); anchors(); buildToc(); tooltips(); tabs(); offline();
+  function badgeTips() {
+    var T = { 'b-prim': 'Source primaire : texte officiel ou mesure originale, lus', 'b-sec': 'Source secondaire : résumé, article ou extrait, à recouper', 'b-ver': 'À vérifier : non confirmé' };
+    Object.keys(T).forEach(function (k) { document.querySelectorAll('.badge.' + k + ':not([title])').forEach(function (e) { e.title = T[k]; }); });
+  }
+  buildChrome(); buildSubnav(); buildRail(); badgeTips(); wireChrome(); glideWatch(); anchors(); buildToc(); tooltips(); tabs(); offline();
   decode(document.querySelector('.hero h1, .pagehead h1'));
   window.PQC = {
     load: load, save: save, levelNow: levelNow, rebuildToc: buildToc,
