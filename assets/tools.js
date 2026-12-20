@@ -308,7 +308,31 @@
       var mk = e.target.closest('.mk'); if (mk) { state[card.getAttribute('data-i')] = mk.getAttribute('data-r'); persist(); render(); }
       if (e.target.closest('#fl-reset')) { }
     });
-    var rs = $('#fl-reset'); if (rs) rs.addEventListener('click', function () { state = {}; persist(); render(); });
+    var rs = $('#fl-reset');
+    if (rs) {
+      var HOLD = 1000, hDown = false, hStart = 0, hRaf = 0, hDone = false;
+      var hf = rs.querySelector('.fill'), ht = rs.querySelector('.t2');
+      var hSet = function (p) { hf.style.transform = 'scaleX(' + p + ')'; ht.style.clipPath = 'inset(0 ' + (100 - p * 100) + '% 0 0)'; };
+      var hReset = function (slow) {
+        cancelAnimationFrame(hRaf);
+        var d = slow ? '.3s' : '.18s'; hf.style.transition = 'transform ' + d + ' ease-out'; ht.style.transition = 'clip-path ' + d + ' ease-out';
+        hSet(0); setTimeout(function () { hf.style.transition = 'none'; ht.style.transition = 'none'; }, 320);
+      };
+      var hTick = function () {
+        if (!hDown) return;
+        var p = Math.min(1, (performance.now() - hStart) / HOLD); hSet(p);
+        if (p < 1) { hRaf = requestAnimationFrame(hTick); return; }
+        hDown = false; hDone = true; state = {}; persist(); render();
+        rs.classList.add('flash'); setTimeout(function () { rs.classList.remove('flash'); hDone = false; hReset(true); }, 1200);
+      };
+      var hStartFn = function () { if (hDown || hDone) return; hDown = true; hStart = performance.now(); hf.style.transition = 'none'; ht.style.transition = 'none'; hRaf = requestAnimationFrame(hTick); };
+      var hStop = function () { if (!hDown) return; hDown = false; hReset(false); };
+      rs.addEventListener('pointerdown', function (e) { e.preventDefault(); hStartFn(); });
+      ['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach(function (n) { rs.addEventListener(n, hStop); });
+      rs.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+      rs.addEventListener('keydown', function (e) { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); hStartFn(); } });
+      rs.addEventListener('keyup', function (e) { if (e.key === ' ' || e.key === 'Enter') hStop(); });
+    }
     render();
   }
 
