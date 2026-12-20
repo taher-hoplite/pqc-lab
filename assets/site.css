@@ -590,3 +590,20 @@ article .card p,article .card li{font-size:.9rem}
 .note{margin:20px 0}
 .has-rail article>.pagehead{padding-bottom:6px}
 .has-rail article p,.has-rail article ul,.has-rail article ol,.has-rail article .lead,.has-rail article .note p,.has-rail article :is(section,.lv2,.lv3,details)>:is(p,ul,ol),.grid.lst .card p{max-width:none}
+
+/* Colonne plus large qui suit l'écran, texte qui grandit avec elle, arbre tout à gauche */
+.has-rail{--read:clamp(1.125rem,.75rem + .6vw,1.35rem)}
+@media (min-width:1020px){
+  .page.has-rail{grid-template-columns:210px minmax(0,clamp(680px,52vw,840px))}
+}
+@media (min-width:1300px){
+  .page.has-rail{grid-template-columns:minmax(0,1fr) minmax(0,clamp(700px,52vw,840px)) minmax(0,1fr)}
+  .page.has-rail .rail{justify-self:start;width:230px;margin-left:8px}
+}
+.has-rail article>p,.has-rail article :is(section,.lv2,.lv3,details)>p,.has-rail article :is(section,.lv2,.lv3)>ul>li,.has-rail article :is(section,.lv2,.lv3)>ol>li,.has-rail article .note p{font-size:var(--read);line-height:1.68}
+.has-rail article .lead{font-size:calc(var(--read)*1.12)}
+.has-rail article>.pagehead h1{font-size:clamp(1.9rem,2.4vw + .9rem,2.6rem)}
+.has-rail article h2{font-size:calc(var(--read)*1.35)}
+.has-rail article h3{font-size:calc(var(--read)*1.1)}
+.has-rail article .card p,.has-rail article .card li{font-size:calc(var(--read)*.82)}
+.has-rail .rail .rl a,.has-rail .rail .rl .soon2{font-size:.9rem}
