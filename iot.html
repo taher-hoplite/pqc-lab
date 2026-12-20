@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PQC sur objets contraints – PQC Lab</title>
+<title>PQC sur objets contraints | PQC Lab</title>
 <meta name="description" content="Tailles de clés et de signatures post-quantiques, liens radio, benchmarks sur microcontrôleur, protocoles légers et signature de firmware : ce qui coince sur les objets connectés.">
 <meta name="theme-color" content="#060b0e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
@@ -40,9 +40,9 @@
   <div class="card"><div class="stat">1 184<small>octets</small></div><div class="stat-l">Clé publique ML-KEM-768, contre 32 pour X25519. <a class="src" href="https://datatracker.ietf.org/doc/html/draft-ietf-lamps-kyber-certificates">IETF</a></div></div>
   <div class="card"><div class="stat">3 309<small>octets</small></div><div class="stat-l">Signature ML-DSA-65, contre 64 pour Ed25519. <a class="src" href="https://datatracker.ietf.org/doc/html/draft-ietf-lamps-dilithium-certificates">IETF</a></div></div>
   <div class="card"><div class="stat">≈ 27<small>ms</small></div><div class="stat-l">Encapsulation ML-KEM-768 sur Cortex-M4 à 24 MHz (658 754 cycles). <a class="src" href="https://github.com/mupq/pqm4">pqm4</a></div></div>
-  <div class="card"><div class="stat">2,8 – 6,3<small>KiB</small></div><div class="stat-l">Pile de ML-KEM-768 selon l'implémentation (pile minimale ou vitesse).</div></div>
-  <div class="card"><div class="stat">6,5 – 67<small>KiB</small></div><div class="stat-l">Pile pour signer en ML-DSA-65, selon l'implémentation. Classe 1 : environ 10 KiB de RAM au total.</div></div>
-  <div class="card"><div class="stat">101 – 242<small>octets</small></div><div class="stat-l">Un échange EDHOC complet aujourd'hui. Le seul chiffré ML-KEM-512 en fait 768. <a class="src" href="https://www.rfc-editor.org/rfc/rfc9528.html">RFC 9528</a></div></div>
+  <div class="card"><div class="stat">2,8 à 6,3<small>KiB</small></div><div class="stat-l">Pile de ML-KEM-768 selon l'implémentation (pile minimale ou vitesse).</div></div>
+  <div class="card"><div class="stat">6,5 à 67<small>KiB</small></div><div class="stat-l">Pile pour signer en ML-DSA-65, selon l'implémentation. Classe 1 : environ 10 KiB de RAM au total.</div></div>
+  <div class="card"><div class="stat">101 à 242<small>octets</small></div><div class="stat-l">Un échange EDHOC complet aujourd'hui. Le seul chiffré ML-KEM-512 en fait 768. <a class="src" href="https://www.rfc-editor.org/rfc/rfc9528.html">RFC 9528</a></div></div>
 </div>
 <div class="note retenir"><div class="nt">À retenir</div>
 <p>Le coût de la PQC sur un objet connecté se paie sur trois ressources à la fois : <strong>la bande passante</strong> (clés et signatures bien plus grosses), <strong>la mémoire</strong> (surtout la pile pour signer) et <strong>l'énergie</strong> (radio et calcul). La bande passante est souvent la plus sévère, parce que les trames radio sont minuscules.</p></div>
@@ -68,7 +68,7 @@
 <div class="tw"><table id="sizes-table" style="min-width:560px">
 <thead><tr><th>Algorithme</th><th>Type</th><th class="n">Clé publique</th><th class="n">Clé secrète</th><th class="n">Chiffré / signature</th></tr></thead>
 <tbody></tbody>
-<caption>« Clé secrète » = forme étendue quand la graine seule n'est pas utilisée. « — » : non vérifié dans cette session. Falcon : tailles moyennes de la forme compressée ; la forme à taille fixe est plus grande. Classiques : valeurs standard connues, non re-sourcées.</caption>
+<caption>« Clé secrète » = forme étendue quand la graine seule n'est pas utilisée. « - » : non vérifié dans cette session. Falcon : tailles moyennes de la forme compressée ; la forme à taille fixe est plus grande. Classiques : valeurs standard connues, non re-sourcées.</caption>
 </table></div>
 <div class="note retenir"><div class="nt">À retenir</div><p>L'ordre de grandeur : <strong>×30 à ×40</strong> pour l'échange de clés (ML-KEM-768 contre X25519), <strong>×50</strong> pour une signature ML-DSA-65 contre Ed25519. Les signatures compactes existent (FN-DSA, environ 666 octets) mais FIPS 206 n’est pas publié à ma connaissance (voir la page « Comprendre »), et les signatures à base de hash vont de 7,8 à près de 50 Kio.</p></div>
 <div class="lv2">
@@ -95,7 +95,7 @@
 <tr><td>BLE, longueur de données étendue</td><td class="n">≈ 244 o</td><td>MTU 247 recommandé ; décompte des en-têtes variable selon les sources. <span class="badge b-sec">secondaire</span></td></tr>
 <tr><td>LoRaWAN EU868</td><td class="n">51 / 115 / 222 o</td><td>DR0 à DR2 : 51 ; DR3 : 115 ; DR4 à DR7 : 222 (242 si aucun répéteur n’est utilisé) ; DR8 à DR11 : 50, 115, 50, 115. Lu dans le document officiel RP002-1.0.3, tableaux 12 et 13 ; ces valeurs sont des maxima sans option de commande (FOpts), la charge utile baisse sinon. La version 1.0.4 n’a pas pu être téléchargée. <a class="src" href="https://lora-alliance.org/wp-content/uploads/2021/05/RP002-1.0.3-FINAL-1.pdf">LoRa Alliance</a> <span class="badge b-prim">primaire</span></td></tr>
 <tr><td>Sigfox</td><td class="n">12 o</td><td>Montant : 12 o, 140 messages par jour ; descendant : 8 o. <a class="src" href="https://www.rfc-editor.org/rfc/rfc9442.html">RFC 9442</a> <span class="badge b-sec">secondaire</span></td></tr>
-<tr><td>NB-IoT / LTE-M</td><td class="n">—</td><td>NB-IoT : MTU recommandée de <strong>1 358 octets</strong>, d'après la RFC 9391 qui cite le 3GPP (je n'ai pas lu le texte 3GPP lui-même). <a class="src" href="https://www.rfc-editor.org/rfc/rfc9391.txt">RFC 9391</a> <span class="badge b-prim">primaire (indirect)</span> LTE-M : <span class="badge b-ver">pas de source primaire trouvée</span></td></tr>
+<tr><td>NB-IoT / LTE-M</td><td class="n">-</td><td>NB-IoT : MTU recommandée de <strong>1 358 octets</strong>, d'après la RFC 9391 qui cite le 3GPP (je n'ai pas lu le texte 3GPP lui-même). <a class="src" href="https://www.rfc-editor.org/rfc/rfc9391.txt">RFC 9391</a> <span class="badge b-prim">primaire (indirect)</span> LTE-M : <span class="badge b-ver">pas de source primaire trouvée</span></td></tr>
 </tbody></table></div>
 <div class="note piege"><div class="nt">Piège</div><p>Les « 70 octets » de 802.15.4 avec 6LoWPAN et UDP sont <strong>mon estimation</strong> à partir de la RFC 4944. La valeur exacte dépend de la compression d'en-têtes et du chiffrement choisis. L'outil ci-dessous vous laisse comparer plusieurs liens.</p></div>
 </section>
@@ -112,10 +112,10 @@
   <div><label for="sz-link">Lien radio</label><select id="sz-link"></select></div>
 </div>
 <div class="out">
-  <div class="cell"><b id="sz-total">—</b><span>octets crypto, cette configuration</span></div>
-  <div class="cell"><b id="sz-base">—</b><span>octets crypto, même chaîne en classique</span></div>
-  <div class="cell"><b id="sz-mult">—</b><span>facteur</span></div>
-  <div class="cell"><b id="sz-frames">—</b><span id="sz-frames-c">trames</span></div>
+  <div class="cell"><b id="sz-total">-</b><span>octets crypto, cette configuration</span></div>
+  <div class="cell"><b id="sz-base">-</b><span>octets crypto, même chaîne en classique</span></div>
+  <div class="cell"><b id="sz-mult">-</b><span>facteur</span></div>
+  <div class="cell"><b id="sz-frames">-</b><span id="sz-frames-c">trames</span></div>
 </div>
 <div class="bars" id="sz-bars"></div>
 <div class="legend"><span><i style="background:var(--accent-2)"></i>post-quantique</span><span><i style="background:var(--accent)"></i>classique équivalent</span></div>

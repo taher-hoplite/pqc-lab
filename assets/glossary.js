@@ -43,7 +43,7 @@ window.PQC_GLOSSARY = {
   scada:["SCADA","Système de supervision et d'acquisition de données pour piloter des installations réparties."],
   hmi:["Human-Machine Interface","Poste ou écran par lequel un opérateur supervise et commande un procédé."],
   dcs:["Distributed Control System","Système de conduite distribué, courant dans les procédés continus (chimie, raffinage)."],
-  purdue:["Modèle de Purdue","Modèle de référence qui organise un système industriel en niveaux, du terrain (niveau 0) à l'entreprise (niveau 4–5)."],
+  purdue:["Modèle de Purdue","Modèle de référence qui organise un système industriel en niveaux, du terrain (niveau 0) à l'entreprise (niveau 4 à 5)."],
   dmz:["Zone démilitarisée industrielle","Zone intermédiaire (niveau 3.5) entre l'IT et l'OT où transitent les échanges contrôlés."],
   sis:["Système instrumenté de sécurité","Système dédié qui ramène un procédé à un état sûr en cas de dérive (IEC 61508 / 61511). La sûreté de fonctionnement prime."],
   modbus:["Modbus","Protocole industriel né en 1979, simple, sans authentification ni chiffrement natifs."],

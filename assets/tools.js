@@ -1,4 +1,4 @@
-/* PQC Lab — outils interactifs. Chaque outil s'active si son conteneur existe sur la page. */
+/* PQC Lab : outils interactifs. Chaque outil s'active si son conteneur existe sur la page. */
 (function () {
   'use strict';
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -88,12 +88,12 @@
   /* ===== Table des tailles ===== */
   function sizeTable() {
     var t = $('#sizes-table tbody'); if (!t) return;
-    var rows = [['X25519', 'KEM', 32, '—', 32, 0], ['ML-KEM-512', 'KEM', 800, 1632, 768, 1], ['ML-KEM-768', 'KEM', 1184, 2400, 1088, 1], ['ML-KEM-1024', 'KEM', 1568, 3168, 1568, 1],
-      ['X25519 + ML-KEM-768', 'KEM hybride', 1216, '—', 1120, 1],
-      ['Ed25519', 'Signature', 32, '—', 64, 0], ['ECDSA P-256', 'Signature', 64, '—', 64, 0], ['RSA-2048', 'Signature', 256, '—', 256, 0],
+    var rows = [['X25519', 'KEM', 32, '-', 32, 0], ['ML-KEM-512', 'KEM', 800, 1632, 768, 1], ['ML-KEM-768', 'KEM', 1184, 2400, 1088, 1], ['ML-KEM-1024', 'KEM', 1568, 3168, 1568, 1],
+      ['X25519 + ML-KEM-768', 'KEM hybride', 1216, '-', 1120, 1],
+      ['Ed25519', 'Signature', 32, '-', 64, 0], ['ECDSA P-256', 'Signature', 64, '-', 64, 0], ['RSA-2048', 'Signature', 256, '-', 256, 0],
       ['ML-DSA-44', 'Signature', 1312, 2560, 2420, 1], ['ML-DSA-65', 'Signature', 1952, 4032, 3309, 1], ['ML-DSA-87', 'Signature', 2592, 4896, 4627, 1],
-      ['FN-DSA-512 (projet)', 'Signature', 897, '—', 666, 1], ['FN-DSA-1024 (projet)', 'Signature', 1793, '—', 1280, 1],
-      ['LMS H10/W8', 'Signature à état', 56, '—', 1452, 1],
+      ['FN-DSA-512 (projet)', 'Signature', 897, '-', 666, 1], ['FN-DSA-1024 (projet)', 'Signature', 1793, '-', 1280, 1],
+      ['LMS H10/W8', 'Signature à état', 56, '-', 1452, 1],
       ['SLH-DSA-128s', 'Signature', 32, 64, 7856, 1], ['SLH-DSA-128f', 'Signature', 32, 64, 17088, 1], ['SLH-DSA-192s', 'Signature', 48, 96, 16224, 1], ['SLH-DSA-192f', 'Signature', 48, 96, 35664, 1],
       ['SLH-DSA-256s', 'Signature', 64, 128, 29792, 1], ['SLH-DSA-256f', 'Signature', 64, 128, 49856, 1]];
     t.innerHTML = rows.map(function (r) {
@@ -127,8 +127,8 @@
         var fit = mx == null ? '<span class="badge b-sec">pile non publiée</span>' : (mx <= budget ? '<span class="badge b-prim">tient</span>' : '<span class="badge b-ver">dépasse</span>');
         return '<tr><td><strong>' + b.n + '</strong><br><span style="color:var(--fg-3);font-size:.82rem">' + b.impl + '</span></td>' +
           '<td class="n">' + t[0] + '</td><td class="n">' + t[1] + '</td><td class="n">' + t[2] + '</td>' +
-          '<td class="n">' + (mx == null ? '—' : (b.approx ? '≈ ' : '') + (mx / 1024).toFixed(1) + ' KiB') + '</td>' +
-          '<td class="n">' + (b.code == null ? '—' : (b.code / 1024).toFixed(1) + ' KiB') + '</td><td>' + fit + '</td></tr>';
+          '<td class="n">' + (mx == null ? '-' : (b.approx ? '≈ ' : '') + (mx / 1024).toFixed(1) + ' KiB') + '</td>' +
+          '<td class="n">' + (b.code == null ? '-' : (b.code / 1024).toFixed(1) + ' KiB') + '</td><td>' + fit + '</td></tr>';
       }).join('');
     }
     mhz.addEventListener('input', render); ram.addEventListener('change', render); render();
@@ -174,7 +174,7 @@
 
   /* ===== Modèle de Purdue ===== */
   var PURDUE = [
-    { id: 'l5', lvl: 'Niveaux 4–5', name: 'Entreprise et IT de site', k: 'k1', ex: 'ERP, messagerie, planification, accès Internet', com: 'HTTPS, TLS, VPN, protocoles IT classiques', cry: 'PKI IT, TLS, VPN. Même socle cryptographique que le reste de l’IT.', pqc: 'Suit le calendrier de migration IT. C’est le niveau où les produits PQC arrivent en premier.' },
+    { id: 'l5', lvl: 'Niveaux 4 à 5', name: 'Entreprise et IT de site', k: 'k1', ex: 'ERP, messagerie, planification, accès Internet', com: 'HTTPS, TLS, VPN, protocoles IT classiques', cry: 'PKI IT, TLS, VPN. Même socle cryptographique que le reste de l’IT.', pqc: 'Suit le calendrier de migration IT. C’est le niveau où les produits PQC arrivent en premier.' },
     { id: 'dmz', lvl: 'Niveau 3.5', name: 'DMZ industrielle', k: 'k5', ex: 'Serveurs de rebond, relais de mises à jour, réplicas d’historiens, pare-feux', com: 'TLS, VPN, accès distant, flux filtrés entre IT et OT', cry: 'Terminaison TLS et VPN, authentification des accès distants.', pqc: 'Point d’entrée naturel pour des passerelles PQC ou hybrides devant des équipements qui ne migrent pas. Inférence : à confirmer par des retours de terrain.' },
     { id: 'l3', lvl: 'Niveau 3', name: 'Gestion des opérations', k: 'k2', ex: 'MES, historiens, serveurs d’ingénierie, gestion des correctifs', com: 'TLS, protocoles de bases de données, OPC UA', cry: 'Certificats X.509, TLS. Gestion de clés et de certificats très hétérogène.', pqc: 'Inventorier : c’est là que se concentrent certificats et bibliothèques logicielles.' },
     { id: 'l2', lvl: 'Niveau 2', name: 'Supervision et contrôle', k: 'k3', ex: 'SCADA, IHM (HMI), postes d’opérateur', com: 'OPC UA, DNP3, IEC 61850, Modbus/TCP', cry: 'Selon le protocole : TLS avec X.509 (OPC UA, Modbus/TCP Security), MAC symétrique (DNP3 SAv5), ou aucune.', pqc: 'Mise à jour des piles protocolaires : ce sont des logiciels sur PC, plus faciles à faire évoluer que les automates.' },
@@ -200,7 +200,7 @@
   /* ===== Carte de la série IEC 62443 ===== */
   var IEC = [
     { id: '1-1', g: 1, t: 'Terminology, concepts, and models', r: 'Vocabulaire, modèles et concepts de base (exigences fondamentales, niveaux de sécurité).', y: '2007', s: 'Page ISA (source primaire)' },
-    { id: '1-5', g: 1, t: 'Scheme for IEC 62443 security profiles', r: 'Cadre pour définir des profils de sécurité.', y: '—', s: 'Source secondaire (Wikipedia)' },
+    { id: '1-5', g: 1, t: 'Scheme for IEC 62443 security profiles', r: 'Cadre pour définir des profils de sécurité.', y: '-', s: 'Source secondaire (Wikipedia)' },
     { id: '2-1', g: 2, t: 'Security program requirements for IACS asset owners', r: 'Programme de sécurité de l’exploitant : gouvernance, politiques, organisation.', y: '2024 (révisée)', s: 'Page ISA (source primaire)' },
     { id: '2-2', g: 2, t: 'IACS security protection scheme', r: 'Schéma de protection de la sécurité IACS (rapport technique).', y: '2025 (ISA-TR)', s: 'Page ISA (source primaire)' },
     { id: '2-3', g: 2, t: 'Patch management in the IACS environment', r: 'Gestion des correctifs en environnement industriel (rapport technique).', y: '2015', s: 'Page ISA (source primaire)' },
@@ -210,7 +210,7 @@
     { id: '3-3', g: 3, t: 'System security requirements and security levels', r: 'Exigences techniques système (SR) par exigence fondamentale, avec les niveaux atteignables (SL-C).', y: '2013', s: 'Page ISA (source primaire)' },
     { id: '4-1', g: 4, t: 'Secure product development lifecycle requirements', r: 'Cycle de développement sécurisé chez le fournisseur de produits.', y: '2018', s: 'Page ISA (source primaire)' },
     { id: '4-2', g: 4, t: 'Technical security requirements for IACS components', r: 'Exigences techniques par composant (CR) : automate, passerelle, logiciel embarqué, hôte.', y: '2018', s: 'Page ISA (source primaire)' },
-    { id: '6-1', g: 6, t: 'Security evaluation methodology for IEC 62443-2-4', r: 'Méthode d’évaluation des prestataires selon 2-4.', y: '—', s: 'Source secondaire (Wikipedia)' }
+    { id: '6-1', g: 6, t: 'Security evaluation methodology for IEC 62443-2-4', r: 'Méthode d’évaluation des prestataires selon 2-4.', y: '-', s: 'Source secondaire (Wikipedia)' }
   ];
   var IECG = { 1: 'Général', 2: 'Politiques et procédures', 3: 'Système', 4: 'Composant', 6: 'Évaluation' };
   function iecMap() {
@@ -425,7 +425,7 @@
       var pos = found.length, rows = '';
       for (var d = 0; d < 10; d++) {
         var t = pos < 4 ? probe(d) : 0;
-        rows += '<div class="bar-row"><div class="nm">chiffre ' + (pos + 1) + ' = ' + d + '</div><div class="tr"><span class="fl pq" style="width:' + (t / 4 * 100) + '%"></span></div><div class="v">' + (pos < 4 ? t + ' étape' + (t > 1 ? 's' : '') : '—') + '</div></div>';
+        rows += '<div class="bar-row"><div class="nm">chiffre ' + (pos + 1) + ' = ' + d + '</div><div class="tr"><span class="fl pq" style="width:' + (t / 4 * 100) + '%"></span></div><div class="v">' + (pos < 4 ? t + ' étape' + (t > 1 ? 's' : '') : '-') + '</div></div>';
       }
       $('#tm-bars', box).innerHTML = rows;
       $('#tm-known', box).textContent = found.concat(['_', '_', '_', '_']).slice(0, 4).join(' ');
@@ -547,7 +547,7 @@
     var box = $('#tool-lms'); if (!box) return;
     var TOTAL = 1024, idx = 0, snap = null, used = {}, log = [], bad = false, n = 0;
     function render() {
-      $('#lms-idx', box).textContent = idx; $('#lms-left', box).textContent = fmt(Math.max(0, TOTAL - idx)); $('#lms-snap-v', box).textContent = snap == null ? '—' : snap;
+      $('#lms-idx', box).textContent = idx; $('#lms-left', box).textContent = fmt(Math.max(0, TOTAL - idx)); $('#lms-snap-v', box).textContent = snap == null ? '-' : snap;
       $('#lms-log', box).innerHTML = log.slice(-6).map(function (l) {
         return '<div class="bar-row"><div class="nm">index ' + l.i + '</div><div class="tr"><span class="fl' + (l.dup ? '" style="background:var(--red);width:100%' : ' pq" style="width:' + Math.max(3, l.i / TOTAL * 100) + '%') + '"></span></div><div class="v">' + l.m + (l.dup ? ' : RÉUTILISÉ' : '') + '</div></div>';
       }).join('');

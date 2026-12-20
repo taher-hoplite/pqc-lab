@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PQC·LAB – le post-quantique, de l'algorithme au terrain</title>
+<title>PQC·LAB | le post-quantique, de l'algorithme au terrain</title>
 <meta name="description" content="Carnet de notes sur la cryptographie post-quantique en trois univers : comprendre et implémenter les algorithmes, la spécialité OT et IoT (IEC 62443, firmware, inventaire), et le workshop ECW 2026.">
 <meta name="theme-color" content="#060b0e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
@@ -31,7 +31,7 @@
       </div>
     </div>
     <div class="term" aria-label="Exemple : comparaison des tailles">
-      <div class="term-bar"><i></i><i></i><i></i><span>pqc — tailles en octets</span></div>
+      <div class="term-bar"><i></i><i></i><i></i><span>pqc : tailles en octets</span></div>
 <pre><span class="p">$</span> <span class="g">pqc size --kem x25519 ml-kem-768</span>
 <span class="d">algo            clé publique     chiffré</span>
 x25519                  32 B        32 B
@@ -43,8 +43,8 @@ ed25519                 32 B        64 B
 ml-dsa-65            <span class="w">1 952 B</span>     <span class="w">3 309 B</span>   <span class="k">×61 | ×52</span>
 
 <span class="p">$</span> <span class="g">pqc life --it --ot</span>
-it    3–5 ans
-ot    <span class="w">10–15 ans, parfois &gt; 20</span>   <span class="d">NIST SP 800-82r3</span>
+it    3 à 5 ans
+ot    <span class="w">10 à 15 ans, parfois &gt; 20</span>   <span class="d">NIST SP 800-82r3</span>
 <span class="p">$</span> <span class="cur"></span></pre>
     </div>
   </div>
@@ -56,8 +56,8 @@ ot    <span class="w">10–15 ans, parfois &gt; 20</span>   <span class="d">NIST
 <h2 id="univers" style="margin-top:56px">La librairie cryptographique</h2>
 <p class="lead" style="font-size:1rem">Comprendre ML-KEM et les algorithmes post-quantiques, puis documenter comment les implémenter.</p>
 <div class="grid g2" style="margin-top:14px">
-  <a class="card uni" href="crypto.html"><div class="eyebrow">cryptographie</div><h3>Entrer dans l'univers</h3><p>Comprendre la PQC, ML-KEM étape par étape, et la suite : implémentation et tests.</p><span class="go">Entrer →</span></a>
-  <a class="card uni" href="ml-kem.html"><div class="eyebrow">à lire en premier</div><h3>ML-KEM expliqué</h3><p>L'échange de clés post-quantique, avec une petite démonstration à manipuler.</p><span class="go">Lire →</span></a>
+  <a class="card uni" href="crypto.html"><h3>Entrer dans l'univers</h3><p>Comprendre la PQC, ML-KEM étape par étape, et la suite : implémentation et tests.</p><span class="go">Entrer →</span></a>
+  <a class="card uni" href="ml-kem.html"><h3>ML-KEM expliqué</h3><p>L'échange de clés post-quantique, avec une petite démonstration à manipuler.</p><span class="go">Lire →</span></a>
 </div>
 <p style="margin-top:18px;font-size:.9rem;color:var(--muted)">Autres parties du site : <a href="autres.html">spécialité OT, ECW 2026, révision</a>.</p>
 </section>
