@@ -202,13 +202,13 @@ a.card .go{display:inline-block;font:700 .74rem var(--mono);letter-spacing:.08em
 .kv dd{margin:0;font-weight:500}
 
 /* Encadrés : un filet fin au-dessus et une étiquette de journal. Ni fond, ni bande latérale. */
-.note{border:0;border-top:1px solid var(--accent);padding:12px 0 0;margin:26px 0;background:none}
+.note{border:0;padding:0;margin:26px 0;background:none}
 .note .nt{font:700 .7rem var(--mono);letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px;color:var(--accent)}
 .note .nt::before{content:"// "}
 .note p{margin:6px 0}
-.note.dire{border-top-color:var(--accent-2)}.note.dire .nt{color:var(--accent-2)}
-.note.piege{border-top-color:var(--amber)}.note.piege .nt{color:var(--amber)}
-.note.verif{border-top-color:var(--red)}.note.verif .nt{color:var(--red)}
+.note.dire .nt{color:var(--accent-2)}
+.note.piege{border-top:1px solid var(--amber);padding-top:12px}.note.piege .nt{color:var(--amber)}
+.note.verif{border-top:1px solid var(--red);padding-top:12px}.note.verif .nt{color:var(--red)}
 
 /* Indicateurs de fiabilité : texte de journal, pas de pastille */
 .badge{display:inline;font:400 .72rem var(--mono);letter-spacing:.02em;white-space:nowrap;padding:0;background:none;border-radius:0;vertical-align:baseline;margin:0 .15em}
