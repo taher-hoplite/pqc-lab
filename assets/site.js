@@ -213,11 +213,15 @@
     function gl(id, txt) { var p = PAGES.filter(function (q) { return q.id === id; })[0]; return '<a class="gl' + (p.id === page ? ' cur' : '') + '" href="' + p.href + '"' + (p.id === page ? ' aria-current="page"' : '') + '>' + txt + '</a>'; }
     var rail = document.createElement('aside');
     rail.className = 'rail'; rail.setAttribute('aria-label', 'Où suis-je ?');
+    var toc = document.getElementById('toc');
     rail.innerHTML = '<nav class="rl">' + (curSec === 'crypto'
       ? gl('crypto', 'Cryptographie') + '<div class="ind">' + crypto + '</div>'
       : gl('otspec', 'Spécialité OT') + '<div class="ind">' + ot + '</div>' +
         a(PAGES.filter(function (p) { return p.id === 'ecw'; })[0], 'ECW 2026') +
         a(PAGES.filter(function (p) { return p.id === 'rev'; })[0], 'Réviser')) + '</nav>';
+    var curLink = rail.querySelector('.rl a.cur:not(.gl)');
+    if (toc && curLink) curLink.parentNode.insertBefore(toc, curLink.nextSibling);
+    else if (toc) toc.remove();
     body.classList.add('with-rail');
     pg.classList.remove('has-toc'); pg.classList.add('has-rail');
     pg.insertBefore(rail, art.parentNode === pg ? art : pg.firstChild);

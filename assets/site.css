@@ -646,3 +646,8 @@ article .card p,article .card li{font-size:.9rem}
 .page.has-rail>.toc{display:none}
 @media (min-width:1300px){.page.has-rail>.toc{display:block;grid-column:3;grid-row:1;justify-self:start;width:210px;margin-left:28px}}
 @media (min-width:1020px) and (max-width:1299px){body.with-rail .toc-m{display:block}}
+
+/* Un seul arbre, à gauche : les sections de la page en cours s'y déplient sous la page */
+.page.has-rail>.toc{display:none}
+.rl .toc{display:block!important;grid-column:auto!important;width:auto!important;margin:2px 0 8px 0!important;justify-self:auto!important}
+body.with-rail .toc-m{display:none!important}
