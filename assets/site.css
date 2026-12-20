@@ -529,3 +529,18 @@ article .card h3{margin-bottom:6px}
 @media (min-width:760px){
   article>p,article :is(section,.lv2,.lv3,details)>p,article :is(section,.lv2,.lv3)>:is(ul,ol)>li,article .note p{text-align:justify;hyphens:auto;-webkit-hyphens:auto}
 }
+
+/* Pages de présentation : liste plutôt que grille de cartes */
+.grid.lst{display:block}
+.grid.lst .card{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:16px 0}
+.grid.lst .card::before,.grid.lst .card::after{display:none}
+.grid.lst a.card:hover{background:none}
+.grid.lst .card h3,.grid.lst .card h4{font-size:1.08rem;margin-bottom:4px}
+.grid.lst a.card h3,.grid.lst a.card h4{color:var(--accent)}
+.grid.lst a.card:hover h3,.grid.lst a.card:hover h4{text-decoration:underline;text-underline-offset:3px}
+.grid.lst .card p{max-width:62ch}
+.grid.lst .go{display:none}
+.grid.lst .card.ghost{background:none;border-style:solid;border-width:0 0 1px 0;opacity:.65}
+
+.grid.lst .uni{min-height:0;box-shadow:none}
+.grid.lst .uni:hover{box-shadow:none;border-color:var(--line)}
