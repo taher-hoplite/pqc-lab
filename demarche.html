@@ -54,6 +54,7 @@ let (cle_bob, chiffre) = ek.encapsulate();
 <span class="d">// Alice retrouve la même clé partagée avec sa clé privée dk.</span>
 let cle_alice = dk.decapsulate(&amp;chiffre)?;</pre>
 </div>
+<details class="discret"><summary>Détail ligne par ligne</summary>
 <div class="tw"><table class="just" style="min-width:600px">
 <thead><tr><th>Ligne</th><th>Qui</th><th>Ce qui se passe</th><th>Transmis</th></tr></thead>
 <tbody>
@@ -61,6 +62,7 @@ let cle_alice = dk.decapsulate(&amp;chiffre)?;</pre>
 <tr><td style="white-space:nowrap"><code>encapsulate</code></td><td style="white-space:nowrap">Bob</td><td>À partir de <code>ek</code>, Bob tire au hasard une clé secrète de 32 octets (<code>cle_bob</code>) et produit un chiffré qui la contient sous forme protégée.</td><td style="white-space:nowrap"><code>chiffre</code>, 1 088 octets</td></tr>
 <tr><td style="white-space:nowrap"><code>decapsulate</code></td><td style="white-space:nowrap">Alice</td><td>Avec sa clé privée <code>dk</code>, Alice extrait du chiffré la même clé de 32 octets (<code>cle_alice</code>). Le <code>?</code> final transmet une erreur au programme si le chiffré ne correspond pas au niveau de sécurité de la clé (un chiffré modifié, lui, ne provoque pas d'erreur : il est traité par le rejet implicite).</td><td>Rien</td></tr>
 </tbody><caption>Tailles pour ML-KEM-768.</caption></table></div>
+</details>
 <p>À l'issue de l'échange, <code>cle_alice</code> et <code>cle_bob</code> sont identiques, alors que la clé elle-même n'a jamais circulé. Un attaquant qui a observé <code>ek</code> et le chiffré ne peut pas la reconstituer sans <code>dk</code>. Les deux machines utilisent ensuite cette clé commune pour chiffrer leurs échanges, par exemple avec AES.</p>
 <p>Autour de ces trois opérations, la librairie assure ce que la norme impose sans le détailler en pseudo-code : contrôle des clés reçues (une clé publique mal formée est refusée), rejet implicite des chiffrés modifiés, obtention de l'aléa auprès du système d'exploitation et effacement des secrets en mémoire après usage.</p>
 </section>

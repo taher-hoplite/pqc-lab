@@ -704,3 +704,12 @@ a.s:hover,a.s:focus-visible,a.s.on{background-size:100% 100%;text-decoration-sty
 .pseg span.on{box-shadow:var(--glow)}
 body.has-pseg .progress{display:none}
 @media print{.pseg{display:none}}
+
+/* Détail repliable discret, sans cadre */
+details.discret{background:none;border:0;padding:0;margin:4px 0 14px}
+details.discret summary{display:inline-flex;gap:6px;padding:4px 0;font:400 .78rem var(--mono);color:var(--fg-3);justify-content:flex-start}
+details.discret summary:hover{color:var(--accent)}
+details.discret summary::after{content:none}
+details.discret summary::before{content:"›";display:inline-block;transition:transform .2s}
+details.discret[open] summary::before{transform:rotate(90deg)}
+details.discret[open] summary{margin-bottom:6px}
