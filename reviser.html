@@ -23,7 +23,7 @@
   <header class="pagehead">
     <div class="crumbs"><a href="index.html">Accueil</a> / Réviser</div>
     <h1>Réviser</h1>
-    <p class="lead">Trente-trois fiches permettent de vérifier les connaissances acquises, une page rassemble tous les chiffres clés et un glossaire est consultable par recherche.</p>
+    <p class="lead">Cette page réunit trente-trois fiches de révision, un tableau des valeurs de référence citées sur le site et un glossaire consultable par recherche.</p>
     <div class="cta"><button type="button" class="btn sec" onclick="window.print()">Imprimer ou enregistrer en PDF</button></div>
   </header>
 </div>
@@ -36,8 +36,8 @@
 
 
 <section>
-<h2 id="fiches">Fiches mémo</h2>
-<p>Chaque fiche se retourne avec le bouton « Voir la réponse », puis la réponse est marquée comme connue ou non. La progression est enregistrée dans ce navigateur uniquement.</p>
+<h2 id="fiches">Fiches de révision</h2>
+<p>Le bouton « Voir la réponse » affiche la réponse de chaque fiche, qui est ensuite marquée comme connue ou non. La progression est enregistrée dans ce navigateur uniquement.</p>
 <div class="tool" id="flash" style="padding:16px">
   <div class="rowgap" style="justify-content:space-between;margin-bottom:6px">
     <div class="tabs" style="margin:0"><button type="button" data-f="all" aria-pressed="true">Toutes</button><button type="button" data-f="iot" aria-pressed="false">Objets</button><button type="button" data-f="ot" aria-pressed="false">OT</button><button type="button" data-f="iec" aria-pressed="false">IEC 62443</button><button type="button" data-f="inv" aria-pressed="false">Inventaire et firmware</button></div>
@@ -48,7 +48,7 @@
 </section>
 
 <section>
-<h2 id="chiffres">Tous les chiffres sur une page</h2>
+<h2 id="chiffres">Valeurs de référence</h2>
 <div class="tw"><table style="min-width:640px">
 <thead><tr><th>Donnée</th><th class="n">Valeur</th><th>Source</th></tr></thead>
 <tbody>
@@ -57,17 +57,17 @@
 <tr><td>Signature Ed25519 / ML-DSA-65</td><td class="n">64 / 3 309 o</td><td><span class="badge b-prim">IETF</span></td></tr>
 <tr><td>Signature FN-DSA-512 (projet)</td><td class="n">≈ 666 o</td><td><span class="badge b-sec">falcon-sign.info</span></td></tr>
 <tr><td>Signature LMS H10/W8 ; clé publique</td><td class="n">1 452 ; 56 o</td><td><span class="badge b-prim">RFC 8554</span></td></tr>
-<tr><td>Part TLS hybride client / serveur</td><td class="n">1 216 / 1 120 o</td><td><span class="badge b-sec">IETF, à confirmer</span></td></tr>
+<tr><td>Partage de clé TLS hybride (<em>key share</em>) client / serveur</td><td class="n">1 216 / 1 120 o</td><td><span class="badge b-sec">IETF, à confirmer</span></td></tr>
 <tr><td>Charge utile 802.15.4 après MAC et AES-CCM</td><td class="n">81 o</td><td><span class="badge b-prim">RFC 4944</span></td></tr>
 <tr><td>LoRaWAN EU868</td><td class="n">51 / 115 / 222 o</td><td><span class="badge b-sec">Semtech</span></td></tr>
-<tr><td>EDHOC complet</td><td class="n">101 à 242 o</td><td><span class="badge b-prim">RFC 9528</span></td></tr>
+<tr><td>Échange EDHOC (<em>Ephemeral Diffie-Hellman Over COSE</em>) complet</td><td class="n">101 à 242 o</td><td><span class="badge b-prim">RFC 9528</span></td></tr>
 <tr><td>ML-KEM-768 encapsulation (Cortex-M4)</td><td class="n">658 754 cycles</td><td><span class="badge b-prim">pqm4</span></td></tr>
 <tr><td>ML-DSA-65 pile de signature : rapide / minimale</td><td class="n">≈ 67 / 6,5 KiB</td><td><span class="badge b-prim">pqm4</span></td></tr>
 <tr><td>Classe 1 (RFC 7228)</td><td class="n">≈ 10 KiB RAM</td><td><span class="badge b-prim">RFC 7228</span></td></tr>
-<tr><td>Durée de vie OT</td><td class="n">10 à 15, parfois &gt; 20 ans</td><td><span class="badge b-prim">NIST 800-82r3</span></td></tr>
+<tr><td>Durée de vie des équipements OT (<em>Operational Technology</em>)</td><td class="n">10 à 15, parfois &gt; 20 ans</td><td><span class="badge b-prim">NIST 800-82r3</span></td></tr>
 <tr><td>Jalons UE</td><td class="n">2026 · 2030 · 2035</td><td><span class="badge b-prim">Commission</span></td></tr>
-<tr><td>CRA : signalement ; application complète</td><td class="n">11/09/2026 ; 11/12/2027</td><td><span class="badge b-sec">EUR-Lex non lu</span></td></tr>
-<tr><td>CRQC sous 10 ans (GRI 2025)</td><td class="n">28 à 49 %</td><td><span class="badge b-sec">synthèse</span></td></tr>
+<tr><td>CRA (<em>Cyber Resilience Act</em>) : obligations de signalement ; application complète</td><td class="n">11/09/2026 ; 11/12/2027</td><td><span class="badge b-sec">EUR-Lex non lu</span></td></tr>
+<tr><td>Probabilité d'un CRQC (<em>Cryptographically Relevant Quantum Computer</em>) sous 10 ans (Global Risk Institute, 2025)</td><td class="n">28 à 49 %</td><td><span class="badge b-sec">synthèse</span></td></tr>
 </tbody></table></div>
 </section>
 

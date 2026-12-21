@@ -23,7 +23,7 @@
   <header class="pagehead">
     <div class="crumbs"><a href="index.html">Accueil</a> / <a href="specialite-ot.html">Spécialité OT</a> / Objets contraints</div>
     <h1>Objets contraints</h1>
-    <p class="lead">Une clé ML-KEM-768 pèse 37 fois une clé X25519, et le lien radio d'un objet connecté ne transporte qu'entre 12 et quelques centaines d'octets par trame. Cet écart conditionne l'ensemble de la conception.</p>
+    <p class="lead">Une clé publique ML-KEM-768 est 37 fois plus volumineuse qu'une clé X25519, alors qu'une trame radio d'objet connecté transporte entre 12 et quelques centaines d'octets de charge utile. Cet écart conditionne l'ensemble de la conception.</p>
     <div class="meta"><span class="rt" title="Temps de lecture"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.6V8l2.3 1.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>25 min</span></div>
   </header>
 </div>
@@ -34,17 +34,17 @@
 <div id="toc-m"></div>
 
 <section>
-<h2 id="essentiel">L'essentiel en six chiffres</h2>
+<h2 id="essentiel">Ordres de grandeur</h2>
 <div class="grid g3">
   <div class="card"><div class="stat">1 184<small>octets</small></div><div class="stat-l">Clé publique ML-KEM-768, contre 32 pour X25519. <a class="src" href="https://datatracker.ietf.org/doc/html/draft-ietf-lamps-kyber-certificates">IETF</a></div></div>
   <div class="card"><div class="stat">3 309<small>octets</small></div><div class="stat-l">Signature ML-DSA-65, contre 64 pour Ed25519. <a class="src" href="https://datatracker.ietf.org/doc/html/draft-ietf-lamps-dilithium-certificates">IETF</a></div></div>
   <div class="card"><div class="stat">≈ 27<small>ms</small></div><div class="stat-l">Encapsulation ML-KEM-768 sur Cortex-M4 à 24 MHz (658 754 cycles). <a class="src" href="https://github.com/mupq/pqm4">pqm4</a></div></div>
-  <div class="card"><div class="stat">2,8 à 6,3<small>KiB</small></div><div class="stat-l">Pile de ML-KEM-768 selon l'implémentation (pile minimale ou vitesse).</div></div>
-  <div class="card"><div class="stat">6,5 à 67<small>KiB</small></div><div class="stat-l">Pile pour signer en ML-DSA-65, selon l'implémentation. Classe 1 : environ 10 KiB de RAM au total.</div></div>
-  <div class="card"><div class="stat">101 à 242<small>octets</small></div><div class="stat-l">Un échange EDHOC complet aujourd'hui. Le seul chiffré ML-KEM-512 en fait 768. <a class="src" href="https://www.rfc-editor.org/rfc/rfc9528.html">RFC 9528</a></div></div>
+  <div class="card"><div class="stat">2,8 à 6,3<small>KiB</small></div><div class="stat-l">Pile de ML-KEM-768 selon l'implémentation (optimisée pour la pile ou pour la vitesse).</div></div>
+  <div class="card"><div class="stat">6,5 à 67<small>KiB</small></div><div class="stat-l">Pile nécessaire à la signature ML-DSA-65, selon l'implémentation. Un dispositif de classe 1 dispose d'environ 10 KiB de RAM au total.</div></div>
+  <div class="card"><div class="stat">101 à 242<small>octets</small></div><div class="stat-l">Taille d'un échange EDHOC (<em>Ephemeral Diffie-Hellman Over COSE</em>) complet. Un chiffré ML-KEM-512 seul en compte 768. <a class="src" href="https://www.rfc-editor.org/rfc/rfc9528.html">RFC 9528</a></div></div>
 </div>
 <div class="note retenir"><div class="nt">À retenir</div>
-<p>La PQC se paie en <strong>bande passante</strong> (clés et signatures bien plus grosses), en <strong>mémoire</strong> (surtout la pile pour signer) et en <strong>énergie</strong> (radio et calcul). La bande passante est souvent la contrainte la plus sévère, les trames radio étant très courtes.</p></div>
+<p>Le surcoût de la PQC porte sur la <strong>bande passante</strong> (clés et signatures nettement plus volumineuses), la <strong>mémoire</strong> (en particulier la pile lors de la signature) et l'<strong>énergie</strong> (émission radio et calcul). La bande passante est souvent la contrainte la plus forte, les trames radio étant de faible taille.</p></div>
 </section>
 
 <section>
@@ -57,35 +57,35 @@
 <tr><td>Classe 1</td><td class="n">≈ 10 KiB</td><td class="n">≈ 100 KiB</td><td>Prise en charge de CoAP et d'une sécurité légère ; un TLS classique complet reste hors de portée.</td></tr>
 <tr><td>Classe 2</td><td class="n">≈ 50 KiB</td><td class="n">≈ 250 KiB</td><td>Pile protocolaire plus complète, mais les ressources restent comptées.</td></tr>
 </tbody></table></div>
-<p class="lv2">Un microcontrôleur Cortex-M4 courant, celui qui sert de référence aux benchmarks de la section « Temps, pile et code sur Cortex-M4 », dispose typiquement de quelques dizaines à quelques centaines de KiB de RAM. Il est donc plus riche qu'un capteur de classe 1. Beaucoup de produits de masse choisissent pourtant la classe 1 pour le coût et la consommation.</p>
-<div class="note piege lv2"><div class="nt">Piège</div><p>Les benchmarks publiés tournent presque toujours sur un MCU de développement confortable, alors que sur un composant de classe 1 déployé à des millions d'exemplaires, la même implémentation peut ne pas tenir. La consommation de <em>pile</em> doit être demandée, en plus du nombre de cycles.</p></div>
+<p class="lv2">Un microcontrôleur Cortex-M4 courant, plateforme de référence des mesures présentées dans la section « Temps, pile et code sur Cortex-M4 », dispose typiquement de quelques dizaines à quelques centaines de KiB de RAM, soit davantage qu'un capteur de classe 1. De nombreux produits de grande série relèvent pourtant de la classe 1, pour des raisons de coût et de consommation.</p>
+<div class="note piege lv2"><div class="nt">Piège</div><p>Les mesures publiées sont presque toujours réalisées sur un microcontrôleur de développement bien doté en mémoire ; sur un composant de classe 1 déployé à des millions d'exemplaires, la même implémentation peut excéder les ressources disponibles. L'occupation de <em>pile</em> doit donc être évaluée en plus du nombre de cycles.</p></div>
 </section>
 
 <section>
-<h2 id="tailles">Les tailles en octets</h2>
-<p>Le tableau donne les tailles de référence, en octets. Les valeurs ML-KEM, ML-DSA et SLH-DSA viennent des tables des RFC de l'IETF, qui reprennent les FIPS 203, 204 et 205. <span class="badge b-prim">source primaire via IETF</span></p>
+<h2 id="tailles">Tailles des clés, chiffrés et signatures</h2>
+<p>Le tableau indique les tailles de référence, en octets. Les valeurs ML-KEM, ML-DSA et SLH-DSA proviennent des tables des RFC de l'IETF (<em>Internet Engineering Task Force</em>), qui reprennent les normes FIPS 203, 204 et 205. <span class="badge b-prim">source primaire via IETF</span></p>
 <div class="tw"><table id="sizes-table" style="min-width:560px">
 <thead><tr><th>Algorithme</th><th>Type</th><th class="n">Clé publique</th><th class="n">Clé secrète</th><th class="n">Chiffré / signature</th></tr></thead>
 <tbody></tbody>
-<caption>« Clé secrète » = forme étendue quand la graine seule n'est pas utilisée. « - » : valeur non vérifiée. Falcon : tailles moyennes de la forme compressée ; la forme à taille fixe est plus grande. Classiques : valeurs standard connues, non re-sourcées.</caption>
+<caption>« Clé secrète » = forme étendue quand la graine seule n'est pas utilisée. « - » : valeur non vérifiée. Falcon : tailles moyennes de la forme compressée ; la forme à taille fixe est plus grande. Algorithmes classiques : valeurs standard, sans vérification de source dédiée.</caption>
 </table></div>
-<div class="note retenir"><div class="nt">À retenir</div><p>Le facteur est de <strong>×30 à ×40</strong> pour l'échange de clés (ML-KEM-768 contre X25519) et de <strong>×50</strong> pour une signature ML-DSA-65 contre Ed25519. Des signatures compactes existent (FN-DSA, environ 666 octets), mais FIPS 206 n’est pas publié à la date de rédaction, sous réserve de confirmation (voir la page « Comprendre »). Les signatures à base de hash, elles, vont de 7,8 à près de 50 Kio.</p></div>
+<div class="note retenir"><div class="nt">À retenir</div><p>Le facteur est de <strong>×30 à ×40</strong> pour l'échange de clés (ML-KEM-768 contre X25519) et de <strong>×50</strong> pour une signature ML-DSA-65 contre Ed25519. Des signatures compactes existent (FN-DSA, environ 666 octets), mais FIPS 206 n’est pas publié à la date de rédaction, sous réserve de confirmation (voir la page « Comprendre »). Les signatures fondées sur le hachage occupent quant à elles de 7,8 à près de 50 Kio.</p></div>
 <div class="lv2">
-<h3>L'origine de l'écart</h3>
-<p>Les schémas à base de réseaux euclidiens reposent sur des objets algébriques de grande dimension, des vecteurs de polynômes. Une clé publique est une matrice bruitée, ou sa graine plus un vecteur, et un chiffré en est une transformation. Les courbes elliptiques logent beaucoup plus d'information dans un point de 32 octets.</p>
+<h3>Origine de l'écart de taille</h3>
+<p>Les schémas fondés sur les réseaux euclidiens manipulent des objets algébriques de grande dimension (vecteurs de polynômes). Une clé publique correspond à une matrice bruitée, ou à sa graine accompagnée d'un vecteur, et un chiffré en est une transformation. Les courbes elliptiques concentrent au contraire l'information dans un point de 32 octets.</p>
 </div>
 <div class="lv3">
-<h3>Détails d'expert</h3>
+<h3>Compléments techniques</h3>
 <ul>
-<li>Falcon est un cas à part. Ses signatures sont courtes, mais l'échantillonnage gaussien se fait en arithmétique flottante, difficile à protéger contre les canaux auxiliaires. Les mesures pqm4 donnent 67,7 millions de cycles pour la génération de clés Falcon-512 sur Cortex-M4 et près de 104 KiB de code.</li>
-<li>SLH-DSA propose un compromis. Les variantes « s » (small) produisent peu d'octets mais signent lentement ; les variantes « f » (fast) vont plus vite et pèsent davantage.</li>
-<li>Un certificat X.509 ajoute quelques centaines d'octets de surcoût à la clé et à la signature. L'outil ci-dessous ne compte que les octets cryptographiques bruts.</li>
+<li>Falcon se distingue des autres schémas : ses signatures sont courtes, mais l'échantillonnage gaussien repose sur l'arithmétique flottante, difficile à protéger contre les attaques par canaux auxiliaires. Les mesures pqm4 donnent 67,7 millions de cycles pour la génération de clés Falcon-512 sur Cortex-M4 et près de 104 KiB de code.</li>
+<li>SLH-DSA propose deux compromis : les variantes « s » (<em>small</em>) produisent des signatures plus compactes mais signent lentement ; les variantes « f » (<em>fast</em>) signent plus rapidement, avec des signatures plus volumineuses.</li>
+<li>Un certificat X.509 ajoute quelques centaines d'octets à la clé et à la signature. L'outil ci-dessous ne comptabilise que les octets cryptographiques bruts.</li>
 </ul>
 </div>
 </section>
 
 <section>
-<h2 id="liens">Les liens radio</h2>
+<h2 id="liens">Charge utile des liens radio</h2>
 <div class="tw"><table style="min-width:620px">
 <thead><tr><th>Lien</th><th class="n">Charge utile typique</th><th>Source et réserve</th></tr></thead>
 <tbody>
@@ -99,7 +99,7 @@
 </section>
 
 <section>
-<h2 id="outil-tailles">Handshakes et découpage en trames</h2>
+<h2 id="outil-tailles">Taille des handshakes et fragmentation en trames</h2>
 <div class="tool" id="tool-sizes">
 <div class="tool-h"><h3>Explorateur de tailles et de fragmentation</h3><span class="tag">Interactif</span></div>
 <p class="sub" style="color:var(--fg-3);margin:0">Pour un KEM, une signature, une chaîne de certificats et un lien radio donnés, l'outil additionne les <strong>octets cryptographiques bruts</strong> d'un handshake authentifié (clé publique et chiffré du KEM, signatures, clés publiques des certificats), sans les en-têtes de protocole.</p>
@@ -125,7 +125,7 @@
 
 <section>
 <h2 id="calcul">Temps, pile et code sur Cortex-M4</h2>
-<p>Le projet <strong>pqm4</strong> mesure des implémentations de la PQC sur un ARM Cortex-M4 (STM32F4). Les chiffres ci-dessous viennent de sa page de benchmarks et donnent des moyennes de cycles, la pile maximale et la taille du code, à 24 MHz. <a class="src" href="https://github.com/mupq/pqm4">pqm4</a> <span class="badge b-prim">source primaire</span> Le dépôt annonce son archivage en lecture seule à partir de janvier 2027.</p>
+<p>Le projet <strong>pqm4</strong> mesure des implémentations de la PQC sur un ARM Cortex-M4 (STM32F4). Les valeurs ci-dessous proviennent de sa page de résultats : nombre moyen de cycles, pile maximale et taille du code, à 24 MHz. <a class="src" href="https://github.com/mupq/pqm4">pqm4</a> <span class="badge b-prim">source primaire</span> Le dépôt annonce son archivage en lecture seule à partir de janvier 2027.</p>
 <div class="tool" id="tool-bench">
 <div class="tool-h"><h3>Durées selon la fréquence et la RAM disponible</h3><span class="tag">Interactif</span></div>
 <div class="ctl">
@@ -139,23 +139,23 @@
 </table></div>
 </div>
 <div class="lv2">
-<h3>Lecture des résultats</h3>
+<h3>Analyse des résultats</h3>
 <ul>
-<li><strong>ML-KEM est léger.</strong> En version rapide, les trois opérations de ML-KEM-768 tournent à moins de 710 000 cycles, soit moins de 30 ms à 24 MHz, et la version à pile minimale descend à environ 2,8 KiB pour environ 1 % de cycles en plus.</li>
-<li><strong>ML-DSA est gourmand en RAM.</strong> ML-DSA-65 en version rapide signe avec environ 67 KiB de pile ; la variante à pile minimale la ramène à environ 6,5 KiB au prix d'une signature environ quatre fois plus lente (24,4 millions de cycles contre 6,2 millions).</li>
-<li><strong>Falcon vérifie très vite et génère très lentement.</strong> La vérification demande environ 400 000 cycles, la génération de clés environ 68 millions. La signature et la génération sont variables.</li>
-<li><strong>SLH-DSA vérifie raisonnablement mais signe lentement.</strong> Pour SLH-DSA-128s, la signature se compte en milliards de cycles et la vérification en 7,5 millions. Il est réservé à la signature hors ligne.</li>
+<li><strong>ML-KEM reste peu coûteux.</strong> Dans l'implémentation rapide, chacune des trois opérations de ML-KEM-768 s'exécute en moins de 710 000 cycles, soit moins de 30 ms à 24 MHz ; l'implémentation optimisée pour la pile descend à environ 2,8 KiB pour environ 1 % de cycles supplémentaires.</li>
+<li><strong>ML-DSA est exigeant en RAM.</strong> Dans l'implémentation rapide, la signature ML-DSA-65 utilise environ 67 KiB de pile ; l'implémentation optimisée pour la pile ramène ce besoin à environ 6,5 KiB, au prix d'une signature environ quatre fois plus lente (24,4 millions de cycles contre 6,2 millions).</li>
+<li><strong>Falcon : vérification rapide, génération de clés très lente.</strong> La vérification demande environ 400 000 cycles, la génération de clés environ 68 millions. Les durées de signature et de génération sont variables.</li>
+<li><strong>SLH-DSA : vérification acceptable, signature lente.</strong> Pour SLH-DSA-128s, la signature se compte en milliards de cycles et la vérification en 7,5 millions. Son usage se limite à la signature hors ligne.</li>
 </ul>
 </div>
-<div class="lv3 note piege"><div class="nt">Réserves sur ces mesures</div><p>La page ne précise pas la date de mesure ni explicitement que la colonne est la pile ; c'est la lecture usuelle. Les nombres d'exécutions diffèrent : 10 pour ML-KEM, SLH-DSA et Falcon, 1 000 pour ML-DSA. Falcon y apparaît sous le nom provisoire <code>fndsa_provisional</code>. Les performances dépendent aussi de l'assembleur utilisé : l'implémentation optimisée de ML-KEM est environ 1,5 fois plus rapide que le C de référence.</p></div>
+<div class="lv3 note piege"><div class="nt">Réserves sur ces mesures</div><p>La page de résultats n'indique ni la date des mesures ni, de façon explicite, que la colonne correspond à la pile (interprétation usuelle). Les nombres d'exécutions diffèrent : 10 pour ML-KEM, SLH-DSA et Falcon, 1 000 pour ML-DSA. Falcon y apparaît sous le nom provisoire <code>fndsa_provisional</code>. Les performances dépendent également des optimisations en assembleur : l'implémentation optimisée de ML-KEM est environ 1,5 fois plus rapide que l'implémentation de référence en C.</p></div>
 
-<h3 id="energie">Énergie</h3>
-<p class="lv2">Une étude sur RP2040 (Cortex-M0+, 125 MHz) annonce ML-KEM-512 complet (génération, encapsulation, décapsulation) en 35,7 ms, soit environ 2,8 mJ, et environ 17 fois plus rapide qu'ECDH P-256. <a class="src" href="https://arxiv.org/html/2603.19340">arXiv 2603.19340</a> <span class="badge b-sec">secondaire</span></p>
+<h3 id="energie">Consommation énergétique</h3>
+<p class="lv2">Une étude sur RP2040 (Cortex-M0+, 125 MHz) indique 35,7 ms pour un cycle ML-KEM-512 complet (génération de clés, encapsulation, décapsulation), soit environ 2,8 mJ, et une exécution environ 17 fois plus rapide qu'ECDH P-256. <a class="src" href="https://arxiv.org/html/2603.19340">arXiv 2603.19340</a> <span class="badge b-sec">secondaire</span></p>
 </section>
 
 <section>
-<h2 id="protocoles">Protocoles légers</h2>
-<p>Un protocole d'authentification pour objets contraints ne peut pas se permettre de multiplier les octets. Le plus avancé aujourd'hui est <abbr class="g" data-g="edhoc">EDHOC</abbr>, normalisé dans la RFC 9528.</p>
+<h2 id="protocoles">Protocoles d'authentification légers</h2>
+<p>Les protocoles d'authentification destinés aux objets contraints sont conçus pour réduire au minimum le volume échangé. Le plus abouti à ce jour est <abbr class="g" data-g="edhoc">EDHOC</abbr>, normalisé dans la RFC 9528.</p>
 <div class="tw"><table style="min-width:560px">
 <thead><tr><th>Type d'authentification</th><th class="n">Message 1</th><th class="n">Message 2</th><th class="n">Message 3</th><th class="n">Total</th></tr></thead>
 <tbody>
@@ -164,14 +164,14 @@
 <tr><td>Clés de signature, kid</td><td class="n">37</td><td class="n">102</td><td class="n">77</td><td class="n"><strong>216</strong></td></tr>
 <tr><td>Clés de signature, x5t</td><td class="n">37</td><td class="n">115</td><td class="n">90</td><td class="n"><strong>242</strong></td></tr>
 </tbody><caption>Octets, tableau 1 de la RFC 9528. <a class="src" href="https://www.rfc-editor.org/rfc/rfc9528.html">RFC 9528</a> source primaire</caption></table></div>
-<div class="note retenir"><div class="nt">À retenir</div><p>Un seul chiffré ML-KEM-512 (768 octets) fait déjà <strong>plus de 3 fois</strong> la taille d'un échange EDHOC complet avec signatures (242 octets au maximum) et <strong>plus de 7 fois</strong> celle de la version à clés Diffie-Hellman statiques (101 octets). Un EDHOC post-quantique suppose donc une refonte, pas un simple remplacement.</p></div>
+<div class="note retenir"><div class="nt">À retenir</div><p>Un seul chiffré ML-KEM-512 (768 octets) fait déjà <strong>plus de 3 fois</strong> la taille d'un échange EDHOC complet avec signatures (242 octets au maximum) et <strong>plus de 7 fois</strong> celle de la version à clés Diffie-Hellman statiques (101 octets). Une version post-quantique d'EDHOC suppose donc une refonte du protocole, et non une simple substitution d'algorithmes.</p></div>
 <div class="lv2">
-<h3>L'état de la normalisation</h3>
+<h3>État de la normalisation</h3>
 <ul>
-<li><strong>EDHOC post-quantique.</strong> Le groupe IETF LAKE a des brouillons d'authentification par KEM (<code>draft-ietf-lake-authkem-edhoc</code>) et de suites post-quantiques (<code>draft-ietf-lake-pqsuites</code>, qui cible ML-KEM-512 et ML-DSA-44). Ce sont des <strong>brouillons</strong>, sans tailles de messages publiées dans les documents consultés. <span class="badge b-sec">secondaire</span></li>
+<li><strong>EDHOC post-quantique.</strong> Le groupe de travail LAKE de l'IETF a publié des brouillons portant sur l'authentification par KEM (<code>draft-ietf-lake-authkem-edhoc</code>) et de suites post-quantiques (<code>draft-ietf-lake-pqsuites</code>, qui cible ML-KEM-512 et ML-DSA-44). Il s'agit de <strong>brouillons</strong> ; les documents consultés ne publient pas de tailles de messages. <span class="badge b-sec">secondaire</span></li>
 <li><strong>COSE.</strong> ML-DSA pour JOSE et COSE est publié selon la page du datatracker de l’IETF (RFC 9964, mai 2026, <span class="badge b-ver">à confirmer auprès du RFC Editor</span>). ML-KEM pour COSE : non trouvé. Détail à la page <a href="firmware.html#ietf">firmware</a>.</li>
 <li><strong>Certificats X.509.</strong> RFC 9881 (ML-DSA, octobre 2025), RFC 9935 (ML-KEM, mars 2026) et RFC 9909 (SLH-DSA, décembre 2025), lus sur rfc-editor.org. <span class="badge b-prim">primaire</span></li>
-<li><strong>TLS hybride.</strong> X25519 + ML-KEM-768 utilise le point de code 4588 (0x11EC) ; les parts d'échange font 1 216 octets côté client et 1 120 octets côté serveur (1 184 + 32 et 1 088 + 32). Ce mécanisme est spécifié par la <strong>RFC 10024</strong> (août 2026), « Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3 », qui définit aussi SecP256r1MLKEM768 et SecP384r1MLKEM1024. <a class="src" href="https://www.rfc-editor.org/rfc/rfc10024.txt">RFC 10024</a> <span class="badge b-prim">primaire</span></li>
+<li><strong>TLS hybride.</strong> X25519 + ML-KEM-768 utilise le point de code 4588 (0x11EC) ; les parts d'échange font 1 216 octets côté client et 1 120 octets côté serveur (1 184 + 32 et 1 088 + 32). Ce mécanisme est spécifié dans la <strong>RFC 10024</strong> (août 2026), « Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3 », qui définit aussi SecP256r1MLKEM768 et SecP384r1MLKEM1024. <a class="src" href="https://www.rfc-editor.org/rfc/rfc10024.txt">RFC 10024</a> <span class="badge b-prim">primaire</span></li>
 </ul>
 </div>
 </section>
@@ -181,30 +181,30 @@
 <p>La signature de firmware est le domaine où la migration PQC est la plus urgente sur les objets. Un firmware signé aujourd'hui peut rester vérifié pendant vingt ans, et un équipement déployé ne peut pas toujours changer son algorithme de vérification.</p>
 <div class="grid g2">
   <div class="card"><h4>Signatures à base de hash (LMS, XMSS)</h4><p>Standardisées par le NIST dans la SP 800-208 depuis octobre 2020. <a class="src" href="https://csrc.nist.gov/pubs/sp/800/208/final">NIST</a> <span class="badge b-prim">primaire</span> Exemple LMS_SHA256_M32_H10 avec LMOTS W8 : clé publique de 56 octets, signature de 1 452 octets. <a class="src" href="https://datatracker.ietf.org/doc/html/rfc8554">RFC 8554</a></p></div>
-  <div class="card"><h4>Limite : la gestion d'état</h4><p>Une clé à usage unique ne doit jamais signer deux fois, sous peine de perdre la sécurité. La signature doit donc être faite dans un environnement contrôlé, typiquement un HSM, pas sur l'objet.</p></div>
+  <div class="card"><h4>Contrainte : gestion de l'état</h4><p>Une clé à usage unique ne doit jamais signer deux messages, faute de quoi la sécurité n'est plus garantie. La signature est donc réalisée dans un environnement contrôlé, typiquement un HSM (<em>Hardware Security Module</em>), et non sur l'objet.</p></div>
 </div>
-<div class="note retenir"><div class="nt">À retenir</div><p>Les signatures à base de hachage sont souvent privilégiées pour le firmware : la sécurité ne repose que sur les fonctions de hachage, la vérification est légère en code et en RAM, et la signature se fait hors ligne.</p></div>
+<div class="note retenir"><div class="nt">À retenir</div><p>Les signatures fondées sur le hachage sont souvent privilégiées pour le firmware : leur sécurité repose uniquement sur les fonctions de hachage, la vérification est peu coûteuse en code et en RAM, et la signature est réalisée hors ligne.</p></div>
 <div class="lv2">
 <h3>Position des textes officiels</h3>
 <ul>
 <li><strong>Feuille de route européenne (23 juin 2025).</strong> Elle recommande de sécuriser tôt les mises à jour de logiciels et de firmware avec des signatures post-quantiques, y compris pour un produit non migré (« voie de mise à niveau »), et fixe fin 2030 pour des mises à jour quantum-safe par défaut. <a class="src" href="https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography">Commission</a> <span class="badge b-prim">primaire</span> Recommandation non contraignante.</li>
-<li><strong>CNSA 2.0 (NSA).</strong> Pour signer firmware et logiciels, la NSA n'approuve que LMS et XMSS à un seul arbre (pas HSS ni XMSS^MT), ou ML-DSA-87 ; SLH-DSA n'est approuvé pour aucun usage. Échéances : nouvelles acquisitions conformes au 1er janvier 2027, équipements non conformes retirés au 31 décembre 2030 (date à laquelle le chiffrement doit être quantum-safe par défaut), pleine conformité au 31 décembre 2031. <a class="src" href="https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF">FAQ CNSA 2.0, v2.2, octobre 2026</a> <span class="badge b-prim">primaire</span> Les dates « 2025 » et « 2033 » vues dans des résumés ne figurent pas dans ce document.</li>
-<li><strong>Contrainte matérielle.</strong> Un bootloader en ROM, immuable, ne peut pas changer d'algorithme. Des sources de vendeurs le citent comme risque majeur. <span class="badge b-sec">secondaire</span></li>
+<li><strong>CNSA 2.0 (<em>Commercial National Security Algorithm Suite</em>, NSA).</strong> Pour signer firmware et logiciels, la NSA n'approuve que LMS et XMSS à un seul arbre (pas HSS ni XMSS^MT), ou ML-DSA-87 ; SLH-DSA n'est approuvé pour aucun usage. Échéances : nouvelles acquisitions conformes au 1er janvier 2027, équipements non conformes retirés au 31 décembre 2030 (date à laquelle le chiffrement doit être quantum-safe par défaut), pleine conformité au 31 décembre 2031. <a class="src" href="https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF">FAQ CNSA 2.0, v2.2, octobre 2026</a> <span class="badge b-prim">primaire</span> Les dates « 2025 » et « 2033 » vues dans des résumés ne figurent pas dans ce document.</li>
+<li><strong>Contrainte matérielle.</strong> Un chargeur d'amorçage (<em>bootloader</em>) en ROM, non modifiable, ne peut pas changer d'algorithme. Des fournisseurs citent cette contrainte comme un risque majeur. <span class="badge b-sec">secondaire</span></li>
 </ul>
 </div>
 </section>
 
 <section>
-<h2 id="attaques">Les attaques physiques</h2>
-<div class="card"><h4>KyberSlash : attaque par mesure de temps</h4>
-<p>Une division dont la durée dépend du secret dans des implémentations de Kyber permettait, par une simple mesure de temps, de récupérer la clé. Démontré sur Cortex-M4 (à 168 MHz) et Cortex-A7 : clé Kyber-768 retrouvée en environ 4 minutes de bout en bout, 10 essais sur 10, l’essentiel du temps étant celui de la transmission de 6 144 chiffrés (33 secondes seulement de décapsulations). Les bibliothèques ont été corrigées après divulgation. <a class="src" href="https://eprint.iacr.org/2024/1049">ePrint 2024/1049</a> <a class="src" href="https://tches.iacr.org/index.php/TCHES/article/view/12046">TCHES 2025</a> <span class="badge b-prim">primaire</span></p></div>
-<div class="lv2 note retenir"><div class="nt">À retenir</div><p>Un standard décrit un algorithme, pas une implémentation sûre : une implémentation conforme peut fuir. Sur un objet physiquement accessible, un code à temps constant est nécessaire, complété pour certaines menaces par du <abbr class="g" data-g="masquage">masquage</abbr>.</p></div>
+<h2 id="attaques">Attaques physiques et canaux auxiliaires</h2>
+<div class="card"><h4>KyberSlash : attaque temporelle</h4>
+<p>Dans plusieurs implémentations de Kyber, une division dont la durée dépendait du secret permettait de récupérer la clé par simple mesure du temps d'exécution. L'attaque a été démontrée sur Cortex-M4 (à 168 MHz) et Cortex-A7 : clé Kyber-768 retrouvée en environ 4 minutes de bout en bout, 10 essais sur 10, l’essentiel du temps étant celui de la transmission de 6 144 chiffrés (33 secondes seulement de décapsulations). Les bibliothèques ont été corrigées après divulgation. <a class="src" href="https://eprint.iacr.org/2024/1049">ePrint 2024/1049</a> <a class="src" href="https://tches.iacr.org/index.php/TCHES/article/view/12046">TCHES 2025</a> <span class="badge b-prim">primaire</span></p></div>
+<div class="lv2 note retenir"><div class="nt">À retenir</div><p>Une norme spécifie un algorithme, non une implémentation sûre : une implémentation conforme peut présenter des fuites. Sur un objet physiquement accessible, un code à temps constant est nécessaire, complété pour certaines menaces par du <abbr class="g" data-g="masquage">masquage</abbr>.</p></div>
 <div class="lv3">
-<h3>Le masquage</h3>
+<h3>Contre-mesures par masquage</h3>
 <ul>
 <li>L’article « First-Order Masked Fine-Shuffling Implementation Against Side-Channel Attacks with Application to ML-KEM » (ePrint 2026/934, AFRICACRYPT 2026) annonce 25 % de surcoût sur la décapsulation ML-KEM-768 complète sur Cortex-M4, contre 51 % pour une variante « bit à bit » que les auteurs jugent attaquable. Ce chiffre correspond au coût d’une contre-mesure d’ordre 1, et non à celui d’un masquage complet. <a class="src" href="https://eprint.iacr.org/2026/934">ePrint 2026/934</a> <span class="badge b-prim">primaire (résumé)</span></li>
-<li>Un exposé de CRYPTO 2025 indique qu'un port masqué de ML-DSA sur Cortex-M3/M4 a été attaqué. <span class="badge b-sec">secondaire</span></li>
-<li>Aucun chiffre de surcoût n'a été trouvé pour le masquage de ML-DSA, ni de détails sur les attaques par consommation ou électromagnétiques sur la NTT, ni sur les attaques par fautes. Ces points nécessitent la lecture des articles avant toute citation.</li>
+<li>Une présentation à CRYPTO 2025 indique qu'une implémentation masquée de ML-DSA sur Cortex-M3/M4 a été attaqué. <span class="badge b-sec">secondaire</span></li>
+<li>Aucune donnée de surcoût n'a été trouvée pour le masquage de ML-DSA, ni aucun détail sur les attaques par analyse de consommation ou de rayonnement électromagnétique visant la NTT, ni sur les attaques par injection de fautes. Ces points nécessitent la lecture des articles avant toute citation.</li>
 </ul>
 </div>
 </section>

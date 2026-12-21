@@ -23,7 +23,7 @@
   <header class="pagehead">
     <div class="crumbs"><a href="index.html">Accueil</a> / <a href="specialite-ot.html">Spécialité OT</a> / Inventaire cryptographique</div>
     <h1>Inventaire cryptographique</h1>
-    <p class="lead">Une cryptographie non identifiée ne peut pas être remplacée. L'inventaire cryptographique (CBOM) constitue la première étape de toute transition post-quantique et reste un problème de recherche : les outils actuels ne détectent qu'une partie de la cryptographie d'un système.</p>
+    <p class="lead">Un mécanisme cryptographique non identifié ne peut pas être remplacé. L'inventaire cryptographique, formalisé par le CBOM (<em>Cryptographic Bill of Materials</em>), constitue la première étape de toute migration post-quantique. Il reste un problème de recherche : les outils actuels ne détectent qu'une partie de la cryptographie d'un système.</p>
     <div class="meta"><span class="rt" title="Temps de lecture"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.6V8l2.3 1.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>30 min</span></div>
   </header>
 </div>
@@ -34,30 +34,30 @@
 <div id="toc-m"></div>
 
 <section>
-<h2 id="essentiel" style="margin-top:28px">L'essentiel</h2>
+<h2 id="essentiel" style="margin-top:28px">Synthèse</h2>
 <div class="grid g4">
-  <div class="card"><div class="stat">n° 1</div><div class="stat-l">Créer des inventaires est « a first essential step and "no-regret" move » pour la feuille de route européenne. <a class="src" href="https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography">Commission</a></div></div>
+  <div class="card"><div class="stat">n° 1</div><div class="stat-l">La constitution d'inventaires est « a first essential step and "no-regret" move » selon la feuille de route européenne. <a class="src" href="https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography">Commission</a></div></div>
   <div class="card"><div class="stat">4</div><div class="stat-l">types d'actifs dans un CBOM CycloneDX : algorithm, certificate, protocol, related-crypto-material. <a class="src" href="https://raw.githubusercontent.com/CycloneDX/specification/master/schema/bom-1.6.schema.json">schéma 1.6</a></div></div>
   <div class="card"><div class="stat">F1 0,75</div><div class="stat-l">Score du scanner Crypsy sur le benchmark Cryben : précision 0,87, rappel 0,66. <a class="src" href="https://arxiv.org/abs/2608.04857">arXiv</a></div></div>
-  <div class="card"><div class="stat">≠ tout</div><div class="stat-l">La CISA reconnaît que les outils peuvent ne pas voir la cryptographie embarquée dans des produits. <a class="src" href="https://www.nccoe.nist.gov/sites/default/files/2023-08/quantum-readiness-fact-sheet.pdf">fiche 2023</a></div></div>
+  <div class="card"><div class="stat">Partiel</div><div class="stat-l">La CISA (<em>Cybersecurity and Infrastructure Security Agency</em>) reconnaît que les outils peuvent ne pas détecter la cryptographie embarquée dans les produits. <a class="src" href="https://www.nccoe.nist.gov/sites/default/files/2023-08/quantum-readiness-fact-sheet.pdf">fiche 2023</a></div></div>
 </div>
 <div class="note retenir"><div class="nt">À retenir</div>
-<p>Un inventaire répond à trois questions : quoi (algorithmes, clés, certificats), où (code, protocole, équipement) et jusqu'à quand (durée de protection des données). Les deux premières permettent de planifier la migration, la troisième de la prioriser.</p></div>
+<p>Un inventaire établit trois éléments : les actifs (algorithmes, clés, certificats), leur emplacement (code, protocole, équipement) et la durée de protection requise pour les données. Les deux premiers permettent de planifier la migration, le troisième de la prioriser.</p></div>
 </section>
 
 <section>
-<h2 id="cbom">Le CBOM</h2>
-<p>CBOM signifie <em>Cryptographic Bill of Materials</em> : la nomenclature des actifs cryptographiques d'un système, par analogie avec la nomenclature logicielle (SBOM). Son format de référence est une extension de CycloneDX : un composant de type <code>cryptographic-asset</code>, décrit par un bloc <code>cryptoProperties</code>. <a class="src" href="https://cyclonedx.org/capabilities/cbom/">CycloneDX</a> <span class="badge b-prim">source primaire</span></p>
+<h2 id="cbom">Format du CBOM</h2>
+<p>Le CBOM est la nomenclature des actifs cryptographiques d'un système, par analogie avec la nomenclature logicielle (SBOM, <em>Software Bill of Materials</em>). Son format de référence est une extension de CycloneDX : un composant de type <code>cryptographic-asset</code>, décrit par un bloc <code>cryptoProperties</code>. <a class="src" href="https://cyclonedx.org/capabilities/cbom/">CycloneDX</a> <span class="badge b-prim">source primaire</span></p>
 <div class="tw"><table style="min-width:600px">
-<thead><tr><th>Version</th><th>Ce qu'elle apporte</th><th>Source</th></tr></thead>
+<thead><tr><th>Version</th><th>Apports</th><th>Source</th></tr></thead>
 <tbody>
 <tr><td>CycloneDX 1.6</td><td>Introduit <code>cryptoProperties</code> et le type <code>cryptographic-asset</code> (avril 2024).</td><td><span class="badge b-prim">schéma 1.6</span> <span class="badge b-sec">date : secondaire</span></td></tr>
 <tr><td>ECMA-424, 1re édition</td><td>Ratification de CycloneDX 1.6 (juin 2024). Une 2e édition (décembre 2025) est annoncée.</td><td><span class="badge b-sec">page Ecma, PDF non lu</span></td></tr>
 <tr><td>CycloneDX 1.7</td><td>Ajoute des champs : <code>algorithmFamily</code>, <code>ellipticCurve</code>, <code>serialNumber</code>, <code>fingerprint</code>, <code>certificateState</code>, <code>revocationDate</code>, <code>relatedCryptographicAssets</code>.</td><td><span class="badge b-prim">schéma 1.7</span></td></tr>
 </tbody></table></div>
 
-<h3>Le schéma en détail</h3>
-<p>Les noms de champs ci-dessous viennent des schémas JSON officiels 1.6 et 1.7. Le sélecteur ci-dessous affiche les champs de chaque type d'actif.</p>
+<h3>Champs du schéma par type d'actif</h3>
+<p>Les noms de champs ci-dessous sont issus des schémas JSON officiels 1.6 et 1.7. Le sélecteur ci-dessous affiche les champs de chaque type d'actif.</p>
 <div class="tool" id="tool-cbom">
 <div class="tool-h"><h3>cbom --schema</h3><span class="tag">Interactif</span></div>
 <div class="tabs" role="group" aria-label="Type d'actif" id="cbom-tabs" style="margin-top:0"></div>
@@ -66,7 +66,7 @@
 <div class="note piege"><div class="nt">Piège</div><p>Le schéma ne connaît aucun type « key » : une clé est un actif <code>related-crypto-material</code> dont le champ <code>type</code> vaut <code>private-key</code>, <code>public-key</code>, <code>secret-key</code>, etc.</p></div>
 
 <div class="lv2">
-<h3>Un exemple d'actif</h3>
+<h3>Exemple d'actif : ML-KEM-768</h3>
 <p>L'entrée ci-dessous, illustrative, décrit ML-KEM-768 avec les noms de champs du schéma 1.6. Les valeurs sont celles d'ML-KEM-768 ; l'exemple a été rédigé pour cette page et n'est pas extrait d'un outil.</p>
 <div class="term"><div class="term-bar"><i></i><i></i><i></i><span>cbom.json (extrait)</span></div>
 <pre>{
@@ -86,19 +86,19 @@
 </section>
 
 <section>
-<h2 id="decouverte">La découverte des usages</h2>
-<p>Aucune méthode ne couvre l'ensemble des usages. Chacune examine une zone différente et ne détecte pas ce que les autres identifient. Le sélecteur ci-dessous présente chaque approche.</p>
+<h2 id="decouverte">Méthodes de découverte</h2>
+<p>Aucune méthode ne couvre l'ensemble des usages. Chacune examine une partie distincte du système, et leurs résultats sont complémentaires. Le sélecteur ci-dessous présente chaque approche.</p>
 <div class="tool" id="tool-disc">
 <div class="tool-h"><h3>discover --method</h3><span class="tag">Interactif</span></div>
 <div class="tabs" role="group" aria-label="Méthode de découverte" id="disc-tabs" style="margin-top:0"></div>
 <div id="disc-out"></div>
 </div>
-<p>Les directives américaines demandent de chercher les algorithmes vulnérables dans trois zones : les protocoles réseau, les applications et bibliothèques (y compris le firmware et les mises à jour), et les dépendances du pipeline CI/CD. <a class="src" href="https://www.nccoe.nist.gov/sites/default/files/2023-08/quantum-readiness-fact-sheet.pdf">CISA, NSA, NIST 2023</a> <span class="badge b-prim">source primaire</span></p>
+<p>Les directives américaines demandent de rechercher les algorithmes vulnérables dans trois périmètres : les protocoles réseau, les applications et bibliothèques (y compris le firmware et les mises à jour), et les dépendances de la chaîne d'intégration et de déploiement continus (CI/CD). <a class="src" href="https://www.nccoe.nist.gov/sites/default/files/2023-08/quantum-readiness-fact-sheet.pdf">CISA, NSA, NIST 2023</a> <span class="badge b-prim">source primaire</span></p>
 </section>
 
 <section>
-<h2 id="outils">Les outils existants</h2>
-<p>Licences et langages relevés sur les dépôts GitHub eux-mêmes <span class="badge b-prim">source primaire</span>. Les produits commerciaux (Keyfactor, SandboxAQ) n'ont pas été vérifiés.</p>
+<h2 id="outils">Outils disponibles</h2>
+<p>Licences et langages relevés directement sur les dépôts GitHub <span class="badge b-prim">source primaire</span>. Les produits commerciaux (Keyfactor, SandboxAQ) n'ont pas été vérifiés.</p>
 <div class="tw"><table style="min-width:760px">
 <thead><tr><th>Outil</th><th>Rôle</th><th>Licence</th><th>Langage</th></tr></thead>
 <tbody>
@@ -107,62 +107,62 @@
 <tr><td><a href="https://github.com/c0r0n3r/cryptolyzer">CryptoLyzer</a></td><td>Analyse TLS, SSL, SSH, DNSSEC, en-têtes HTTP, empreintes JA3 et HASSH.</td><td>MPL-2.0</td><td>Python</td></tr>
 <tr><td><a href="https://github.com/testssl/testssl.sh">testssl.sh</a></td><td>Test des suites TLS d'un serveur.</td><td>GPL-2.0</td><td>Shell</td></tr>
 <tr><td><a href="https://github.com/nabla-c0d3/sslyze">sslyze</a></td><td>Analyse de la configuration TLS.</td><td>AGPL-3.0</td><td>Python</td></tr>
-<tr><td><a href="https://github.com/zmap/zgrab2">zgrab2</a> et <a href="https://github.com/zmap/zmap">zmap</a></td><td>Scan à grande échelle : outils de mesure d'Internet.</td><td>Apache-2.0 (zmap)</td><td>Go, C</td></tr>
+<tr><td><a href="https://github.com/zmap/zgrab2">zgrab2</a> et <a href="https://github.com/zmap/zmap">zmap</a></td><td>Balayage réseau à grande échelle, conçu pour la mesure d'Internet.</td><td>Apache-2.0 (zmap)</td><td>Go, C</td></tr>
 <tr><td><a href="https://github.com/csnp/qramm">QRAMM</a>, <a href="https://github.com/csnp/cryptoscan">cryptoscan</a>, <a href="https://github.com/csnp/cryptodeps">cryptodeps</a></td><td>QRAMM est un <em>modèle de maturité</em>, pas un scanner ; cryptoscan analyse le code, cryptodeps les dépendances.</td><td>MIT ; Apache-2.0</td><td>Go</td></tr>
 <tr><td><a href="https://github.com/CryptoGuardOSS/cryptoguard">CryptoGuard</a></td><td>Détection de mauvais usages cryptographiques en Java.</td><td>GPL-3.0</td><td>Java</td></tr>
 <tr><td><a href="https://github.com/CROSSINGTUD/CryptoAnalysis">CogniCrypt SAST (CryptoAnalysis)</a></td><td>Analyse statique à partir de règles CrySL.</td><td>EPL-2.0</td><td>Java</td></tr>
 </tbody></table></div>
-<p class="lv2">Cryptoscope (IBM Research, arXiv 2503.19531) n'a pas de dépôt public trouvé. <span class="badge b-ver">code non vérifié</span> Le dépôt <code>IBM/sonar-cryptography</code> redirige vers <code>cbomkit/sonar-cryptography</code> ; le lien exact avec IBM n'est pas établi par le README.</p>
+<p class="lv2">Aucun dépôt public n'a été identifié pour Cryptoscope (IBM Research, arXiv 2503.19531). <span class="badge b-ver">code non vérifié</span> Le dépôt <code>IBM/sonar-cryptography</code> redirige vers <code>cbomkit/sonar-cryptography</code> ; le lien exact avec IBM n'est pas établi par le README.</p>
 </section>
 
 <section>
-<h2 id="recherche">Ce que dit la recherche</h2>
+<h2 id="recherche">Travaux de recherche</h2>
 
 <div class="card"><h3>« Hidden Ciphers and Where to Find Them »</h3>
 <p>Christian Näther et Eduard Hirsch, arXiv 2608.04857 (soumis le 5 août 2026), annoncé comme accepté à ICICS 2026. <a class="src" href="https://arxiv.org/abs/2608.04857">arXiv</a> <span class="badge b-prim">source primaire</span></p>
 <ul>
-<li>Les auteurs apportent une classification des actifs (matériel cryptographique, artefacts, invocations), un dépôt de règles (Crypistry), un scanner (Crypsy) et un benchmark synthétique (Cryben) en Go, Ruby et configuration nginx, avec 197 occurrences de référence.</li>
+<li>Les auteurs proposent une classification des actifs (matériel cryptographique, artefacts, invocations), un dépôt de règles (Crypistry), un scanner (Crypsy) et un benchmark synthétique (Cryben) en Go, Ruby et configuration nginx, avec 197 occurrences de référence.</li>
 <li>Le scanner obtient un F1 de 0,75 (précision 0,87, rappel 0,66), et de 0,86 hors différences de comptage « par conception ». Sur un test réel de 10 services, il traite 57 610 fichiers en moins de 6 minutes et compte 370 actifs, 6 liés à des CVE et 52 candidats de migration PQC.</li>
 <li>Sur le sous-ensemble Go, la comparaison donne un F1 de 0,92 contre 0,66 pour CBOMkit/sonar-cryptography 1.6.1. Le périmètre de comparaison est défini par les auteurs eux-mêmes, ce qui limite la portée du résultat.</li>
 </ul></div>
 <div class="note piege"><div class="nt">Limites reconnues par les auteurs</div><ul style="margin:6px 0 0">
-<li>Couverture limitée à Ruby, Go et nginx ; Java, C/C++ et Python non démontrés.</li>
+<li>Couverture limitée à Ruby, Go et nginx ; Java, C/C++ et Python ne sont pas traités.</li>
 <li>Les arguments calculés à l'exécution ne sont pas résolus.</li>
-<li>Pas d'analyse de flot de données : du tri manuel reste nécessaire.</li>
+<li>Absence d'analyse de flot de données : un tri manuel reste nécessaire.</li>
 <li>La vérité terrain du test réel est partielle.</li></ul></div>
 
 <div class="grid g2">
-<div class="card"><h4>Cryptoscope</h4><p>IBM Research, arXiv 2503.19531 (mars 2025), prépublication. Analyse statique avec flot de contrôle et de données ; capture opération, API et matériel associé pour plus de 92 % des cas de test des auteurs ; 11 faiblesses sur 15 détectées sur CamBench. Limite relevée : certificats et keystores laissés pour des travaux futurs. <a class="src" href="https://arxiv.org/abs/2503.19531">arXiv</a> <span class="badge b-prim">primaire</span></p></div>
+<div class="card"><h4>Cryptoscope</h4><p>IBM Research, arXiv 2503.19531 (mars 2025), prépublication. Analyse statique avec flot de contrôle et de données ; capture opération, API et matériel associé pour plus de 92 % des cas de test des auteurs ; 11 faiblesses sur 15 détectées sur CamBench. Limite relevée : les certificats et les magasins de clés (<em>keystores</em>) sont renvoyés à des travaux futurs. <a class="src" href="https://arxiv.org/abs/2503.19531">arXiv</a> <span class="badge b-prim">primaire</span></p></div>
 <div class="card"><h4>CamBench, CryptoGuard</h4><p>CamBench (MSR 2022) est un benchmark pour la détection de mauvais usages en Java. CryptoGuard (ACM CCS 2019) a été évalué sur 46 projets Apache et 6 181 applications Android ; il relève de la détection de mauvais usages, pas de l'inventaire. <span class="badge b-sec">pages de recherche</span></p></div>
 </div>
 </section>
 
 <section>
-<h2 id="cadre">Ce que disent les textes officiels</h2>
+<h2 id="cadre">Recommandations officielles</h2>
 <div class="tw"><table style="min-width:640px">
-<thead><tr><th>Source</th><th>Ce qu'elle demande</th><th>Confiance</th></tr></thead>
+<thead><tr><th>Source</th><th>Exigences</th><th>Confiance</th></tr></thead>
 <tbody>
-<tr><td>CISA, NSA, NIST (août 2023)</td><td>Utiliser des outils de découverte pour identifier les algorithmes vulnérables ; lier l'inventaire à la durée de protection des données et à la criticité ; couvrir l'IT et l'OT ; demander aux fournisseurs la liste de la cryptographie embarquée. Aveu de limite : les outils peuvent ne pas identifier la cryptographie interne aux produits.</td><td><span class="badge b-prim">primaire</span></td></tr>
+<tr><td>CISA, NSA, NIST (août 2023)</td><td>Utiliser des outils de découverte pour identifier les algorithmes vulnérables ; lier l'inventaire à la durée de protection des données et à la criticité ; couvrir l'IT et l'OT (<em>Operational Technology</em>) ; demander aux fournisseurs la liste de la cryptographie embarquée. Limite reconnue : les outils peuvent ne pas identifier la cryptographie interne aux produits.</td><td><span class="badge b-prim">primaire</span></td></tr>
 <tr><td>CISA (septembre 2024)</td><td>Stratégie de migration vers des outils de découverte automatisés. Constat : la plupart des neuf éléments de données de l'inventaire ne peuvent pas être détectés ou collectés par les outils actuels ; un suivi manuel reste nécessaire pour les logiciels à cryptographie embarquée ou sur mesure.</td><td><span class="badge b-prim">primaire</span></td></tr>
 <tr><td>Feuille de route de l'UE (juin 2025)</td><td>Inventaires : « première étape essentielle » ; recommande un format standardisé « comme le CBOM ». Les États membres doivent accomplir les premières étapes avant fin 2026. Mise en garde contre la négociation dynamique de suites cryptographiques (risque de rétrogradation).</td><td><span class="badge b-prim">primaire</span> <span class="badge b-sec">jalons 2030/2035 : secondaire</span></td></tr>
-<tr><td>NCSC (Royaume-Uni)</td><td>Jalon 2028 : phase de découverte et d'évaluation. Précise que ce n'est pas un registre d'actifs formel. Évoque les cycles de remplacement rares des environnements OT.</td><td><span class="badge b-prim">primaire</span></td></tr>
+<tr><td>NCSC (<em>National Cyber Security Centre</em>, Royaume-Uni)</td><td>Jalon 2028 : phase de découverte et d'évaluation, qui ne constitue pas un registre d'actifs formel. Mentionne la rareté des cycles de remplacement dans les environnements OT.</td><td><span class="badge b-prim">primaire</span></td></tr>
 <tr><td>NIST NCCoE SP 1800-38</td><td>Projet de migration, avec un volume consacré à la découverte d'algorithmes vulnérables (38B). Première consultation close le 20 février 2024 ; nouveaux brouillons en septembre 2025.</td><td><span class="badge b-sec">secondaire</span> <span class="badge b-ver">statut final non vérifié</span></td></tr>
-<tr><td>ANSSI</td><td>Avis de migration mis à jour le 15 janvier 2024 : le texte lu traite de l'hybridation et des visas de sécurité, pas de l'inventaire. Une position sur l'inventaire figure dans l'avis de 2022, dont le texte n'a pas été consulté.</td><td><span class="badge b-ver">non vérifié</span></td></tr>
+<tr><td>ANSSI (Agence nationale de la sécurité des systèmes d'information)</td><td>Avis de migration mis à jour le 15 janvier 2024 : le texte lu traite de l'hybridation et des visas de sécurité, pas de l'inventaire. Une position sur l'inventaire figure dans l'avis de 2022, dont le texte n'a pas été consulté.</td><td><span class="badge b-ver">non vérifié</span></td></tr>
 </tbody></table></div>
 <p class="sub" style="color:var(--fg-3);font-size:.85rem">Sources : <a href="https://cisa.gov/resources-tools/resources/quantum-readiness-migration-post-quantum-cryptography">CISA 2023</a>, <a href="https://cisa.gov/sites/default/files/2024-09/Strategy-for-Migrating-to-Automated-PQC-Discovery-and-Inventory-Tools.pdf">CISA 2024</a>, <a href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines">NCSC</a>, <a href="https://messervices.cyber.gouv.fr/guides/avis-de-lanssi-sur-la-migration-vers-la-cryptographie-post-quantique-0">ANSSI</a>. La BSI n'a pas été vérifiée.</p>
 </section>
 
 <section>
-<h2 id="ouvert">Les problèmes encore ouverts</h2>
+<h2 id="ouvert">Problèmes ouverts</h2>
 <div class="grid g2">
-  <div class="card"><h4>Les faux négatifs</h4><p>Rappel de 0,66 pour Crypsy sur Cryben, 11 faiblesses sur 15 pour Cryptoscope sur CamBench, couverture limitée en langages et en formats. <span class="badge b-prim">primaire</span></p></div>
-  <div class="card"><h4>La cryptographie embarquée ou propriétaire</h4><p>Non détectable par les outils selon la CISA, d'où la demande de listes aux fournisseurs. <span class="badge b-prim">primaire</span></p></div>
-  <div class="card"><h4>La crypto-agilité</h4><p>Définie et recommandée par la feuille de route européenne, avec une mise en garde sur la négociation dynamique de suites. <span class="badge b-prim">primaire</span></p></div>
-  <div class="card"><h4>La priorisation du risque</h4><p>Valeur et durée de protection des données, couplées à l'inventaire. <span class="badge b-prim">fiche CISA 2023</span></p></div>
-  <div class="card"><h4>L'OT et l'IoT</h4><p>L'inventaire doit couvrir l'OT (CISA) ; les cycles de remplacement sont longs (NCSC). Aucune source n'a été identifiée sur les protocoles propriétaires. <span class="badge b-ver">synthèse</span></p></div>
-  <div class="card"><h4>La supervision continue</h4><p>Les sources lues ne traitent pas du suivi dans la durée, au-delà de l'intégration CI/CD citée par la CISA. <span class="badge b-ver">synthèse</span></p></div>
+  <div class="card"><h4>Faux négatifs</h4><p>Rappel de 0,66 pour Crypsy sur Cryben, 11 faiblesses sur 15 pour Cryptoscope sur CamBench, couverture limitée en langages et en formats. <span class="badge b-prim">primaire</span></p></div>
+  <div class="card"><h4>Cryptographie embarquée ou propriétaire</h4><p>Non détectable par les outils selon la CISA, qui recommande en conséquence de demander des listes aux fournisseurs. <span class="badge b-prim">primaire</span></p></div>
+  <div class="card"><h4>Crypto-agilité</h4><p>Définie et recommandée par la feuille de route européenne, avec une mise en garde sur la négociation dynamique de suites. <span class="badge b-prim">primaire</span></p></div>
+  <div class="card"><h4>Priorisation du risque</h4><p>Valeur et durée de protection des données, couplées à l'inventaire. <span class="badge b-prim">fiche CISA 2023</span></p></div>
+  <div class="card"><h4>OT et IoT</h4><p>L'inventaire doit couvrir l'OT (CISA) ; les cycles de remplacement y sont longs (NCSC). Aucune source n'a été identifiée sur les protocoles propriétaires. <span class="badge b-ver">synthèse</span></p></div>
+  <div class="card"><h4>Supervision continue</h4><p>Les sources lues ne traitent pas du suivi dans la durée, au-delà de l'intégration CI/CD citée par la CISA. <span class="badge b-ver">synthèse</span></p></div>
 </div>
-<div class="note retenir"><div class="nt">À retenir</div><p>En pratique, un inventaire complet n'existe pas encore : les outils couvrent du code, des protocoles ou des certificats, rarement tout à la fois, et pas les équipements fermés. Les textes officiels combinent donc découverte automatique et déclarations des fournisseurs.</p></div>
+<div class="note retenir"><div class="nt">À retenir</div><p>Aucun outil ne produit à ce jour un inventaire complet : chacun couvre le code, les protocoles ou les certificats, rarement l'ensemble, et aucun ne couvre les équipements fermés. Les textes officiels combinent donc découverte automatisée et déclarations des fournisseurs.</p></div>
 </section>
 
 <section>

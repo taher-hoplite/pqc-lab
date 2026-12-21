@@ -413,7 +413,18 @@
     var T = { 'b-prim': 'Source primaire : texte officiel ou mesure originale, lus', 'b-sec': 'Source secondaire : résumé, article ou extrait, à recouper', 'b-ver': 'À vérifier : non confirmé' };
     Object.keys(T).forEach(function (k) { document.querySelectorAll('.badge.' + k + ':not([title])').forEach(function (e) { e.title = T[k]; }); });
   }
-  buildChrome(); buildSubnav(); buildRail(); badgeTips(); wireChrome(); glideWatch(); anchors(); buildToc(); tooltips(); tabs(); offline();
+  /* Liens dans le texte vers une autre page ou un site externe : nouvel onglet,
+     pour ne pas perdre la position de lecture. Les cartes de navigation et
+     les ancres de la même page restent dans l’onglet courant. */
+  function newTabLinks() {
+    document.querySelectorAll('article a[href]').forEach(function (a) {
+      var h = a.getAttribute('href');
+      if (!h || h.charAt(0) === '#' || a.classList.contains('card') || a.closest('.toc, #toc-m, .tool')) return;
+      a.target = '_blank';
+      a.rel = 'noopener';
+    });
+  }
+  buildChrome(); buildSubnav(); buildRail(); badgeTips(); newTabLinks(); wireChrome(); glideWatch(); anchors(); buildToc(); tooltips(); tabs(); offline();
   decode(document.querySelector('.hero h1, .pagehead h1'));
   window.PQC = {
     load: load, save: save, levelNow: levelNow, rebuildToc: buildToc,

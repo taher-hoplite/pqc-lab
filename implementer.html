@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Implémenter ML-KEM | PQC Lab</title>
-<meta name="description" content="Implémentation de ML-KEM (FIPS 203) en Rust, sans dépendance : les nombres modulo 3329, SHA-3, la NTT, la compression, K-PKE, le rejet implicite, le temps constant, et la vérification avec les vecteurs du NIST.">
+<meta name="description" content="Implémentation de ML-KEM (FIPS 203) en Rust sans dépendance externe : arithmétique modulo 3329, SHA-3, NTT, compression, K-PKE, rejet implicite, temps constant et validation par les vecteurs de test du NIST.">
 <meta name="theme-color" content="#060b0e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
@@ -23,7 +23,7 @@
   <header class="pagehead">
     <div class="crumbs"><a href="index.html">Accueil</a> / <a href="crypto.html">Cryptographie</a> / Implémenter ML-KEM</div>
     <h1>Implémenter ML-KEM</h1>
-    <p class="lead">La norme FIPS 203 compte une cinquantaine de pages et une vingtaine d'algorithmes. Leur traduction en code, sans bibliothèque externe, impose de comprendre chaque ligne. Cette page décrit la construction de la librairie ml-kem-rs en Rust, module par module.</p>
+    <p class="lead">La norme FIPS 203 compte une cinquantaine de pages et une vingtaine d'algorithmes. Leur implémentation sans bibliothèque externe exige une compréhension précise de chaque étape. Cette page décrit l'architecture de la librairie Rust ml-kem-rs, module par module.</p>
     <div class="meta"><span class="rt" title="Temps de lecture"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.6V8l2.3 1.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>25 min</span></div>
   </header>
 </div>
@@ -34,27 +34,27 @@
 <div id="toc-m"></div>
 
 <section>
-<h2 id="plan" style="margin-top:28px">Le plan de la librairie</h2>
-<p>La page <a href="ml-kem.html">ML-KEM expliqué</a> décrit le principe : une clé publique bruitée, un secret masqué dans le bruit, trois opérations. Le passage au code nécessite de descendre d'un niveau, jusqu'aux nombres, aux polynômes et aux fonctions de hachage sur lesquels repose l'ensemble.</p>
-<p>La librairie suit l'ordre de la norme. Chaque fichier correspond à une partie de FIPS 203 ; l'ordre ci-dessous va du plus élémentaire au plus abstrait :</p>
+<h2 id="plan" style="margin-top:28px">Architecture de la librairie</h2>
+<p>La page <a href="ml-kem.html">ML-KEM expliqué</a> présente le schéma au niveau algorithmique : problème Module-LWE, génération de clés, encapsulation et décapsulation. L'implémentation porte sur le niveau inférieur : arithmétique modulaire, polynômes et fonctions de hachage.</p>
+<p>La librairie suit la structure de la norme : chaque fichier correspond à une section de FIPS 203. Les modules sont présentés des primitives de bas niveau vers les algorithmes de haut niveau :</p>
 <div class="tw"><table style="min-width:520px">
 <thead><tr><th>Fichier</th><th>Contenu</th><th>FIPS 203</th></tr></thead>
 <tbody>
-<tr><td><code>field.rs</code></td><td>Les nombres modulo 3329</td><td>2.3</td></tr>
+<tr><td><code>field.rs</code></td><td>Arithmétique modulo 3329</td><td>2.3</td></tr>
 <tr><td><code>keccak.rs</code></td><td>SHA-3 et SHAKE</td><td>4.1</td></tr>
-<tr><td><code>ntt.rs</code></td><td>Les polynômes et la NTT</td><td>4.3</td></tr>
+<tr><td><code>ntt.rs</code></td><td>Polynômes et NTT (<em>Number Theoretic Transform</em>)</td><td>4.3</td></tr>
 <tr><td><code>codage.rs</code></td><td>Encodage, compression, échantillonnage</td><td>4.2</td></tr>
-<tr><td><code>kpke.rs</code></td><td>Le chiffrement K-PKE</td><td>5</td></tr>
-<tr><td><code>kem.rs</code></td><td>ML-KEM et les vérifications d'entrée</td><td>6 et 7</td></tr>
+<tr><td><code>kpke.rs</code></td><td>Chiffrement à clé publique K-PKE</td><td>5</td></tr>
+<tr><td><code>kem.rs</code></td><td>ML-KEM et contrôle des entrées</td><td>6 et 7</td></tr>
 </tbody></table></div>
-<p>Le choix de Rust repose sur deux raisons. Le langage exclut par construction la plupart des erreurs mémoire qui ont eu des conséquences importantes pour la cryptographie écrite en C, et il produit un code aussi rapide. La librairie n'a aucune dépendance : l'ensemble du code de calcul est écrit et consultable dans le dépôt.</p>
+<p>Le choix de Rust repose sur deux critères : le langage exclut par construction la plupart des erreurs de gestion mémoire, à l'origine de vulnérabilités majeures dans les bibliothèques cryptographiques écrites en C, et ses performances sont comparables à celles du C. La librairie n'a aucune dépendance : l'ensemble du code de calcul figure dans le dépôt et peut être relu.</p>
 </section>
 
 <section>
-<h2 id="nombres">Les nombres modulo 3329</h2>
-<p>Dans ML-KEM, tous les nombres sont compris entre 0 et 3328. Après chaque addition ou multiplication, seul le reste de la division par <span class="mono">q = 3329</span> est conservé (arithmétique comparable à celle d'une horloge à 3329 heures). Ainsi <span class="mono">3000 + 400</span> donne 71, et <span class="mono">5 − 7</span> donne 3327.</p>
-<p>Le choix de 3329 n'est pas arbitraire. Ce nombre est premier, donc tout nombre non nul admet un inverse (la division est toujours définie). Il s'écrit en outre <span class="mono">13 × 256 + 1</span>, propriété qui permet la multiplication rapide des polynômes décrite plus bas.</p>
-<p>La difficulté n'est pas d'ordre mathématique. Le calcul naïf du reste utilise une division, et sur de nombreux processeurs la durée d'une division dépend des opérandes. Si ces opérandes sont secrets, un attaquant qui mesure le temps de calcul obtient une information sur eux. La librairie remplace donc la division par la <strong>réduction de Barrett</strong> : la valeur <span class="mono">2³² / q</span> est précalculée une fois pour toutes, et la division par q devient une multiplication suivie d'un décalage, de durée constante.</p>
+<h2 id="nombres">Arithmétique modulo 3329</h2>
+<p>Les coefficients manipulés par ML-KEM sont des éléments de l'ensemble des entiers modulo 3329, représentés par des entiers compris entre 0 et 3328. Chaque addition ou multiplication est suivie d'une réduction modulo <span class="mono">q = 3329</span> : <span class="mono">3000 + 400</span> donne 71, et <span class="mono">5 − 7</span> donne 3327.</p>
+<p>Le choix de 3329 n'est pas arbitraire. Ce nombre est premier : tout élément non nul admet un inverse modulaire. Il s'écrit en outre <span class="mono">13 × 256 + 1</span>, propriété qui permet la multiplication rapide des polynômes décrite plus bas.</p>
+<p>La difficulté relève de l'implémentation. Le calcul direct du reste emploie une division, dont la durée dépend des opérandes sur de nombreux processeurs. Lorsque ces opérandes sont secrets, la mesure du temps d'exécution renseigne un attaquant sur leur valeur (canal auxiliaire temporel). La librairie remplace donc la division par la <strong>réduction de Barrett</strong> : la constante <span class="mono">2³² / q</span> est précalculée, et la division par q devient une multiplication suivie d'un décalage, de durée constante.</p>
 <div class="term" aria-label="Extrait de field.rs">
 <div class="term-bar"><i></i><i></i><i></i><span>field.rs</span></div>
 <pre><span class="d">// x mod q pour x &lt; q², sans division</span>
@@ -63,43 +63,43 @@ fn barrett(x: u32) -&gt; u16 {
     reduce_once((x - t * Q as u32) as u16)        <span class="d">// corrige l'écart de 1</span>
 }</pre>
 </div>
-<p>L'estimation du quotient peut être trop petite d'une unité ; une dernière soustraction conditionnelle corrige l'écart. Cette soustraction est elle-même écrite sans <code>if</code>, à l'aide d'un masque binaire. Un test compare le résultat au calcul exact pour les onze millions de valeurs possibles.</p>
+<p>Le quotient estimé peut être inférieur d'une unité au quotient exact ; une soustraction conditionnelle finale corrige l'écart. Cette soustraction est elle-même écrite sans branchement (<code>if</code>), à l'aide d'un masque binaire. Un test exhaustif compare le résultat au calcul exact sur les onze millions de valeurs d'entrée possibles.</p>
 </section>
 
 <section>
-<h2 id="sha3">SHA-3 et SHAKE</h2>
-<p>ML-KEM a besoin de quatre fonctions de hachage de la famille SHA-3 : SHA3-256 et SHA3-512 pour condenser, SHAKE128 et SHAKE256 pour produire un nombre arbitraire d'octets pseudo-aléatoires à partir d'une graine. Toutes reposent sur la même permutation, Keccak, qui mélange un état de 1 600 bits en 24 tours.</p>
-<p>Le principe est celui d'une éponge : le message est absorbé par blocs et mélangé à l'état, puis la sortie est extraite bloc après bloc. SHA3-256 et SHAKE128 ne diffèrent que par la taille des blocs et par un octet de séparation ajouté à la fin du message.</p>
-<p>Une implémentation de Keccak représente une centaine de lignes. La version de la librairie est vérifiée par rapport aux valeurs publiées par le NIST, puis par rapport au module <code>hashlib</code> de Python, sur des messages de toutes les longueurs encadrant les tailles de blocs, où se situent la plupart des erreurs.</p>
+<h2 id="sha3">Fonctions SHA-3 et SHAKE</h2>
+<p>ML-KEM utilise quatre fonctions de la famille SHA-3 : les fonctions de hachage SHA3-256 et SHA3-512, et les fonctions à sortie extensible SHAKE128 et SHAKE256, qui produisent un nombre arbitraire d'octets pseudo-aléatoires à partir d'une graine. Toutes reposent sur la même permutation, Keccak, appliquée à un état de 1 600 bits en 24 tours.</p>
+<p>Ces fonctions suivent la construction dite en éponge : le message est absorbé par blocs, chacun étant combiné à l'état puis permuté, et la sortie est ensuite extraite bloc par bloc. SHA3-256 et SHAKE128 ne diffèrent que par la taille des blocs et par un octet de séparation de domaine ajouté à la fin du message.</p>
+<p>Une implémentation de Keccak représente une centaine de lignes. Celle de la librairie est validée avec les valeurs de référence publiées par le NIST, puis par comparaison avec le module <code>hashlib</code> de Python sur des messages de toutes les longueurs encadrant les tailles de blocs, cas limites où se concentrent la plupart des erreurs.</p>
 </section>
 
 <section>
-<h2 id="ntt">La NTT</h2>
-<p>ML-KEM ne manipule pas des nombres isolés mais des polynômes de 256 coefficients, calculés modulo <span class="mono">X²⁵⁶ + 1</span>. La multiplication naïve de deux tels polynômes demande 256 × 256, soit 65 536 multiplications. Une génération de clés en enchaîne plusieurs dizaines.</p>
-<p>La <abbr class="g" data-g="ntt">NTT</abbr> (<em>Number Theoretic Transform</em>) est l'équivalent, dans les nombres modulo 3329, de la transformée de Fourier. Comme <span class="mono">q − 1</span> est divisible par 256, il existe un nombre, ζ = 17, dont la puissance 256 vaut 1. Grâce à lui, un polynôme se décompose en 128 polynômes de degré 1, multipliés séparément. Le produit complet ne coûte plus que quelques milliers d'opérations.</p>
-<p>La norme décrit la NTT en une dizaine de lignes, avec une table de 128 constantes, les puissances de 17 dans un ordre particulier dit « bits inversés ». La librairie calcule cette table à la compilation plutôt que de la recopier, ce qui élimine un risque d'erreur de saisie. Le test déterminant est le suivant : la multiplication par la NTT et la multiplication naïve doivent donner exactement le même polynôme.</p>
-<div class="note retenir"><div class="nt">À retenir</div><p>Dans ML-KEM, la clé publique et une partie des calculs restent « en représentation NTT ». Le retour aux coefficients ordinaires n'intervient que pour compresser ou ajouter du bruit. Ces allers-retours sont fixés par la norme : les déplacer modifie le résultat.</p></div>
+<h2 id="ntt">Multiplication de polynômes par NTT</h2>
+<p>Les opérandes de ML-KEM ne sont pas des entiers isolés mais des polynômes de 256 coefficients, réduits modulo <span class="mono">X²⁵⁶ + 1</span>. La multiplication naïve de deux de ces polynômes requiert 256 × 256, soit 65 536 multiplications de coefficients. Une génération de clés en effectue plusieurs dizaines.</p>
+<p>La <abbr class="g" data-g="ntt">NTT</abbr> est l'analogue de la transformée de Fourier discrète sur les entiers modulo 3329. Comme <span class="mono">q − 1</span> est divisible par 256, il existe une racine primitive 256-ième de l'unité, ζ = 17, qui vérifie ζ²⁵⁶ = 1. Elle permet de décomposer un polynôme en 128 polynômes de degré 1, multipliés indépendamment. Le produit complet ne requiert plus que quelques milliers d'opérations, soit une complexité en O(n log n).</p>
+<p>La norme spécifie la NTT en une dizaine de lignes, avec une table de 128 constantes : les puissances de 17 rangées dans l'ordre dit « bits inversés ». La librairie calcule cette table à la compilation plutôt que de la transcrire, ce qui écarte toute erreur de saisie. Le test de référence vérifie que la multiplication par NTT et la multiplication naïve produisent exactement le même polynôme.</p>
+<div class="note retenir"><div class="nt">À retenir</div><p>Dans ML-KEM, la clé publique et une partie des calculs restent dans le domaine NTT. Le retour à la représentation par coefficients n'intervient que pour la compression et l'ajout de bruit. Ces conversions sont fixées par la norme ; en modifier l'emplacement change le résultat.</p></div>
 </section>
 
 <section>
 <h2 id="codage">Encodage, compression et échantillonnage</h2>
-<p>Quatre fonctions assurent le lien entre les polynômes et les octets transmis sur le réseau.</p>
-<p><strong>L'encodage</strong> range 256 nombres de d bits dans 32 × d octets. Pour la clé publique, d = 12, car 3328 s'écrit sur 12 bits. L'ordre des bits est fixé par la norme : le premier nombre occupe les bits de poids faible du premier octet.</p>
-<p><strong>La compression</strong> réduit la taille du chiffré en ne conservant que les bits de poids fort de chaque coefficient : 10 ou 11 bits au lieu de 12 pour la première partie, 4 ou 5 pour la seconde. L'arrondi introduit une légère erreur, absorbée par le déchiffrement comme le reste du bruit. La formule de la norme contient une division par q. Fin 2023, l'attaque KyberSlash a montré que cette division, implémentée naïvement, laissait fuir la clé secrète par le temps de calcul. La librairie la remplace par une multiplication et un décalage, dont l'exactitude est vérifiée sur toutes les valeurs utiles.</p>
-<p><strong>L'échantillonnage de la matrice</strong> lit la sortie de SHAKE128 par groupes de trois octets, en extrait deux nombres de 12 bits et conserve ceux qui sont inférieurs à q. Ce rejet a une durée variable, mais il ne porte que sur des données publiques.</p>
-<p><strong>L'échantillonnage du bruit</strong> produit des coefficients compris entre −2 et 2 (ou −3 et 3 pour ML-KEM-512) : chacun est la différence de deux sommes de bits aléatoires, ce qui donne une distribution en cloche centrée sur 0.</p>
+<p>Quatre fonctions assurent le passage entre les polynômes et les octets transmis sur le réseau.</p>
+<p><strong>L'encodage</strong> sérialise 256 entiers de d bits en 32 × d octets. Pour la clé publique, d = 12, puisque 3328 s'écrit sur 12 bits. L'ordre des bits est fixé par la norme : le premier coefficient occupe les bits de poids faible du premier octet.</p>
+<p><strong>La compression</strong> réduit la taille du chiffré en ne conservant que les bits de poids fort de chaque coefficient : 10 ou 11 bits au lieu de 12 pour la première composante, 4 ou 5 pour la seconde. L'erreur d'arrondi qui en résulte est absorbée au déchiffrement, comme le reste du bruit. La formule de la norme comporte une division par q ; fin 2023, l'attaque KyberSlash a montré que cette division, implémentée directement, laissait fuir la clé secrète par le temps d'exécution. La librairie la remplace par une multiplication et un décalage, dont l'exactitude est vérifiée sur l'ensemble des valeurs utiles.</p>
+<p><strong>L'échantillonnage de la matrice</strong> lit la sortie de SHAKE128 par groupes de trois octets, en extrait deux entiers de 12 bits et conserve ceux qui sont inférieurs à q (échantillonnage par rejet). Sa durée est variable, mais il ne porte que sur des données publiques.</p>
+<p><strong>L'échantillonnage du bruit</strong> produit des coefficients compris entre −2 et 2 (ou −3 et 3 pour ML-KEM-512) : chaque coefficient est la différence de deux sommes de bits pseudo-aléatoires, ce qui donne une loi binomiale centrée sur 0.</p>
 </section>
 
 <section>
-<h2 id="kpke">K-PKE, le chiffrement de base</h2>
-<p>Avec ces composants, le chiffrement K-PKE s'écrit presque comme dans la norme. La génération de clés tire une matrice publique A, un secret s et un bruit e, et publie <span class="mono">t = A·s + e</span>. Pour chiffrer un message de 32 octets, chaque bit est amplifié (représenté par 0 ou par 1665, la moitié de q) dans un calcul bruité. Le destinataire, qui connaît s, retire presque tout le bruit et détermine, pour chaque coefficient, s'il est plus proche de 0 ou de 1665.</p>
-<p>La principale difficulté de cette étape est l'ordre des indices. La norme tire la case (i, j) de la matrice à partir de la graine suivie de j puis de i, et le chiffrement utilise la transposée de A. Inverser ces deux octets produit un code cohérent avec lui-même, mais incompatible avec toutes les autres implémentations. Seuls les vecteurs de test officiels détectent ce type d'erreur.</p>
+<h2 id="kpke">K-PKE : schéma de chiffrement sous-jacent</h2>
+<p>Ces composants permettent de transcrire K-PKE de façon presque littérale à partir de la norme. La génération de clés échantillonne une matrice publique A, un secret s et un bruit e, et publie <span class="mono">t = A·s + e</span>. Pour chiffrer un message de 32 octets, chaque bit est encodé par 0 ou par 1665 (arrondi de la moitié de q), puis ajouté à un terme bruité. Le destinataire, qui connaît s, élimine l'essentiel du bruit et décode chaque coefficient selon qu'il est plus proche de 0 ou de 1665.</p>
+<p>La principale source d'erreur à cette étape est l'ordre des indices. La norme dérive le coefficient (i, j) de la matrice de la graine suivie de j puis de i, et le chiffrement utilise la transposée de A. L'inversion de ces deux octets produit un code cohérent avec lui-même, mais incompatible avec toutes les autres implémentations. Seuls les vecteurs de test officiels détectent ce type d'erreur.</p>
 </section>
 
 <section>
-<h2 id="rejet">ML-KEM et le rejet implicite</h2>
-<p>K-PKE seul n'est pas sûr face à un attaquant qui soumet des chiffrés modifiés et observe les réactions. ML-KEM ajoute une protection, la transformation de Fujisaki-Okamoto. À la décapsulation, le message est déchiffré puis rechiffré avec le même aléa, retrouvé par hachage. Si le résultat diffère du chiffré reçu, ce dernier a été modifié.</p>
-<p>Dans ce cas, la librairie ne renvoie pas d'erreur. Elle renvoie une clé de rejet, calculée à partir d'un secret z et du chiffré reçu. L'attaquant obtient une clé sans rapport avec le secret, sans en connaître la raison : l'échange échoue ultérieurement, sans lui fournir d'information. Ce mécanisme est le <strong>rejet implicite</strong>.</p>
+<h2 id="rejet">Transformation de Fujisaki-Okamoto et rejet implicite</h2>
+<p>K-PKE n'est sûr que face à un attaquant passif ; un attaquant actif peut soumettre des chiffrés modifiés et exploiter les réponses obtenues. ML-KEM ajoute donc la transformation de Fujisaki-Okamoto : à la décapsulation, le message est déchiffré puis rechiffré avec le même aléa, dérivé par hachage. Si le résultat diffère du chiffré reçu, ce dernier a été modifié.</p>
+<p>Dans ce cas, la librairie ne renvoie pas d'erreur, mais une clé de rejet dérivée d'un secret z, contenu dans la clé privée, et du chiffré reçu. L'attaquant obtient une clé pseudo-aléatoire sans lien avec le secret partagé et sans indication du rejet : l'échange échoue ultérieurement, sans lui fournir d'information exploitable. Ce mécanisme est le <strong>rejet implicite</strong>.</p>
 <div class="term" aria-label="Extrait de kem.rs">
 <div class="term-bar"><i></i><i></i><i></i><span>kem.rs</span></div>
 <pre><span class="d">// Si c ≠ c2, la clé devient la clé de rejet, sans branchement</span>
@@ -108,36 +108,36 @@ for i in 0..32 {
     key[i] ^= mask &amp; (key[i] ^ rejet[i]);
 }</pre>
 </div>
-<p>La comparaison parcourt toujours tous les octets, et le choix entre les deux clés se fait par masque. Avec un <code>if</code>, le temps de réponse révélerait la validité du chiffré, information que le rejet implicite vise précisément à masquer.</p>
-<p>La norme ajoute deux vérifications d'entrée. Une clé publique reçue doit contenir des coefficients inférieurs à q : décodée puis réencodée, elle doit redonner les mêmes octets. Une clé secrète contient une empreinte de la clé publique, recalculée pour vérifier qu'elle n'a pas été altérée.</p>
+<p>La comparaison parcourt systématiquement tous les octets, et la sélection entre les deux clés s'effectue par masque. Un branchement (<code>if</code>) rendrait le temps de réponse dépendant de la validité du chiffré, information que le rejet implicite a précisément pour objet de dissimuler.</p>
+<p>La norme impose en outre deux contrôles des entrées. Les coefficients d'une clé publique reçue doivent être inférieurs à q : décodée puis réencodée, elle doit redonner les mêmes octets. La clé secrète contient une empreinte de la clé publique, recalculée afin de détecter toute altération.</p>
 </section>
 
 <section>
-<h2 id="fuites">Prévention des fuites d'information</h2>
-<p>Un calcul correct ne suffit pas : il ne doit pas non plus révéler d'information. La librairie applique trois règles.</p>
+<h2 id="fuites">Protection contre les canaux auxiliaires</h2>
+<p>Un résultat correct ne garantit pas l'absence de fuite d'information. La librairie applique trois règles.</p>
 <ul>
-<li><strong>Pas de branchement ni de division sur un secret.</strong> Toutes les opérations sur les nombres secrets prennent le même temps quelles que soient leurs valeurs. Ce point est vérifié par relecture du code et par une mesure statistique (voir plus bas).</li>
-<li><strong>L'aléa vient du système.</strong> Sous Windows, il est demandé à <code>BCryptGenRandom</code>, ailleurs à <code>/dev/urandom</code>. Un générateur développé en interne constituerait la faille la plus simple à exploiter.</li>
-<li><strong>Les secrets sont effacés après usage.</strong> La clé secrète, la clé partagée, l'état interne de SHAKE et les valeurs intermédiaires secrètes (bruit, message, aléa) sont mis à zéro par une écriture que le compilateur n'a pas le droit de supprimer.</li>
+<li><strong>Aucun branchement ni aucune division dépendant d'un secret.</strong> La durée des opérations sur des données secrètes est indépendante de leur valeur. Cette propriété est vérifiée par relecture du code et par un test statistique (voir plus bas).</li>
+<li><strong>L'aléa provient du système d'exploitation.</strong> Sous Windows, il est obtenu par <code>BCryptGenRandom</code>, sur les autres systèmes par <code>/dev/urandom</code>. Un générateur développé en interne constituerait la vulnérabilité la plus directement exploitable.</li>
+<li><strong>Les secrets sont effacés après usage.</strong> La clé secrète, la clé partagée, l'état interne de SHAKE et les valeurs intermédiaires secrètes (bruit, message, aléa) sont mis à zéro par une écriture que le compilateur ne peut pas éliminer lors de l'optimisation.</li>
 </ul>
-<p>Le compilateur peut réintroduire un branchement là où le code source n'en contient pas. Le temps constant se vérifie donc sur le programme compilé. La librairie applique la méthode dudect : une opération est chronométrée 20 000 fois sur deux classes d'entrées mélangées au hasard, puis un test t de Welch compare les deux distributions de durées. Au-delà de |t| = 4,5, une fuite est considérée comme probable.</p>
+<p>Le compilateur peut introduire un branchement absent du code source ; la propriété de temps constant se vérifie donc sur le programme compilé. La librairie applique la méthode dudect : une opération est chronométrée 20 000 fois sur deux classes d'entrées présentées dans un ordre aléatoire, puis un test t de Welch compare les deux distributions de durées. Au-delà de |t| = 4,5, une fuite est considérée comme probable.</p>
 <div class="tw"><table style="min-width:520px">
 <thead><tr><th>Mesure</th><th>Classes comparées</th><th class="n">|t| maximal</th></tr></thead>
 <tbody>
 <tr><td>Témoin : comparaison naïve</td><td>égal / différent dès le début</td><td class="n">&gt; 2 000</td></tr>
-<tr><td>Décapsulation (3 jeux)</td><td>chiffré valide / chiffré trafiqué</td><td class="n">&lt; 2</td></tr>
+<tr><td>Décapsulation (3 jeux)</td><td>chiffré valide / chiffré modifié</td><td class="n">&lt; 2</td></tr>
 <tr><td>Encapsulation (3 jeux)</td><td>aléa fixe / aléa variable</td><td class="n">&lt; 3,5</td></tr>
 </tbody></table></div>
-<div class="note retenir"><div class="nt">À retenir</div><p>Le témoin est indispensable : il montre que la mesure détecte une fuite réelle. L'absence de fuite détectée vaut pour la machine de test (x86-64) ; elle ne couvre ni les autres processeurs, ni les fuites par le cache ou par la consommation électrique.</p></div>
+<div class="note retenir"><div class="nt">À retenir</div><p>Le témoin est indispensable : il établit que la mesure détecte une fuite avérée. L'absence de fuite détectée ne vaut que pour la machine de test (x86-64) ; elle ne couvre ni les autres processeurs, ni les fuites par le cache ou par la consommation électrique.</p></div>
 </section>
 
 <section>
 <h2 id="tests">Vérification de la conformité</h2>
 <p>La vérification comporte quatre niveaux.</p>
-<p>Chaque composant est d'abord testé isolément : l'arithmétique modulo q sur toutes les valeurs possibles, SHA-3 contre les valeurs publiées, la NTT contre la multiplication naïve, la compression contre sa définition exacte.</p>
-<p>Une seconde implémentation, en Python, transcrite ligne à ligne depuis les algorithmes de la norme et utilisant le SHA-3 de la bibliothèque standard, doit ensuite produire exactement les mêmes clés, chiffrés et clés partagées. Ce contrôle a une limite : les deux versions ont le même auteur, et une même erreur d'interprétation de la norme se retrouverait dans les deux.</p>
-<p>Enfin, les <a href="verifier.html">vecteurs de test officiels du NIST</a> lèvent ce doute. Il s'agit de 240 cas publiés par le programme de validation ACVP : graines d'entrée et résultats attendus, octet par octet. La librairie les passe tous, sur les trois jeux de paramètres, y compris les chiffrés modifiés et les clés mal formées.</p>
-<p>Des tests de robustesse soumettent enfin la librairie à des entrées hostiles : tailles incorrectes, clés publiques et chiffrés aléatoires, bits inversés, clés secrètes altérées, et 1 000 échanges complets. Toute entrée invalide est refusée par une erreur explicite, sans arrêt brutal du programme, et aucun échange légitime n'échoue.</p>
+<p>Chaque composant est d'abord testé isolément : l'arithmétique modulo q sur toutes les valeurs possibles, SHA-3 sur les valeurs de référence publiées, la NTT par comparaison avec la multiplication naïve, la compression par comparaison avec sa définition exacte.</p>
+<p>Une seconde implémentation en Python, transcrite ligne à ligne depuis les algorithmes de la norme et fondée sur le SHA-3 de la bibliothèque standard, doit ensuite produire exactement les mêmes clés, chiffrés et clés partagées. Ce contrôle a une limite : les deux implémentations ayant le même auteur, une erreur d'interprétation de la norme serait reproduite dans les deux.</p>
+<p>Les <a href="verifier.html">vecteurs de test officiels du NIST</a> lèvent ensuite cette limite. Il s'agit de 240 cas publiés par le programme de validation ACVP (<em>Automated Cryptographic Validation Protocol</em>) : graines d'entrée et résultats attendus, octet par octet. La librairie les passe tous, sur les trois jeux de paramètres, chiffrés modifiés et clés mal formées compris.</p>
+<p>Des tests de robustesse soumettent enfin la librairie à des entrées malformées : tailles incorrectes, clés publiques et chiffrés aléatoires, bits inversés, clés secrètes altérées, ainsi que 1 000 échanges complets. Toute entrée invalide est rejetée par une erreur explicite, sans interruption du programme, et aucun échange légitime n'échoue.</p>
 <div class="tw"><table style="min-width:520px">
 <thead><tr><th>Jeu</th><th class="n">Clé publique</th><th class="n">Chiffré</th><th class="n">Génération</th><th class="n">Encapsulation</th><th class="n">Décapsulation</th></tr></thead>
 <tbody>
@@ -145,8 +145,8 @@ for i in 0..32 {
 <tr><td>ML-KEM-768</td><td class="n">1 184 o</td><td class="n">1 088 o</td><td class="n">0,06 ms</td><td class="n">0,07 ms</td><td class="n">0,09 ms</td></tr>
 <tr><td>ML-KEM-1024</td><td class="n">1 568 o</td><td class="n">1 568 o</td><td class="n">0,10 ms</td><td class="n">0,10 ms</td><td class="n">0,14 ms</td></tr>
 </tbody></table></div>
-<p>Les temps ont été mesurés sur la machine de développement, sans instructions vectorielles (AVX2) ; les bibliothèques de production qui les exploitent sont plus rapides. Deux optimisations ont divisé les temps par deux environ : SHA-3 traite les données par mots de 64 bits plutôt qu'octet par octet, et la NTT parcourt les coefficients par blocs, sans contrôle d'indice à chaque accès. Même ici, une décapsulation ML-KEM-768 prend moins d'un dixième de milliseconde : sur un ordinateur, la vitesse ne constitue pas une contrainte pour la cryptographie post-quantique.</p>
-<p>La validation par les vecteurs du NIST prouve que les calculs sont conformes. Elle ne prouve pas que le code résiste aux attaques : la librairie n'a pas été auditée et reste un outil d'apprentissage.</p>
+<p>Les temps ont été mesurés sur la machine de développement, sans instructions vectorielles (AVX2) ; les bibliothèques de production qui les exploitent sont plus rapides. Deux optimisations ont réduit les temps d'un facteur deux environ : SHA-3 traite l'état par mots de 64 bits plutôt qu'octet par octet, et la NTT parcourt les coefficients par blocs, sans contrôle de bornes à chaque accès. Même sans vectorisation, une décapsulation ML-KEM-768 prend moins d'un dixième de milliseconde : sur un ordinateur, le temps de calcul ne constitue pas une contrainte pour la cryptographie post-quantique.</p>
+<p>La validation par les vecteurs du NIST établit la conformité des calculs. Elle n'établit pas la résistance du code aux attaques : la librairie n'a pas fait l'objet d'un audit et reste un outil d'apprentissage.</p>
 </section>
 
 </article>

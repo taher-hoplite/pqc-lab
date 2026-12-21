@@ -45,7 +45,7 @@
     { id: 'lr0', name: 'LoRaWAN EU868, DR0 à DR2 (51 o)', pay: 51 },
     { id: 'lr3', name: 'LoRaWAN EU868, DR3 (115 o)', pay: 115 },
     { id: 'lr4', name: 'LoRaWAN EU868, DR4 à DR7 (222 o)', pay: 222 },
-    { id: 'sigfox', name: 'Sigfox, montant (12 o)', pay: 12 },
+    { id: 'sigfox', name: 'Sigfox, liaison montante (12 o)', pay: 12 },
     { id: 'eth', name: 'Ethernet / IP (≈ 1 400 o utiles)', pay: 1400 }
   ];
 
@@ -75,10 +75,10 @@
           '<div class="bar-row"><div class="nm" style="font-weight:400;color:var(--fg-3)">&nbsp;&nbsp;classique</div><div class="tr"><span class="fl" style="width:' + Math.max(0.6, r[2] / max * 100) + '%"></span></div><div class="v">' + fmt(r[2]) + ' o</div></div>';
       }).join('');
       var warn = '';
-      if (link.id === 'sigfox') warn = 'Sigfox limite le montant à 140 messages par jour (source secondaire) : ' + (frames > 140 ? 'ce handshake dépasse à lui seul la limite quotidienne.' : 'ce handshake en consommerait ' + frames + '.');
-      else if (frames > 40) warn = 'Plus de 40 trames pour un seul handshake : fragmentation lourde, énergie radio et risque de perte élevés.';
-      else if (frames > 10) warn = 'Plus de 10 trames : la fragmentation devient un sujet de conception.';
-      else warn = 'Reste gérable sur ce lien, hors retransmissions et en-têtes de protocole.';
+      if (link.id === 'sigfox') warn = 'Sigfox limite la liaison montante à 140 messages par jour (source secondaire) : ' + (frames > 140 ? 'ce handshake dépasse à lui seul la limite quotidienne.' : 'ce handshake en consommerait ' + frames + '.');
+      else if (frames > 40) warn = 'Plus de 40 trames pour un seul handshake : fragmentation importante, consommation radio et risque de perte élevés.';
+      else if (frames > 10) warn = 'Plus de 10 trames : la fragmentation doit être prise en compte dès la conception.';
+      else warn = 'Volume acceptable sur cette liaison, hors retransmissions et en-têtes de protocole.';
       var v = $('#sz-verdict', box); v.textContent = warn; v.className = 'verdict ' + (frames > 40 || link.id === 'sigfox' && frames > 140 ? 'bad' : frames > 10 ? 'mid' : 'ok');
     }
     $$('select,input', box).forEach(function (e) { e.addEventListener('input', render); e.addEventListener('change', render); });
@@ -146,9 +146,9 @@
       $('#ms-seg-y', box).style.width = (y / max * 100) + '%'; $('#ms-seg-x', box).style.left = (y / max * 100) + '%'; $('#ms-seg-x', box).style.width = (x / max * 100) + '%';
       $('#ms-z-mark', box).style.left = Math.min(100, z / max * 100) + '%';
       var v = $('#ms-verdict', box);
-      if (sum > z) { v.className = 'verdict bad'; v.textContent = 'x + y = ' + sum + ' > z = ' + z + ' : exposé. Des données collectées aujourd’hui seraient encore sensibles quand le déchiffrement deviendrait possible.'; }
-      else if (margin <= 3) { v.className = 'verdict mid'; v.textContent = 'x + y = ' + sum + ' ≤ z = ' + z + ' mais la marge n’est que de ' + margin + ' an' + (margin > 1 ? 's' : '') + ' : tout retard de migration suffit à basculer dans l’exposition.'; }
-      else { v.className = 'verdict ok'; v.textContent = 'x + y = ' + sum + ' < z = ' + z + ' : marge de ' + margin + ' ans, sous réserve que l’estimation de z soit juste.'; }
+      if (sum > z) { v.className = 'verdict bad'; v.textContent = 'x + y = ' + sum + ' > z = ' + z + ' : données exposées. Des données collectées aujourd’hui seraient encore sensibles au moment où leur déchiffrement deviendrait possible.'; }
+      else if (margin <= 3) { v.className = 'verdict mid'; v.textContent = 'x + y = ' + sum + ' ≤ z = ' + z + ' ; la marge n’est que de ' + margin + ' an' + (margin > 1 ? 's' : '') + ' : tout retard de migration suffit à exposer les données.'; }
+      else { v.className = 'verdict ok'; v.textContent = 'x + y = ' + sum + ' < z = ' + z + ' : marge de ' + margin + ' ans, sous réserve que l’estimation de z soit exacte.'; }
     }
     $$('input[type=range]', box).forEach(function (e) { e.addEventListener('input', render); });
     $$('[data-z]', box).forEach(function (b) { b.addEventListener('click', function () { Z.value = b.getAttribute('data-z'); render(); }); });
@@ -165,21 +165,21 @@
       $('#lc-bar', box).style.left = ((s - min) / span * 100) + '%'; $('#lc-bar', box).style.width = (l / span * 100) + '%';
       [2026, 2030, 2035].forEach(function (y) { $('#lc-m' + y, box).style.left = ((y - min) / span * 100) + '%'; });
       var v = $('#lc-verdict', box);
-      if (e > 2035) { v.className = 'verdict bad'; v.textContent = 'En service jusqu’en ' + e + ', donc après les trois jalons de la feuille de route européenne (2026, 2030, 2035). Il doit pouvoir changer d’algorithme et recevoir des mises à jour signées de façon sûre, ou être remplacé avant.'; }
-      else if (e > 2030) { v.className = 'verdict mid'; v.textContent = 'En service jusqu’en ' + e + ' : au-delà de 2030, échéance prévue pour les systèmes à haut risque. Sa criticité détermine l’urgence.'; }
-      else { v.className = 'verdict ok'; v.textContent = 'Retiré en ' + e + ', avant 2030 : la migration se traite surtout par le remplacement prévu.'; }
+      if (e > 2035) { v.className = 'verdict bad'; v.textContent = 'En service jusqu’en ' + e + ', donc après les trois jalons de la feuille de route européenne (2026, 2030, 2035). L’équipement doit pouvoir changer d’algorithme et recevoir des mises à jour signées de façon sûre, ou être remplacé avant ces échéances.'; }
+      else if (e > 2030) { v.className = 'verdict mid'; v.textContent = 'En service jusqu’en ' + e + ' : au-delà de 2030, échéance prévue pour les systèmes à haut risque. Le degré d’urgence dépend de sa criticité.'; }
+      else { v.className = 'verdict ok'; v.textContent = 'Retiré en ' + e + ', avant 2030 : la migration passe principalement par le remplacement prévu.'; }
     }
     $$('input', box).forEach(function (x) { x.addEventListener('input', render); }); render();
   }
 
   /* ===== Modèle de Purdue ===== */
   var PURDUE = [
-    { id: 'l5', lvl: 'Niveaux 4 à 5', name: 'Entreprise et IT de site', k: 'k1', ex: 'ERP, messagerie, planification, accès Internet', com: 'HTTPS, TLS, VPN, protocoles IT classiques', cry: 'PKI IT, TLS, VPN. Même socle cryptographique que le reste de l’IT.', pqc: 'Suit le calendrier de migration IT. C’est le niveau où les produits PQC arrivent en premier.' },
+    { id: 'l5', lvl: 'Niveaux 4 à 5', name: 'Entreprise et IT de site', k: 'k1', ex: 'ERP, messagerie, planification, accès Internet', com: 'HTTPS, TLS, VPN, protocoles IT classiques', cry: 'PKI IT, TLS, VPN. Même socle cryptographique que le reste de l’IT.', pqc: 'Suit le calendrier de migration IT. Les produits PQC y sont disponibles en premier.' },
     { id: 'dmz', lvl: 'Niveau 3.5', name: 'DMZ industrielle', k: 'k5', ex: 'Serveurs de rebond, relais de mises à jour, réplicas d’historiens, pare-feux', com: 'TLS, VPN, accès distant, flux filtrés entre IT et OT', cry: 'Terminaison TLS et VPN, authentification des accès distants.', pqc: 'Point d’entrée naturel pour des passerelles PQC ou hybrides devant des équipements qui ne migrent pas. Inférence : à confirmer par des retours de terrain.' },
-    { id: 'l3', lvl: 'Niveau 3', name: 'Gestion des opérations', k: 'k2', ex: 'MES, historiens, serveurs d’ingénierie, gestion des correctifs', com: 'TLS, protocoles de bases de données, OPC UA', cry: 'Certificats X.509, TLS. Gestion de clés et de certificats très hétérogène.', pqc: 'Inventorier : c’est là que se concentrent certificats et bibliothèques logicielles.' },
-    { id: 'l2', lvl: 'Niveau 2', name: 'Supervision et contrôle', k: 'k3', ex: 'SCADA, IHM (HMI), postes d’opérateur', com: 'OPC UA, DNP3, IEC 61850, Modbus/TCP', cry: 'Selon le protocole : TLS avec X.509 (OPC UA, Modbus/TCP Security), MAC symétrique (DNP3 SAv5), ou aucune.', pqc: 'Mise à jour des piles protocolaires : ce sont des logiciels sur PC, plus faciles à faire évoluer que les automates.' },
-    { id: 'l1', lvl: 'Niveau 1', name: 'Contrôle de base', k: 'k4', ex: 'Automates (PLC), RTU, contrôleurs DCS, relais de protection', com: 'Modbus, PROFINET, EtherNet/IP, DNP3, GOOSE', cry: 'Souvent aucune ou minimale ; quand elle existe, c’est surtout de l’authentification et du démarrage sécurisé.', pqc: 'Le plus contraint : RAM limitée, cycles déterministes, firmware peu mis à jour. Les signatures de firmware sont le premier sujet.' },
-    { id: 'l0', lvl: 'Niveau 0', name: 'Procédé physique', k: 'k0', ex: 'Capteurs, actionneurs, entraînements, vannes', com: 'Signaux analogiques, bus de terrain', cry: 'Pratiquement aucune sur le terrain.', pqc: 'Peu directement concerné, mais dépend de la fiabilité des niveaux supérieurs et des mises à jour de leurs firmwares.' }
+    { id: 'l3', lvl: 'Niveau 3', name: 'Gestion des opérations', k: 'k2', ex: 'MES, historiens, serveurs d’ingénierie, gestion des correctifs', com: 'TLS, protocoles de bases de données, OPC UA', cry: 'Certificats X.509, TLS. Gestion de clés et de certificats très hétérogène.', pqc: 'Priorité à l’inventaire : ce niveau concentre les certificats et les bibliothèques logicielles.' },
+    { id: 'l2', lvl: 'Niveau 2', name: 'Supervision et contrôle', k: 'k3', ex: 'SCADA, IHM (HMI), postes d’opérateur', com: 'OPC UA, DNP3, IEC 61850, Modbus/TCP', cry: 'Selon le protocole : TLS avec X.509 (OPC UA, Modbus/TCP Security), MAC symétrique (DNP3 SAv5), ou aucune.', pqc: 'Mise à jour des piles protocolaires : il s’agit de logiciels sur PC, plus faciles à faire évoluer que les automates.' },
+    { id: 'l1', lvl: 'Niveau 1', name: 'Contrôle de base', k: 'k4', ex: 'Automates (PLC), RTU, contrôleurs DCS, relais de protection', com: 'Modbus, PROFINET, EtherNet/IP, DNP3, GOOSE', cry: 'Souvent absente ou minimale ; lorsqu’elle existe, elle porte surtout sur l’authentification et le démarrage sécurisé.', pqc: 'Niveau le plus contraint : RAM limitée, cycles déterministes, firmware peu mis à jour. Les signatures de firmware constituent le premier chantier.' },
+    { id: 'l0', lvl: 'Niveau 0', name: 'Procédé physique', k: 'k0', ex: 'Capteurs, actionneurs, entraînements, vannes', com: 'Signaux analogiques, bus de terrain', cry: 'Pratiquement aucune sur le terrain.', pqc: 'Peu concerné directement, mais dépendant de la fiabilité des niveaux supérieurs et des mises à jour de leurs firmwares.' }
   ];
   function purdue() {
     var box = $('#purdue'); if (!box) return;
@@ -237,12 +237,12 @@
       1: ['Protection contre la mauvaise utilisation non intentionnelle ou accidentelle.', 'Erreur d’un opérateur, mauvaise configuration.'],
       2: ['Protection contre une mauvaise utilisation intentionnelle avec des moyens simples, peu de ressources et une faible motivation.', 'Un attaquant opportuniste avec des outils courants.'],
       3: ['Protection contre des moyens sophistiqués, des ressources modérées, des connaissances spécifiques à l’automatisme et une motivation modérée.', 'Un groupe organisé qui connaît les systèmes industriels.'],
-      4: ['Protection contre des moyens sophistiqués, des ressources étendues, des connaissances spécifiques à l’automatisme et une motivation élevée.', 'Un acteur étatique ou très outillé.']
+      4: ['Protection contre des moyens sophistiqués, des ressources étendues, des connaissances spécifiques à l’automatisme et une motivation élevée.', 'Un acteur étatique ou disposant de moyens importants.']
     };
     var out = $('.sl-out', box);
     function show(n) {
       $$('button', box).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-sl') === String(n))); });
-      out.innerHTML = '<div class="stat">SL ' + n + '</div><p style="margin:10px 0 6px"><strong>' + D[n][0] + '</strong></p><p class="sub" style="color:var(--fg-3);margin:0">Image possible : ' + D[n][1] + '</p>';
+      out.innerHTML = '<div class="stat">SL ' + n + '</div><p style="margin:10px 0 6px"><strong>' + D[n][0] + '</strong></p><p class="sub" style="color:var(--fg-3);margin:0">Exemple de menace : ' + D[n][1] + '</p>';
     }
     box.addEventListener('click', function (e) { var b = e.target.closest('button[data-sl]'); if (b) show(+b.getAttribute('data-sl')); });
     show(2);
@@ -250,39 +250,39 @@
 
   /* ===== Fiches mémo ===== */
   var CARDS = [
-    ['iot', 'Pourquoi une clé publique ML-KEM-768 pose-t-elle problème sur un lien 802.15.4 ?', 'Elle fait 1 184 octets, pour environ 70 octets utiles par trame (estimation) : au moins 17 trames pour la seule clé, avant le chiffré (1 088 o). Fragmentation, énergie radio et pertes en cascade.'],
-    ['iot', 'Taille d’une signature ML-DSA-65 contre Ed25519 ?', '3 309 octets contre 64, soit environ 52 fois plus. La clé publique passe de 32 à 1 952 octets.'],
-    ['iot', 'Quelle signature PQC est la plus compacte ?', 'FN-DSA-512 (Falcon) : environ 666 octets de signature et 897 de clé publique. Mais FIPS 206 est encore un projet, et l’arithmétique flottante est délicate à implémenter.'],
-    ['iot', 'Que veut dire « classe 1 » au sens de la RFC 7228 ?', 'Environ 10 KiB de RAM et 100 KiB de flash. ML-DSA-65 en version rapide signe avec environ 67 KiB de pile : ne tient pas. La version à pile minimale tient en environ 6,5 KiB, mais signe environ 4 fois plus lentement.'],
-    ['iot', 'En une phrase : que montre KyberSlash ?', 'Une division dépendant du secret dans des implémentations de ML-KEM a permis, par mesure de temps, de récupérer une clé Kyber-768 en moins de 4 minutes (10 essais sur 10) sur Cortex-M4. Corrigé après divulgation.'],
-    ['iot', 'Combien d’octets fait un échange EDHOC complet ?', 'Entre 101 et 242 octets selon le type de clés (RFC 9528, tableau 1). Le seul chiffré ML-KEM-512 (768 o) est déjà plus de 3 fois plus gros que l’échange le plus gros.'],
-    ['iot', 'Charges utiles LoRaWAN en EU868 ?', '51 octets pour DR0 à DR2, 115 pour DR3, 222 pour DR4 à DR7 (sources secondaires, document officiel non lu). Une signature ML-DSA-65 n’y tient jamais en un message.'],
-    ['iot', 'Pourquoi des signatures à base de hash pour le firmware ?', 'Sécurité fondée sur le hachage seul, vérification légère, standardisées depuis 2020 (SP 800-208). Contrepartie : l’état (une clé à usage unique ne doit jamais être réutilisée) impose une signature contrôlée, typiquement en HSM. Raisonnement de ma part, pas une source.'],
+    ['iot', 'Quelle contrainte une clé publique ML-KEM-768 impose-t-elle sur une liaison IEEE 802.15.4 ?', 'Elle occupe 1 184 octets, pour environ 70 octets utiles par trame (estimation), soit au moins 17 trames pour la seule clé, avant le chiffré (1 088 o). Il en résulte une fragmentation importante, une consommation radio accrue et un risque de pertes en cascade.'],
+    ['iot', 'Taille d’une signature ML-DSA-65 comparée à Ed25519 ?', '3 309 octets contre 64, soit environ 52 fois plus. La clé publique passe de 32 à 1 952 octets.'],
+    ['iot', 'Quel schéma de signature post-quantique produit les signatures les plus compactes ?', 'FN-DSA-512 (Falcon) : environ 666 octets de signature et 897 de clé publique. FIPS 206 reste toutefois à l’état de projet, et l’arithmétique flottante complique l’implémentation.'],
+    ['iot', 'Que désigne la « classe 1 » de la RFC 7228 ?', 'Environ 10 KiB de RAM et 100 KiB de flash. ML-DSA-65 en version rapide nécessite environ 67 KiB de pile pour signer, ce qui dépasse cette capacité. La version à pile minimale requiert environ 6,5 KiB, au prix d’une signature environ 4 fois plus lente.'],
+    ['iot', 'Que démontre l’attaque KyberSlash ?', 'Une division dépendant du secret dans des implémentations de ML-KEM a permis, par mesure du temps d’exécution, de récupérer une clé Kyber-768 en moins de 4 minutes (10 essais sur 10) sur Cortex-M4. Les implémentations concernées ont été corrigées après divulgation.'],
+    ['iot', 'Quelle est la taille d’un échange EDHOC complet ?', 'Entre 101 et 242 octets selon le type de clés (RFC 9528, tableau 1). Le chiffré ML-KEM-512 seul (768 o) représente déjà plus de 3 fois l’échange le plus volumineux.'],
+    ['iot', 'Charges utiles LoRaWAN en EU868 ?', '51 octets pour DR0 à DR2, 115 pour DR3, 222 pour DR4 à DR7 (sources secondaires, document officiel non lu). Une signature ML-DSA-65 ne tient dans aucun de ces messages.'],
+    ['iot', 'Pourquoi recourir à des signatures fondées sur le hachage pour le firmware ?', 'Leur sécurité repose uniquement sur la fonction de hachage, leur vérification est peu coûteuse et elles sont normalisées depuis 2020 (SP 800-208). En contrepartie, la gestion de l’état (une clé à usage unique ne doit jamais être réutilisée) impose une signature maîtrisée, généralement dans un HSM. Analyse non sourcée.'],
     ['ot', 'Durée de vie typique en IT et en OT ?', 'NIST SP 800-82r3 : 3 à 5 ans en IT, souvent 10 à 15 ans en OT, parfois plus de 20.'],
     ['ot', 'Ordre des priorités en OT ?', 'Sûreté, puis disponibilité, puis intégrité, puis confidentialité (NIST SP 800-82r3). En IT : confidentialité, intégrité, disponibilité.'],
-    ['ot', 'Qu’est-ce que Modbus/TCP Security ?', 'Une encapsulation dans TLS sur le port 802 avec authentification mutuelle par certificats X.509. Modbus/TCP classique n’a pas d’authentification.'],
-    ['ot', 'Énoncez l’inégalité de Mosca.', 'x + y > z : x = durée pendant laquelle la donnée doit rester confidentielle, y = durée de migration, z = délai avant un ordinateur quantique pertinent. Elle ne couvre que la confidentialité.'],
-    ['ot', 'Pourquoi l’intégrité semble prioritaire en OT ?', 'La feuille de route UE demande des mises à jour de firmware signées en PQC, le NCSC britannique insiste sur l’intégrité et l’accès distant, la CISA cite les signatures de firmware à inventorier. C’est une synthèse défendable, pas une position officielle.'],
-    ['ot', 'Où en sont les estimations d’arrivée d’un CRQC ?', 'Global Risk Institute (édition 2025, page de synthèse) : 28 à 49 % de chance sous 10 ans, 51 à 70 % sous 15 ans. Gidney (2025) : RSA-2048 avec moins d’un million de qubits bruités en moins d’une semaine, contre 20 millions en 2019.'],
-    ['ot', 'Jalons de la feuille de route européenne ?', '31/12/2026 : premières étapes et plans nationaux ; 31/12/2030 : systèmes à haut risque et mises à jour de firmware sûres par défaut ; 31/12/2035 : risque moyen, et risque faible autant que possible. C’est une recommandation non contraignante.'],
+    ['ot', 'Qu’est-ce que Modbus/TCP Security ?', 'Une encapsulation dans TLS sur le port 802 avec authentification mutuelle par certificats X.509. Modbus/TCP standard ne prévoit aucune authentification.'],
+    ['ot', 'Énoncé de l’inégalité de Mosca ?', 'x + y > z : x = durée pendant laquelle la donnée doit rester confidentielle, y = durée de migration, z = délai avant l’apparition d’un ordinateur quantique cryptographiquement pertinent. Elle ne couvre que la confidentialité.'],
+    ['ot', 'Pourquoi l’intégrité apparaît-elle prioritaire en OT ?', 'La feuille de route UE demande des mises à jour de firmware signées en PQC, le NCSC britannique insiste sur l’intégrité et l’accès distant, la CISA cite les signatures de firmware à inventorier. Il s’agit d’une synthèse argumentée, non d’une position officielle.'],
+    ['ot', 'Quelles sont les estimations d’arrivée d’un CRQC ?', 'Global Risk Institute (édition 2025, page de synthèse) : probabilité de 28 à 49 % sous 10 ans, de 51 à 70 % sous 15 ans. Gidney (2025) : factorisation de RSA-2048 en moins d’une semaine avec moins d’un million de qubits bruités, contre 20 millions estimés en 2019.'],
+    ['ot', 'Jalons de la feuille de route européenne ?', '31/12/2026 : premières étapes et plans nationaux ; 31/12/2030 : systèmes à haut risque et mises à jour de firmware sûres par défaut ; 31/12/2035 : risque moyen, et risque faible autant que possible. Il s’agit d’une recommandation non contraignante.'],
     ['ot', 'Dates clés du CRA ?', 'Entrée en vigueur le 10/12/2024 ; obligations de signalement à partir du 11/09/2026 ; application complète le 11/12/2027 (sources secondaires, EUR-Lex non consulté).'],
     ['iec', 'Les quatre groupes de l’IEC 62443 ?', '1 Général, 2 Politiques et procédures (exploitant, prestataires), 3 Système, 4 Composant.'],
     ['iec', 'Les sept exigences fondamentales ?', 'FR1 identification et authentification, FR2 contrôle d’usage, FR3 intégrité du système, FR4 confidentialité des données, FR5 flux de données restreints, FR6 réponse en temps voulu aux événements, FR7 disponibilité des ressources.'],
-    ['iec', 'Que sont SL-T, SL-C et SL-A ?', 'Cible (issue de l’analyse de risque 3-2), capacité (ce que le système ou le composant peut atteindre) et atteint (mesuré après intégration). Définition usuelle, non reconfirmée sur le texte payant.'],
-    ['iec', 'Que dit la norme sur la cryptographie ?', 'SR 4.3 « Use of cryptography » (3-3, FR4) s’applique à tous les SL-C sans enhancement. Les résumés lus parlent de mécanismes conformes à des standards reconnus, de gestion de clés documentée et d’algorithmes établis. Pas de liste d’algorithmes ni d’exigence de crypto-agilité trouvées.'],
-    ['iec', 'L’IEC 62443 impose-t-elle la PQC ?', 'Non, rien de lu ne l’indique. Des vendeurs l’affirment ; je n’ai trouvé aucune position officielle d’ISA ou de l’IEC. Elle renvoie à des standards externes, ce qui est le chemin par lequel la PQC entrera.'],
-    ['iec', 'Zone et conduit ?', 'Une zone regroupe des actifs partageant des exigences de sécurité communes ; un conduit est le canal entre deux zones, avec ses propres protections. L’analyse 3-2 les définit et fixe un SL-T par zone.'],
+    ['iec', 'Que sont SL-T, SL-C et SL-A ?', 'Cible (issue de l’analyse de risque 3-2), capacité (niveau que le système ou le composant peut atteindre) et atteint (niveau mesuré après intégration). Définition usuelle, non vérifiée dans le texte de la norme, qui est payant.'],
+    ['iec', 'Que dit la norme sur la cryptographie ?', 'SR 4.3 « Use of cryptography » (3-3, FR4) s’applique à tous les SL-C sans renforcement (enhancement). Les résumés lus parlent de mécanismes conformes à des standards reconnus, de gestion de clés documentée et d’algorithmes établis. Aucune liste d’algorithmes ni exigence de crypto-agilité n’y a été identifiée.'],
+    ['iec', 'L’IEC 62443 impose-t-elle la PQC ?', 'Non, aucun des textes consultés ne l’indique. Certains fournisseurs l’affirment, mais aucune position officielle de l’ISA ou de l’IEC n’a été identifiée. La norme renvoie à des standards externes, voie par laquelle la PQC y entrera.'],
+    ['iec', 'Que sont une zone et un conduit ?', 'Une zone regroupe des actifs partageant des exigences de sécurité communes ; un conduit est le canal entre deux zones, avec ses propres protections. L’analyse 3-2 les définit et fixe un SL-T par zone.'],
     ['iec', 'Quelles parties concernent un fournisseur de produits ?', '4-1 (cycle de développement sécurisé) et 4-2 (exigences techniques par composant). Certifiables chez ISASecure : SDLA pour 4-1, CSA pour 4-2.'],
     ['iot', 'Quelles signatures la NSA approuve-t-elle pour signer un firmware ?', 'LMS et XMSS (à un seul arbre) ou ML-DSA-87. HSS et XMSS^MT sont interdits ; SLH-DSA n’est approuvé pour aucun usage (FAQ CNSA 2.0, v2.2, octobre 2026).'],
-    ['iot', 'Que perd-on si un index LMS est réutilisé ?', 'Chaque clé à usage unique ne doit signer qu’un message. Réutiliser un index, par exemple après la restauration d’une sauvegarde, détruit les garanties (RFC 8554). La NSA demande signature et gestion de l’état dans un HSM, avec des sauvegardes qui empêchent la réutilisation.'],
+    ['iot', 'Quelles sont les conséquences de la réutilisation d’un index LMS ?', 'Chaque clé à usage unique ne doit signer qu’un message. Réutiliser un index, par exemple après la restauration d’une sauvegarde, annule les garanties de sécurité (RFC 8554). La NSA demande signature et gestion de l’état dans un HSM, avec des sauvegardes qui empêchent la réutilisation.'],
     ['ot', 'Quelles sont les échéances CNSA 2.0 de la NSA ?', '1er janvier 2027 : nouvelles acquisitions conformes ; 31 décembre 2030 : équipements non conformes retirés et chiffrement quantum-safe par défaut ; 31 décembre 2031 : pleine conformité (FAQ CNSA 2.0, v2.2).'],
     ['ot', 'Le mot « agilité » figure-t-il dans le CRA ou dans NIS 2 ?', 'Non : 0 occurrence dans le texte français complet de chacun. Le CRA demande un chiffrement de pointe et des mises à jour de sécurité ; NIS 2 des politiques sur la cryptographie.'],
     ['ot', 'Que décide NIST IR 8547 dans sa version finale ?', 'Version finale du 27 octobre 2026 : dépréciation après 2030 et interdiction après 2035 des algorithmes à clé publique vulnérables au quantique (la correspondance exacte par tableau est à relire dans le PDF).'],
     ['inv', 'Quels sont les quatre types d’actifs d’un CBOM CycloneDX ?', 'algorithm, certificate, protocol et related-crypto-material. Une clé est un related-crypto-material de type private-key, public-key ou secret-key.'],
     ['inv', 'Que mesure le scanner Crypsy sur le benchmark Cryben ?', 'F1 = 0,75 (précision 0,87, rappel 0,66). Couverture limitée à Ruby, Go et nginx ; arguments calculés à l’exécution non résolus (Näther et Hirsch, arXiv 2608.04857).'],
     ['inv', 'Que reconnaît la CISA sur les outils de découverte ?', 'Ils peuvent ne pas identifier la cryptographie embarquée dans des produits, d’où la demande de listes aux fournisseurs ; la plupart des neuf éléments de données de l’inventaire ne sont pas collectables automatiquement (documents de 2023 et 2024).'],
-    ['inv', 'Pourquoi les signatures de firmware sont-elles plus urgentes que les autres ?', 'L’algorithme de validation est souvent figé pour la vie du système : la NSA presse d’acheter des équipements dont les mises à jour sont déjà quantum-safe, au risque de devoir racheter des produits en 2030.'],
-    ['inv', 'Quelle incompatibilité guette un fournisseur qui vise l’IETF et la NSA ?', 'SUIT et COSE retiennent HSS-LMS (deux niveaux), alors que la NSA n’approuve que LMS et XMSS à un seul arbre.']
+    ['inv', 'Pourquoi les signatures de firmware sont-elles plus urgentes que les autres ?', 'L’algorithme de validation est souvent figé pour la vie du système : la NSA recommande d’acquérir des équipements dont les mises à jour sont déjà résistantes au quantique (quantum-safe), sous peine de devoir remplacer des produits en 2030.'],
+    ['inv', 'Quelle incompatibilité existe entre les exigences de l’IETF et celles de la NSA ?', 'SUIT et COSE retiennent HSS-LMS (deux niveaux), alors que la NSA n’approuve que LMS et XMSS à un seul arbre.']
   ];
   function flashcards() {
     var box = $('#flash'); if (!box) return;
@@ -298,7 +298,7 @@
         var c = x[0], i = x[1], s = state[i];
         return '<div class="fc" data-i="' + i + '"><div class="q">' + esc(c[1]) + (s === 'ok' ? ' <span class="badge b-prim">maîtrisée</span>' : s === 'no' ? ' <span class="badge b-sec">à revoir</span>' : '') + '</div>' +
           '<div class="a">' + esc(c[2]) + '</div><div class="row"><button type="button" class="btn sec rv">Voir la réponse</button>' +
-          '<button type="button" class="btn sec mk" data-r="ok">Je sais</button><button type="button" class="btn sec mk" data-r="no">À revoir</button></div></div>';
+          '<button type="button" class="btn sec mk" data-r="ok">Connue</button><button type="button" class="btn sec mk" data-r="no">À revoir</button></div></div>';
       }).join('');
     }
     box.addEventListener('click', function (e) {
@@ -406,9 +406,9 @@
       $('#lwe-compat', box).textContent = compat;
       var v = $('#lwe-verdict', box);
       if (g === secret) { v.className = 'verdict ok'; v.textContent = 'Secret trouvé : s = ' + secret + '.'; }
-      else if (compat === 1) { v.className = 'verdict bad'; v.textContent = 'Un seul secret est compatible avec toutes les observations : le bruit ne cache plus rien. Cherchez la valeur qui donne ' + n + ' / ' + n + '.'; }
-      else if (compat > 1) { v.className = 'verdict ok'; v.textContent = compat + ' secrets différents expliquent aussi bien les observations : le bruit cache le vrai secret.'; }
-      else { v.className = 'verdict mid'; v.textContent = 'Aucun secret ne colle parfaitement : le meilleur score possible est ' + best + ' / ' + n + ' (s = ' + bestG + ').'; }
+      else if (compat === 1) { v.className = 'verdict bad'; v.textContent = 'Un seul secret est compatible avec toutes les observations : le bruit ne masque plus le secret, qui correspond à la valeur donnant ' + n + ' / ' + n + '.'; }
+      else if (compat > 1) { v.className = 'verdict ok'; v.textContent = compat + ' secrets différents sont compatibles avec les observations : le bruit masque le secret.'; }
+      else { v.className = 'verdict mid'; v.textContent = 'Aucun secret n’est compatible avec toutes les observations : le meilleur score possible est ' + best + ' / ' + n + ' (s = ' + bestG + ').'; }
     }
     [N, E].forEach(function (x) { x.addEventListener('input', draw); });
     G.addEventListener('input', render);
@@ -426,10 +426,10 @@
       var q = Q.getAttribute('aria-pressed') === 'true', f = F.getAttribute('aria-pressed') === 'true';
       mark($('#hy-classic', box), !q); mark($('#hy-pq', box), !f); mark($('#hy-both', box), !q || !f);
       var v = $('#hy-verdict', box);
-      if (q && f) { v.className = 'verdict bad'; v.textContent = 'Les deux composants sont cassés : même l’hybride tombe. L’hybridation protège contre UN échec, pas contre deux.'; }
-      else if (q) { v.className = 'verdict ok'; v.textContent = 'Un ordinateur quantique casse X25519, mais ML-KEM tient : l’hybride protège la session, pas le classique seul.'; }
-      else if (f) { v.className = 'verdict ok'; v.textContent = 'ML-KEM a une faille, mais X25519 tient face aux machines actuelles : l’hybride protège la session, pas le post-quantique seul.'; }
-      else { v.className = 'verdict ok'; v.textContent = 'Rien n’est cassé : les trois options sont sûres, l’hybride coûte seulement plus d’octets.'; }
+      if (q && f) { v.className = 'verdict bad'; v.textContent = 'Les deux composants sont cassés : la construction hybride l’est aussi. L’hybridation protège contre la défaillance d’un seul composant, pas des deux.'; }
+      else if (q) { v.className = 'verdict ok'; v.textContent = 'Un ordinateur quantique casse X25519, mais ML-KEM résiste : la construction hybride protège la session, contrairement à X25519 seul.'; }
+      else if (f) { v.className = 'verdict ok'; v.textContent = 'ML-KEM présente une faille, mais X25519 résiste aux ordinateurs actuels : la construction hybride protège la session, contrairement à ML-KEM seul.'; }
+      else { v.className = 'verdict ok'; v.textContent = 'Aucun composant n’est cassé : les trois options sont sûres, et la construction hybride a pour seul coût un volume de données supérieur.'; }
     }
     [Q, F].forEach(function (b) { b.addEventListener('click', function () { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); render(); }); });
     render();
@@ -455,9 +455,9 @@
       $('#tm-known', box).textContent = found.concat(['_', '_', '_', '_']).slice(0, 4).join(' ');
       $('#tm-q', box).textContent = queries;
       var v = $('#tm-verdict', box);
-      if (pos === 4) { v.className = 'verdict bad'; v.textContent = 'Code retrouvé : ' + found.join('') + ' en ' + queries + ' mesures de temps, au lieu de 10 000 essais à l’aveugle.'; }
-      else if (mode === 'const') { v.className = 'verdict ok'; v.textContent = 'Comparaison à temps constant : toutes les barres sont égales, le temps ne révèle rien.'; }
-      else { v.className = 'verdict mid'; v.textContent = 'Un chiffre juste fait durer la comparaison une étape de plus : cherchez la barre la plus longue.'; }
+      if (pos === 4) { v.className = 'verdict bad'; v.textContent = 'Code retrouvé : ' + found.join('') + ' en ' + queries + ' mesures de temps, au lieu de 10 000 essais par force brute.'; }
+      else if (mode === 'const') { v.className = 'verdict ok'; v.textContent = 'Comparaison à temps constant : toutes les barres sont égales, le temps d’exécution ne révèle aucune information.'; }
+      else { v.className = 'verdict mid'; v.textContent = 'Un chiffre correct prolonge la comparaison d’une étape : la barre la plus longue désigne le bon chiffre.'; }
     }
     box.addEventListener('click', function (e) {
       var m = e.target.closest('[data-mode]'); if (m) { mode = m.getAttribute('data-mode'); $$('[data-mode]', box).forEach(function (b) { b.setAttribute('aria-pressed', String(b === m)); }); found = []; queries = 0; render(); return; }
@@ -500,7 +500,7 @@
       ['ikev2TransformTypes', 'Transformations IKEv2.'], ['cryptoRefArray', 'Références aux actifs cryptographiques utilisés.']
     ], add: ['relatedCryptographicAssets'] },
     'related-crypto-material': { grp: 'relatedCryptoMaterialProperties', rows: [
-      ['type', 'Nature du matériel : private-key, public-key, secret-key, etc. C’est ainsi qu’une clé est décrite.'],
+      ['type', 'Nature du matériel : private-key, public-key, secret-key, etc. Une clé est décrite de cette manière.'],
       ['id', 'Identifiant.'], ['state', 'État du matériel.'], ['algorithmRef', 'Référence à l’algorithme associé.'],
       ['creationDate', 'Date de création.'], ['activationDate', 'Date d’activation.'], ['updateDate', 'Date de mise à jour.'], ['expirationDate', 'Date d’expiration.'],
       ['value', 'Valeur.'], ['size', 'Taille.'], ['format', 'Format.'], ['securedBy', 'Mécanisme qui protège le matériel.']
@@ -527,8 +527,8 @@
     { id: 'static', n: 'Analyse statique du code', d: 'Appels d’API cryptographiques, algorithmes écrits en clair, clés et certificats présents dans le dépôt.', m: 'Arguments calculés à l’exécution, code généré, cryptographie embarquée dans des bibliothèques tierces.', t: 'sonar-cryptography, Cryptoscope, CryptoGuard, CogniCrypt' },
     { id: 'bin', n: 'Binaires et firmware', d: 'Primitives propriétaires, constantes cryptographiques.', m: 'Code obscurci ou compressé.', t: 'Travaux académiques cités dans arXiv 2608.04857 (Where’s Crypto ?, USENIX Security 2021 ; R+r, ACSAC 2024).' },
     { id: 'run', n: 'Observation à l’exécution', d: 'Les paramètres réellement utilisés.', m: 'Les chemins de code non exécutés pendant l’observation.', t: 'CRYLOGGER (Android), cité dans arXiv 2608.04857.' },
-    { id: 'net', n: 'Trafic et scan réseau', d: 'Protocoles, suites négociées, certificats exposés.', m: 'La cryptographie interne ou au repos, les protocoles propriétaires.', t: 'testssl.sh, sslyze, CryptoLyzer, zgrab2.' },
-    { id: 'cert', n: 'Certificats, PKI, keystores', d: 'Certificats, clés et leurs formats (PEM, PKCS#12).', m: 'Les usages applicatifs que fait le code de ces clés.', t: 'CryptoLyzer, scanners de dépôts de secrets.' },
+    { id: 'net', n: 'Trafic et balayage réseau', d: 'Protocoles, suites négociées, certificats exposés.', m: 'La cryptographie interne ou au repos, les protocoles propriétaires.', t: 'testssl.sh, sslyze, CryptoLyzer, zgrab2.' },
+    { id: 'cert', n: 'Certificats, PKI, keystores', d: 'Certificats, clés et leurs formats (PEM, PKCS#12).', m: 'L’usage de ces clés par le code applicatif.', t: 'CryptoLyzer, scanners de dépôts de secrets.' },
     { id: 'conf', n: 'Fichiers de configuration', d: 'Directives telles que ssl_protocols (nginx) ou celles de sshd_config.', m: 'Les valeurs par défaut implicites.', t: 'Crypsy (nginx).' },
     { id: 'dep', n: 'Dépendances (SBOM)', d: 'Les bibliothèques cryptographiques présentes.', m: 'L’usage réel de leurs fonctions.', t: 'cryptodeps (QRAMM).' }
   ];
@@ -539,7 +539,7 @@
     function show(id) {
       var m = get(DISC, id);
       $$('button', tabs).forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-t') === id)); });
-      out.innerHTML = '<dl class="kv" style="grid-template-columns:110px 1fr;margin-top:6px"><dt>Voit</dt><dd>' + esc(m.d) + '</dd><dt>Rate</dt><dd>' + esc(m.m) + '</dd><dt>Exemples</dt><dd>' + esc(m.t) + '</dd></dl>';
+      out.innerHTML = '<dl class="kv" style="grid-template-columns:110px 1fr;margin-top:6px"><dt>Détecte</dt><dd>' + esc(m.d) + '</dd><dt>Limites</dt><dd>' + esc(m.m) + '</dd><dt>Exemples</dt><dd>' + esc(m.t) + '</dd></dl>';
     }
     tabs.addEventListener('click', function (e) { var b = e.target.closest('button[data-t]'); if (b) show(b.getAttribute('data-t')); });
     show('static');
@@ -547,10 +547,10 @@
 
   /* ===== Chaîne de démarrage sécurisé ===== */
   var BOOT = [
-    { lvl: 'Étage 0', name: 'ROM : la racine de confiance', k: 'k3', role: 'Premier code exécuté, gravé à la fabrication. Il vérifie le bootloader suivant.', key: 'Contient ou référence la clé publique (ou son empreinte) qui valide l’étage suivant.', change: 'Non : il ne peut pas être modifié après fabrication. L’algorithme de vérification qu’il contient est donc figé pour la vie de la puce.', src: 'Synthèse, non sourcée.' },
-    { lvl: 'Étage 1', name: 'Bootloader de premier niveau', k: 'k1', role: 'Vérifie la signature de l’image suivante avant de lui donner la main.', key: 'Dans MCUboot, seule la clé publique est embarquée dans l’image du bootloader, jusqu’à 8 clés. Les clés privées de production doivent rester dans un HSM.', change: 'Selon le produit. Dans TF-M, le bootloader BL2 n’est pas mettable à jour dans l’implémentation actuelle.', src: 'Documentation MCUboot (primaire) ; TF-M (extrait de recherche, secondaire).' },
-    { lvl: 'Étage 2', name: 'Bootloader ou système', k: 'k4', role: 'Vérifie l’application et applique la protection contre le retour en arrière.', key: 'Le manifeste contient un compteur de sécurité, comparé à un compteur non volatile ; un étage ne doit pas pouvoir décrémenter son compteur.', change: 'Souvent mettable à jour, mais c’est lui qui impose la politique anti-rollback.', src: 'TF-M (extrait de recherche, secondaire).' },
-    { lvl: 'Étage 3', name: 'Application et mises à jour', k: 'k2', role: 'Le firmware applicatif, et le canal par lequel arrive la prochaine version.', key: 'Le manifeste SUIT (COSE) peut porter plusieurs blocs d’authentification, donc plusieurs algorithmes en parallèle.', change: 'Oui : c’est le seul étage qui change à chaque mise à jour. La feuille de route européenne cible d’abord ce chemin.', src: 'draft-ietf-suit-manifest (primaire) ; feuille de route européenne (primaire).' }
+    { lvl: 'Étage 0', name: 'ROM : racine de confiance', k: 'k3', role: 'Premier code exécuté, gravé à la fabrication. Il vérifie le bootloader suivant.', key: 'Contient ou référence la clé publique (ou son empreinte) qui valide l’étage suivant.', change: 'Non : il ne peut pas être modifié après fabrication. L’algorithme de vérification qu’il contient est donc figé pour la vie de la puce.', src: 'Synthèse, non sourcée.' },
+    { lvl: 'Étage 1', name: 'Bootloader de premier niveau', k: 'k1', role: 'Vérifie la signature de l’image suivante avant de lui transférer l’exécution.', key: 'Dans MCUboot, seule la clé publique est embarquée dans l’image du bootloader, jusqu’à 8 clés. Les clés privées de production doivent rester dans un HSM.', change: 'Selon le produit. Dans TF-M, le bootloader BL2 ne peut pas être mis à jour dans l’implémentation actuelle.', src: 'Documentation MCUboot (primaire) ; TF-M (extrait de recherche, secondaire).' },
+    { lvl: 'Étage 2', name: 'Bootloader ou système', k: 'k4', role: 'Vérifie l’application et applique la protection contre le retour en arrière.', key: 'Le manifeste contient un compteur de sécurité, comparé à un compteur non volatile ; un étage ne doit pas pouvoir décrémenter son compteur.', change: 'Souvent modifiable par mise à jour ; c’est toutefois cet étage qui applique la politique anti-retour arrière (anti-rollback).', src: 'TF-M (extrait de recherche, secondaire).' },
+    { lvl: 'Étage 3', name: 'Application et mises à jour', k: 'k2', role: 'Le firmware applicatif, et le canal par lequel arrive la prochaine version.', key: 'Le manifeste SUIT (COSE) peut porter plusieurs blocs d’authentification, donc plusieurs algorithmes en parallèle.', change: 'Oui : c’est le seul étage qui change à chaque mise à jour. La feuille de route européenne cible ce canal en priorité.', src: 'draft-ietf-suit-manifest (primaire) ; feuille de route européenne (primaire).' }
   ];
   function bootChain() {
     var box = $('#boot'); if (!box) return;
@@ -577,8 +577,8 @@
       }).join('');
       var v = $('#lms-verdict', box);
       if (bad) { v.className = 'verdict bad'; v.textContent = 'Un même index a signé deux firmwares différents : la clé à usage unique est compromise. Selon la RFC 8554, plus aucune garantie cryptographique ne subsiste.'; }
-      else if (idx >= TOTAL) { v.className = 'verdict mid'; v.textContent = 'Les 1 024 signatures sont épuisées : il faut une nouvelle clé publique, donc un nouveau déploiement de clé.'; }
-      else { v.className = 'verdict ok'; v.textContent = 'Chaque index n’a signé qu’un seul firmware : la clé reste sûre. Essayez de sauvegarder, de signer, puis de restaurer.'; }
+      else if (idx >= TOTAL) { v.className = 'verdict mid'; v.textContent = 'Les 1 024 signatures sont épuisées : une nouvelle clé publique est nécessaire, et donc un nouveau déploiement de clé.'; }
+      else { v.className = 'verdict ok'; v.textContent = 'Chaque index n’a signé qu’un seul firmware : la clé reste sûre. La séquence sauvegarde, signature puis restauration illustre le risque de réutilisation.'; }
     }
     $('#lms-sign', box).addEventListener('click', function () {
       if (idx >= TOTAL) return; n++;
