@@ -76,6 +76,12 @@ window.PQC_GLOSSARY = {
   courbes:["Courbes elliptiques","Famille d'algorithmes asymétriques (X25519, ECDSA, Ed25519) qui calculent sur les points d'une courbe. Pour une même sécurité, leurs clés sont bien plus courtes que celles de RSA ; l'algorithme de Shor les casse aussi."],
   signature:["Signature numérique","Valeur calculée avec une clé privée sur l'empreinte d'un document, vérifiable par tous avec la clé publique correspondante. Elle prouve l'origine du document et l'absence de modification."],
   hachage:["Fonction de hachage","Fonction qui transforme des données de taille quelconque en une empreinte de taille fixe (32 octets pour SHA-256). Il est impossible en pratique de retrouver les données à partir de l'empreinte, ou de trouver deux données de même empreinte."],
+  xor:["XOR","Ou exclusif, opération bit à bit : le résultat vaut 1 si les deux bits diffèrent, 0 s'ils sont égaux. Appliquer deux fois la même clé par XOR redonne la valeur de départ."],
+  gcm:["GCM","Galois/Counter Mode : mode opératoire qui chiffre avec AES et calcule une étiquette d'intégrité. Toute modification du chiffré est détectée au déchiffrement. C'est le mode le plus employé dans TLS."],
+  nonce:["Nonce","Valeur qui ne doit servir qu'une seule fois avec une clé donnée (number used once). La réutiliser en mode GCM permet à un attaquant de retrouver des données chiffrées."],
+  mitm:["Homme du milieu","Attaquant placé entre deux interlocuteurs, qui se fait passer pour chacun auprès de l'autre et relaie ou modifie leurs messages. Les signatures et les certificats permettent de le détecter."],
+  certificat:["Certificat","Document électronique qui associe un nom, par exemple celui d'un site, à une clé publique. Il est signé par une autorité de certification, ce qui permet d'en vérifier l'authenticité."],
+  ac:["Autorité de certification","Organisme qui vérifie l'identité des demandeurs et signe leurs certificats. Les clés publiques des autorités racines sont préinstallées dans les systèmes et les navigateurs."],
   aleafixe:["Aléa fixé","ML-KEM a besoin d'octets tirés au hasard : 64 pour générer une paire de clés, 32 pour encapsuler. La librairie les demande normalement au système d'exploitation, et chaque exécution donne alors un résultat différent. Pour les tests, ces octets sont imposés : chaque cas du NIST fournit les octets à utiliser et le résultat qu'ils doivent produire."],
   determinisme:["Déterminisme","Avec les mêmes entrées, on obtient toujours exactement le même résultat, comme une fonction en mathématiques."],
   hybride:["Hybridation","Combiner un algorithme classique et un algorithme post-quantique pour que la sécurité tienne si l'un des deux est cassé."],
@@ -131,7 +137,7 @@ window.PQC_GLOSSARY = {
 /* Thèmes du glossaire (page Réviser) */
 window.PQC_GLOSS_THEMES = [
   ['quantique', 'Menace quantique', ['pqc','preimage','logdiscret','polynomial','qkd','shor','grover','borne','profondeur','bitssecu','conservatrice','hndl','crqc','mosca','hybride','agilite']],
-  ['algos', 'Algorithmes et normes PQC', ['kem','hachage','signature','courbes','dh','rsa','categorie','tls','x25519','reseaux','ml-kem','ml-dsa','slh-dsa','fn-dsa','hqc','lwe','lms','xmss','fips']],
+  ['algos', 'Algorithmes et normes PQC', ['kem','ac','certificat','mitm','nonce','gcm','xor','hachage','signature','courbes','dh','rsa','categorie','tls','x25519','reseaux','ml-kem','ml-dsa','slh-dsa','fn-dsa','hqc','lwe','lms','xmss','fips']],
   ['mlkem', 'Fonctionnement de ML-KEM', ['encaps','empreinte','fo','gauss','domainentt','binomiale','poids','complexite','bitsinverses','racine','separation','keccak','inverse','decaps','chiffre','clepub','clepartagee','aleafixe','determinisme','rejet','kpke','modulo','graine','ntt','sha3','aes','vecteurs','pseudocode']],
   ['impl', 'Implémentation et sécurité', ['compilation','hexa','regression','json','bornes','vectoriel','welch','passif','masque','branchement','barrett','supply','tempsconstant','dudect','sca','masquage','micrologiciel','wasm','hsm','se','secureboot','cbom']],
   ['iot', 'Objets connectés', ['mtu','6lowpan','coap','oscore','edhoc','cose','cbor','dtls','lorawan','ble','nbiot']],
