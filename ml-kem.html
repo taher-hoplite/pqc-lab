@@ -169,30 +169,9 @@
 <section>
 <h2 id="usages">Déploiements</h2>
 <p>ML-KEM est déjà déployé, le plus souvent en mode hybride avec X25519, afin que la clé reste protégée si l'un des deux algorithmes est un jour cassé. La page <a href="comprendre.html#hybride">Comprendre la PQC</a> en présente les raisons, avec les tailles réelles dans TLS.</p>
-<h3>Protocoles</h3>
-<ul>
-<li><strong>TLS 1.3</strong> : le groupe hybride <code>X25519MLKEM768</code> est spécifié par le projet IETF <a class="src" href="https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/" rel="noopener">draft-ietf-tls-ecdhe-mlkem</a>, sur le cadre général des échanges hybrides décrit dans <a class="src" href="https://datatracker.ietf.org/doc/draft-ietf-tls-hybrid-design/" rel="noopener">draft-ietf-tls-hybrid-design</a>.</li>
-<li><strong>SSH</strong> : OpenSSH propose <code>mlkem768x25519-sha256</code> depuis la version 9.9 et en a fait l'échange par défaut dans la version 10.0 (avril 2025) (<a class="src" href="https://www.openssh.org/pq.html" rel="noopener">openssh.org/pq</a>).</li>
-</ul>
-<h3>Navigateurs et réseaux</h3>
-<ul>
-<li><strong>Chrome</strong> est passé de Kyber à ML-KEM pour l'échange hybride TLS à partir de la version 131 (<a class="src" href="https://security.googleblog.com/2024/09/a-new-path-for-kyber-on-web.html" rel="noopener">Google Security Blog</a>).</li>
-<li><strong>Cloudflare</strong> accepte l'échange hybride sur son réseau et publie un état des lieux du déploiement post-quantique sur Internet (<a class="src" href="https://blog.cloudflare.com/pq-2024/" rel="noopener">Cloudflare Blog</a>).</li>
-</ul>
-<h3>Messageries</h3>
-<ul>
-<li><strong>Signal</strong> : protocole PQXDH, fondé sur Kyber, version antérieure à la normalisation d'ML-KEM (<a class="src" href="https://signal.org/docs/specifications/pqxdh/" rel="noopener">spécification PQXDH</a>).</li>
-<li><strong>iMessage</strong> : protocole PQ3, également fondé sur Kyber (<a class="src" href="https://security.apple.com/blog/imessage-pq3/" rel="noopener">Apple Security Research</a>).</li>
-</ul>
-<h3>Bibliothèques</h3>
-<ul>
-<li><strong>OpenSSL</strong> : ML-KEM, ML-DSA et SLH-DSA disponibles à partir de la version 3.5 (<a class="src" href="https://github.com/openssl/openssl/blob/master/NEWS.md" rel="noopener">notes de version</a>).</li>
-<li><strong>Java</strong> : ML-KEM intégré au JDK 24 (<a class="src" href="https://openjdk.org/jeps/496" rel="noopener">JEP 496</a>).</li>
-<li><strong>Go</strong> : paquet standard <a class="src" href="https://pkg.go.dev/crypto/mlkem" rel="noopener">crypto/mlkem</a>.</li>
-<li><strong>AWS-LC</strong> (<a class="src" href="https://github.com/aws/aws-lc" rel="noopener">GitHub</a>) et <strong>SymCrypt</strong> de Microsoft (<a class="src" href="https://github.com/microsoft/SymCrypt" rel="noopener">GitHub</a>), utilisées dans les services cloud et Windows.</li>
-<li><strong>liboqs</strong>, bibliothèque de recherche du projet Open Quantum Safe (<a class="src" href="https://github.com/open-quantum-safe/liboqs" rel="noopener">GitHub</a>), et <strong>Bouncy Castle</strong> pour Java et C# (<a class="src" href="https://www.bouncycastle.org/" rel="noopener">bouncycastle.org</a>).</li>
-<li><strong>rustls</strong>, pile TLS en Rust (<a class="src" href="https://github.com/rustls/rustls" rel="noopener">GitHub</a>).</li>
-</ul>
+<p>En TLS 1.3, le groupe hybride <a class="s" href="https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/" data-t="Post-quantum hybrid ECDHE-MLKEM Key Agreement for TLSv1.3" data-w="IETF, projet de norme" data-c="Définit le groupe X25519MLKEM768 pour TLS 1.3.">X25519MLKEM768</a> est en cours de normalisation à l'IETF. OpenSSH en a fait <a class="s" href="https://www.openssh.org/pq.html" data-t="Post-Quantum Cryptography" data-w="OpenSSH" data-c="mlkem768x25519-sha256 ajouté en 9.9, échange par défaut depuis OpenSSH 10.0 (avril 2025).">son échange de clés par défaut</a> depuis la version 10.0.</p>
+<p>Côté navigateurs, <a class="s" href="https://security.googleblog.com/2024/09/a-new-path-for-kyber-on-web.html" data-t="A new path for Kyber on the web" data-w="Google Security Blog, septembre 2024" data-c="Chrome passe de Kyber à ML-KEM pour l’échange hybride TLS à partir de la version 131.">Chrome l'utilise depuis la version 131</a>, et <a class="s" href="https://blog.cloudflare.com/pq-2024/" data-t="The state of the post-quantum Internet" data-w="Cloudflare, 2024" data-c="État des lieux du déploiement post-quantique sur Internet et sur le réseau Cloudflare.">Cloudflare l'accepte sur son réseau</a>. Les messageries <a class="s" href="https://signal.org/docs/specifications/pqxdh/" data-t="The PQXDH Key Agreement Protocol" data-w="Signal, 2023" data-c="Ajout d’un KEM post-quantique (Kyber) à l’établissement de session.">Signal</a> et <a class="s" href="https://security.apple.com/blog/imessage-pq3/" data-t="iMessage with PQ3" data-w="Apple Security Research, 2024" data-c="Protocole PQ3, fondé sur Kyber, déployé dans iMessage.">iMessage</a> emploient Kyber, version antérieure à la normalisation.</p>
+<p>Il est disponible dans <a class="s" href="https://github.com/openssl/openssl/blob/master/NEWS.md" data-t="OpenSSL 3.5.0, notes de version" data-w="OpenSSL, avril 2025" data-c="Prise en charge de ML-KEM, ML-DSA et SLH-DSA.">OpenSSL 3.5</a>, le <a class="s" href="https://openjdk.org/jeps/496" data-t="JEP 496 : Quantum-Resistant Module-Lattice-Based Key Encapsulation Mechanism" data-w="OpenJDK" data-c="ML-KEM intégré au JDK 24.">JDK 24</a>, la bibliothèque standard de <a class="s" href="https://pkg.go.dev/crypto/mlkem" data-t="Package crypto/mlkem" data-w="Go" data-c="Implémentation de ML-KEM dans la bibliothèque standard.">Go</a>, ainsi que dans <a class="s" href="https://github.com/aws/aws-lc" data-t="AWS-LC" data-w="AWS, dépôt GitHub" data-c="Bibliothèque cryptographique d’AWS, incluant ML-KEM.">AWS-LC</a>, <a class="s" href="https://github.com/microsoft/SymCrypt" data-t="SymCrypt" data-w="Microsoft, dépôt GitHub" data-c="Bibliothèque cryptographique de Windows, incluant ML-KEM.">SymCrypt</a>, <a class="s" href="https://github.com/open-quantum-safe/liboqs" data-t="liboqs" data-w="Open Quantum Safe, dépôt GitHub" data-c="Bibliothèque de recherche regroupant les algorithmes post-quantiques.">liboqs</a>, <a class="s" href="https://www.bouncycastle.org/" data-t="Bouncy Castle" data-w="Legion of the Bouncy Castle" data-c="Bibliothèque cryptographique pour Java et C#.">Bouncy Castle</a> et <a class="s" href="https://github.com/rustls/rustls" data-t="rustls" data-w="Dépôt GitHub" data-c="Pile TLS écrite en Rust.">rustls</a>.</p>
 </section>
 
 <section>

@@ -424,7 +424,48 @@
       a.rel = 'noopener';
     });
   }
-  buildChrome(); buildSubnav(); buildRail(); badgeTips(); newTabLinks(); wireChrome(); glideWatch(); anchors(); buildToc(); tooltips(); tabs(); offline();
+  /* Bulles des sources : a.s[data-t] (titre), data-w (auteur, date),
+     data-c (ce que dit la source). */
+  function sourceTips() {
+    var links = document.querySelectorAll('a.s[data-t]'); if (!links.length) return;
+    var tip = document.createElement('div'); tip.className = 'stip'; tip.setAttribute('role', 'tooltip'); body.appendChild(tip);
+    var cur = null, tIn = 0, tOut = 0, touched = false;
+    function esc(t) { return (t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+    function place(a, glide) {
+      var r = a.getClientRects()[0] || a.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+      var cx = r.left + Math.min(r.width, 160) / 2;
+      var x = Math.min(Math.max(12, cx - w / 2), innerWidth - w - 12);
+      var below = r.bottom + 10 + h < innerHeight - 12;
+      tip.classList.toggle('below', below); tip.classList.toggle('above', !below); tip.classList.toggle('glide', !!glide);
+      tip.style.transformOrigin = (cx - x) + 'px ' + (below ? '0' : '100%');
+      tip.style.left = x + 'px'; tip.style.top = (below ? r.bottom + 10 : r.top - h - 10) + 'px';
+      tip.querySelector('.cr').style.left = Math.max(10, Math.min(w - 19, cx - x - 4.5)) + 'px';
+    }
+    function show(a) {
+      var glide = tip.classList.contains('show') && cur && cur !== a;
+      if (cur && cur !== a) cur.classList.remove('on');
+      cur = a; a.classList.add('on');
+      tip.className = 'stip' + (glide ? ' show' : '');
+      tip.innerHTML = '<div class="t">' + esc(a.dataset.t) + '</div>' + (a.dataset.w ? '<div class="w">' + esc(a.dataset.w) + '</div>' : '') +
+        (a.dataset.c ? '<p class="c">' + esc(a.dataset.c) + '</p>' : '') + '<div class="u">' + esc(a.hostname.replace(/^www\./, '')) + '</div><span class="cr"></span>';
+      place(a, glide);
+      if (!glide) requestAnimationFrame(function () { tip.classList.add('show'); });
+    }
+    function hide() { tip.classList.remove('show'); if (cur) cur.classList.remove('on'); cur = null; }
+    links.forEach(function (a) {
+      a.target = '_blank'; a.rel = 'noopener';
+      a.addEventListener('mouseenter', function () { clearTimeout(tOut); clearTimeout(tIn); tIn = setTimeout(function () { show(a); }, tip.classList.contains('show') ? 40 : 160); });
+      a.addEventListener('mouseleave', function () { clearTimeout(tIn); tOut = setTimeout(hide, 90); });
+      a.addEventListener('focus', function () { show(a); });
+      a.addEventListener('blur', hide);
+      a.addEventListener('touchstart', function () { touched = true; }, { passive: true });
+      a.addEventListener('click', function (e) { if (touched && cur !== a) { e.preventDefault(); show(a); } touched = false; });
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+    window.addEventListener('scroll', function () { if (cur) place(cur, false); }, { passive: true });
+  }
+
+  buildChrome(); buildSubnav(); buildRail(); badgeTips(); newTabLinks(); wireChrome(); glideWatch(); anchors(); buildToc(); tooltips(); sourceTips(); tabs(); offline();
   decode(document.querySelector('.hero h1, .pagehead h1'));
   window.PQC = {
     load: load, save: save, levelNow: levelNow, rebuildToc: buildToc,

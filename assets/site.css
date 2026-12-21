@@ -676,3 +676,27 @@ body.with-rail .toc-m{display:none!important}
 /* Temps de lecture : une horloge et une durée, rien d'autre */
 .meta .rt{display:inline-flex;align-items:center;gap:7px}
 .meta .rt svg{color:var(--accent);flex:none}
+
+/* Sources : terme souligné en pointillés ; au survol, surlignage qui balaie
+   le terme, flèche ↗ superposée, bulle qui naît du terme. */
+a.s{position:relative;color:inherit;text-decoration:underline dotted var(--accent);text-decoration-thickness:1.5px;text-underline-offset:4px;
+  border-radius:2px;padding:0 1px;cursor:pointer;
+  background-image:linear-gradient(color-mix(in srgb,var(--accent) 16%,transparent),color-mix(in srgb,var(--accent) 16%,transparent));
+  background-repeat:no-repeat;background-size:0% 100%;transition:background-size .28s cubic-bezier(.2,.7,.2,1)}
+a.s::after{content:"\2197";position:absolute;right:-.55em;top:-.45em;font:400 .62em var(--mono);color:var(--accent);opacity:0;
+  transform:translate(-3px,3px);transition:opacity .18s,transform .18s;pointer-events:none}
+a.s:hover,a.s:focus-visible,a.s.on{background-size:100% 100%;text-decoration-style:solid}
+a.s:hover::after,a.s:focus-visible::after,a.s.on::after{opacity:1;transform:none}
+.stip{position:fixed;z-index:95;width:min(320px,calc(100vw - 24px));background:var(--bg-elev);border:1px solid var(--line-strong);border-radius:4px;
+  padding:11px 13px;box-shadow:0 8px 24px rgba(0,0,0,.35);opacity:0;transform:scale(.96);pointer-events:none;
+  transition:opacity .14s ease,transform .18s cubic-bezier(.2,.7,.2,1)}
+.stip.show{opacity:1;transform:none}
+.stip.glide{transition:opacity .14s ease,transform .18s cubic-bezier(.2,.7,.2,1),left .22s cubic-bezier(.2,.7,.2,1),top .22s cubic-bezier(.2,.7,.2,1)}
+.stip .t{font:600 .93rem/1.35 var(--serif);color:var(--fg);margin:0 0 3px}
+.stip .w{font:400 .82rem/1.4 var(--serif);color:var(--fg-3);margin:0 0 7px}
+.stip .c{font:400 .86rem/1.45 var(--serif);color:var(--fg-2);margin:0 0 8px}
+.stip .u{font:400 .72rem var(--mono);color:var(--fg-3)}
+.stip .cr{position:absolute;width:9px;height:9px;transform:rotate(45deg);background:var(--bg-elev);border:0 solid var(--line-strong)}
+.stip.below .cr{top:-5px;border-left-width:1px;border-top-width:1px}
+.stip.above .cr{bottom:-5px;border-right-width:1px;border-bottom-width:1px}
+@media (prefers-reduced-motion:reduce){a.s,a.s::after,.stip{transition:none!important}}
