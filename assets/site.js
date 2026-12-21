@@ -13,6 +13,7 @@
     { id: 'crypto', sec: 'crypto', href: 'crypto.html',        label: 'Cryptographie', sub: 'Entrée de l’univers cryptographie' },
     { id: 'comp',   sec: 'crypto', href: 'comprendre.html',    label: 'Comprendre la PQC', sub: 'LWE, hybride, temps de calcul, chronologie' },
     { id: 'mlkem',  sec: 'crypto', href: 'ml-kem.html',        label: 'ML-KEM expliqué', sub: 'L’échange de clés, étape par étape' },
+    { id: 'demarche', sec: 'crypto', href: 'demarche.html', label: 'De la norme à la librairie', sub: 'Démarche et choix de conception' },
     { id: 'impl',   sec: 'crypto', href: 'implementer.html',   label: 'Implémenter ML-KEM', sub: 'La norme FIPS 203 traduite en Rust' },
     { id: 'verif',  sec: 'crypto', href: 'verifier.html',      label: 'Vérifier avec les vecteurs du NIST', sub: 'Les 240 cas ACVP de FIPS 203' },
     { id: 'otspec', sec: 'ot',     href: 'specialite-ot.html', label: 'Spécialité OT', sub: 'Entrée de la spécialité OT et IoT' },

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>De la norme à la librairie | PQC Lab</title>
+<meta name="description" content="Démarche suivie pour développer la librairie ml-kem-rs : ce que fournit la norme FIPS 203, différence entre librairie et programme, choix de conception, organisation du développement et démonstration de la conformité par les 240 vecteurs de test du NIST.">
+<meta name="theme-color" content="#060b0e">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<script>(function(){var d=document.documentElement,t='dark';try{t=localStorage.getItem('pqc-theme')||'dark';}catch(e){}if(t==='light'||t==='dark')d.setAttribute('data-theme',t);})();</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="demarche">
+<a class="skip" href="#main">Aller au contenu</a>
+<div id="site-header"></div>
+<div id="site-sheet"></div>
+
+<main id="main">
+<div class="wrap">
+  <header class="pagehead">
+    <div class="crumbs"><a href="index.html">Accueil</a> / <a href="crypto.html">Cryptographie</a> / De la norme à la librairie</div>
+    <h1>De la norme à la librairie</h1>
+    <p class="lead">Entre la publication d'un standard et son usage dans un produit, il faut une implémentation : un code qui exécute exactement ce que décrit la norme, et dont la conformité est démontrée. Cette page présente la démarche suivie pour ML-KEM, les choix effectués et la manière dont le résultat a été vérifié.</p>
+    <div class="meta"><span class="rt" title="Temps de lecture"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.6V8l2.3 1.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>15 min</span></div>
+  </header>
+</div>
+
+<div class="wrap page has-toc">
+<aside class="toc" id="toc" aria-label="Sommaire"></aside>
+<article>
+<div id="toc-m"></div>
+
+<section>
+<h2 id="norme" style="margin-top:28px">Ce que fournit le NIST</h2>
+<p>Le NIST (<em>National Institute of Standards and Technology</em>) a publié ML-KEM en août 2024 sous la forme de la norme <a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203</a>. Il s'agit d'un document d'une cinquantaine de pages, et non d'un logiciel : il définit l'algorithme en notation mathématique et en pseudo-code, étape par étape, sans fournir de code exécutable.</p>
+<p>Le pseudo-code fixe le résultat attendu de chaque opération, mais laisse de côté tout ce qui relève de la machine : représentation des nombres en mémoire, gestion des erreurs, origine de l'aléa, protection contre les fuites d'information. Ces aspects reviennent à l'implémentation, et c'est là que se concentrent la plupart des failles constatées dans les implémentations cryptographiques.</p>
+<p>Le NIST publie en complément des <strong>vecteurs de test</strong> : des fichiers d'exemples qui associent des entrées fixées aux résultats exacts que toute implémentation conforme doit produire. Ce sont les seuls éléments utilisés ici en plus de la norme ; ils servent à la vérification, pas au développement.</p>
+<div class="note retenir"><div class="nt">À retenir</div><p>Une norme cryptographique décrit un calcul ; elle ne le réalise pas. Chaque éditeur (OpenSSL, Google, Microsoft, AWS) écrit sa propre implémentation à partir du même document, et c'est la comparaison aux vecteurs de test qui garantit que toutes produisent les mêmes résultats.</p></div>
+</section>
+
+<section>
+<h2 id="librairie">Librairie et programme</h2>
+<p>Le résultat du travail est une <strong>librairie</strong>, et non un programme. Un programme se lance et produit un résultat ; une librairie est un ensemble de fonctions destinées à être appelées par d'autres programmes : un serveur, un client VPN, le micrologiciel d'un équipement industriel. ML-KEM n'a pas d'usage isolé : il fournit une clé partagée à un protocole qui l'utilise ensuite.</p>
+<p>La librairie ml-kem-rs expose trois opérations, déclinées pour les trois niveaux de sécurité de la norme (ML-KEM-512, 768 et 1024) :</p>
+<div class="term" aria-label="Exemple d'utilisation de la librairie">
+<div class="term-bar"><i></i><i></i><i></i><span>exemple d'utilisation</span></div>
+<pre><span class="d">// Alice génère une paire de clés et publie la clé publique ek.</span>
+let (ek, dk) = generate(ML_KEM_768);
+<span class="d">// Bob en tire une clé partagée et un chiffré, qu'il envoie à Alice.</span>
+let (cle_bob, chiffre) = ek.encapsulate();
+<span class="d">// Alice retrouve la même clé partagée avec sa clé privée dk.</span>
+let cle_alice = dk.decapsulate(&amp;chiffre)?;</pre>
+</div>
+<p>Autour de ces trois opérations, la librairie assure ce que la norme impose sans le détailler en pseudo-code : contrôle des clés reçues (une clé publique mal formée est refusée), rejet implicite des chiffrés modifiés, obtention de l'aléa auprès du système d'exploitation et effacement des secrets en mémoire après usage.</p>
+</section>
+
+<section>
+<h2 id="choix">Choix de conception</h2>
+<h3>Développer plutôt que réutiliser</h3>
+<p>Des implémentations de ML-KEM existent déjà, notamment mlkem-native en C, liboqs ou celle d'AWS. Les réutiliser aurait été plus rapide, mais n'aurait apporté aucune maîtrise du sujet. Écrire l'implémentation à partir de la norme oblige à comprendre chaque étape, chaque paramètre et chaque piège, ce qui constitue la compétence recherchée : savoir évaluer, intégrer ou auditer une implémentation post-quantique.</p>
+<h3>Le langage Rust</h3>
+<p>Le C reste le langage le plus répandu en cryptographie, mais une part importante des vulnérabilités qui l'affectent vient d'erreurs de gestion mémoire : dépassements de tampon, lectures hors limites, accès à une mémoire libérée. Rust interdit ces erreurs dès la compilation, tout en offrant des performances comparables au C. Il fonctionne aussi bien sur serveur que, à terme, sur microcontrôleur, ce qui correspond aux usages industriels visés.</p>
+<h3>Aucune dépendance externe</h3>
+<p>La librairie n'utilise aucun composant tiers, pas même pour SHA-3, qui a été réimplémenté à partir de la norme FIPS 202. Ce choix a deux raisons. Il rend le code entièrement lisible et vérifiable, sans boîte noire. Il supprime aussi le risque lié à la chaîne d'approvisionnement logicielle : aucune mise à jour d'un composant extérieur ne peut modifier le comportement de la librairie.</p>
+<h3>Une structure calquée sur la norme</h3>
+<p>Chaque fichier du code correspond à une section de FIPS 203, et chaque fonction porte le numéro de l'algorithme qu'elle réalise. Un relecteur peut ainsi comparer le code et la norme ligne à ligne.</p>
+</section>
+
+<section>
+<h2 id="etapes">Organisation du développement</h2>
+<p>Le développement a suivi l'ordre des dépendances, des briques élémentaires vers les opérations complètes, chaque brique étant testée avant d'être utilisée par la suivante :</p>
+<div class="tw"><table style="min-width:560px">
+<thead><tr><th>Étape</th><th>Contenu</th><th>Vérification</th></tr></thead>
+<tbody>
+<tr><td>Arithmétique</td><td>Calculs modulo 3329, sans division</td><td>Toutes les valeurs possibles testées</td></tr>
+<tr><td>Hachage</td><td>SHA3-256, SHA3-512, SHAKE128, SHAKE256</td><td>Comparaison aux valeurs publiées</td></tr>
+<tr><td>Polynômes</td><td>Multiplication rapide par NTT</td><td>Comparaison à la multiplication directe</td></tr>
+<tr><td>Codage</td><td>Encodage, compression, tirages aléatoires</td><td>Comparaison aux définitions de la norme</td></tr>
+<tr><td>K-PKE</td><td>Chiffrement de base</td><td>Chiffrement puis déchiffrement</td></tr>
+<tr><td>ML-KEM</td><td>Les trois opérations, contrôles, rejet implicite</td><td>Vecteurs du NIST</td></tr>
+<tr><td>Sécurité</td><td>Temps constant, effacement des secrets</td><td>Mesure statistique, relecture</td></tr>
+</tbody></table></div>
+<p>Le détail technique de chaque étape fait l'objet de la page <a href="implementer.html">Implémenter ML-KEM</a>.</p>
+</section>
+
+<section>
+<h2 id="conformite">Démonstration de la conformité</h2>
+<p>Un code qui fonctionne avec lui-même n'est pas nécessairement conforme : une erreur commise à la fois au chiffrement et au déchiffrement passe inaperçue tant que le code ne dialogue qu'avec lui-même, mais le rend incompatible avec toutes les autres implémentations. La conformité a donc été établie à trois niveaux, du plus interne au plus indépendant.</p>
+<h3>Tests de chaque brique</h3>
+<p>Chaque composant est testé isolément contre sa définition mathématique. L'arithmétique modulaire, par exemple, est vérifiée sur l'ensemble des onze millions de valeurs qu'elle peut recevoir.</p>
+<h3>Seconde implémentation</h3>
+<p>Une seconde version de ML-KEM a été écrite en Python, de la façon la plus littérale possible, puis comparée à la librairie sur 24 cas : les deux produisent les mêmes octets. Ce contrôle a une limite : une même erreur de lecture de la norme se retrouverait dans les deux versions.</p>
+<h3>Vecteurs officiels du NIST : les 240 cas</h3>
+<p>Le dernier niveau lève cette limite, car les résultats attendus ont été produits par le NIST et non par l'auteur du code. Les fichiers proviennent du programme de validation des algorithmes du NIST (ACVP, <em>Automated Cryptographic Validation Protocol</em>). Ils contiennent 240 cas, répartis sur les trois niveaux de sécurité :</p>
+<div class="tw"><table style="min-width:560px">
+<thead><tr><th>Opération testée</th><th>Ce que fournit le cas</th><th>Ce qui est vérifié</th><th class="n">Cas</th></tr></thead>
+<tbody>
+<tr><td>Génération de clés</td><td>Graines aléatoires fixées</td><td>Clés publique et privée identiques au NIST, octet par octet</td><td class="n">75</td></tr>
+<tr><td>Encapsulation</td><td>Clé publique et aléa fixés</td><td>Chiffré et clé partagée identiques</td><td class="n">75</td></tr>
+<tr><td>Décapsulation</td><td>Clé privée et chiffré, parfois modifié</td><td>Clé partagée identique, y compris la clé de rejet</td><td class="n">30</td></tr>
+<tr><td>Contrôle des clés</td><td>Clés publiques et privées, parfois altérées</td><td>Acceptation ou refus conforme</td><td class="n">60</td></tr>
+</tbody></table></div>
+<p>Le principe repose sur le déterminisme : une fois l'aléa fixé, ML-KEM produit toujours le même résultat. Une implémentation correcte doit donc retrouver exactement les 800 à 1 568 octets de chaque clé publique attendue. Un seul bit différent suffit à faire échouer le cas. La librairie passe les 240 cas.</p>
+<p>La lecture et l'interprétation de ces fichiers sont détaillées dans la page <a href="verifier.html">Vérifier avec les vecteurs du NIST</a>.</p>
+<h3>Au-delà de la conformité</h3>
+<p>Les vecteurs prouvent que les résultats sont justes, pas que le code est sûr. Deux vérifications complémentaires ont été menées. Des tests de robustesse soumettent la librairie à des entrées invalides ou aléatoires, qu'elle doit refuser sans erreur fatale. Une mesure statistique du temps d'exécution, sur le principe de l'outil dudect, vérifie que la durée des calculs ne dépend pas des secrets.</p>
+</section>
+
+<section>
+<h2 id="limites">Limites et suites possibles</h2>
+<p>La librairie réalise l'intégralité de ce que décrit FIPS 203 et en démontre la conformité. Elle n'a toutefois fait l'objet d'aucun audit externe ni d'aucune certification (CSPN de l'ANSSI, FIPS 140-3), démarches qui supposent l'intervention d'un laboratoire agréé. Elle ne doit pas, en l'état, protéger des données réelles.</p>
+<p>Plusieurs évolutions la rapprocheraient d'un usage en production :</p>
+<ul>
+<li><strong>Fonctionnement sans système d'exploitation</strong> (<em>no_std</em>), pour un usage sur microcontrôleur.</li>
+<li><strong>Fuzzing</strong> : soumission de millions d'entrées aléatoires pendant de longues durées.</li>
+<li><strong>Stockage de la clé privée sous forme de graine</strong> de 64 octets, format désormais recommandé, au lieu des 2 400 octets actuels pour ML-KEM-768.</li>
+<li><strong>Intégration continue</strong> : exécution automatique de l'ensemble des tests à chaque modification du code.</li>
+</ul>
+<p>Le code source est publié dans le dossier <a href="https://github.com/taher-hoplite/pqc-lab/tree/main/ml-kem-rs">ml-kem-rs</a> du dépôt du site.</p>
+</section>
+
+</article>
+</div>
+</main>
+
+<div id="site-footer"></div>
+<nav id="site-tabbar"></nav>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>
