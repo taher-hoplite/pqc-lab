@@ -54,7 +54,7 @@ let (cle_bob, chiffre) = ek.encapsulate();
 <span class="d">// Alice retrouve la même clé partagée avec sa clé privée dk.</span>
 let cle_alice = dk.decapsulate(&amp;chiffre)?;</pre>
 </div>
-<div class="tw"><table style="min-width:600px">
+<div class="tw"><table class="just" style="min-width:600px">
 <thead><tr><th>Ligne</th><th>Qui</th><th>Ce qui se passe</th><th>Transmis</th></tr></thead>
 <tbody>
 <tr><td style="white-space:nowrap"><code>generate</code></td><td style="white-space:nowrap">Alice</td><td>Création d'une paire de clés : la clé publique <code>ek</code> (<em>encapsulation key</em>) et la clé privée <code>dk</code> (<em>decapsulation key</em>), qu'Alice garde secrète.</td><td style="white-space:nowrap"><code>ek</code>, 1 184 octets</td></tr>
