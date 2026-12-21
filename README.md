@@ -73,20 +73,14 @@ cd ml-kem-rs
 cargo test --release
 ```
 
-## Conception du site
+## Consultation en local
 
-- HTML, CSS et JavaScript, sans framework ni dépendance externe.
-- Thèmes clair et sombre, trois niveaux de lecture, sources et définitions affichées au survol.
-- Publication : GitHub Pages, branche `main`, dossier racine.
-
-Pour le consulter en local :
+Le site est fait de pages HTML, CSS et JavaScript, sans dépendance, publiées avec GitHub Pages.
 
 ```sh
-python -m http.server 8765
+python -m http.server 8765   # puis http://localhost:8765
 ```
-
-puis ouvrir `http://localhost:8765`.
 
 ---
 
-<sub>Site indépendant et non officiel. Les contenus n'ont pas de valeur juridique ; les sources citées font foi.</sub>
+<sub>Site indépendant et non officiel.</sub>
