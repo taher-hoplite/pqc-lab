@@ -36,10 +36,10 @@
 <section>
 <h2 id="essentiel" style="margin-top:28px">Synthèse</h2>
 <div class="grid g4">
-  <div class="card"><div class="stat">n° 1</div><div class="stat-l">La constitution d'inventaires est « a first essential step and "no-regret" move » selon la feuille de route européenne. <a class="src" href="https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography">Commission</a></div></div>
-  <div class="card"><div class="stat">4</div><div class="stat-l">types d'actifs dans un CBOM CycloneDX : algorithm, certificate, protocol, related-crypto-material. <a class="src" href="https://raw.githubusercontent.com/CycloneDX/specification/master/schema/bom-1.6.schema.json">schéma 1.6</a></div></div>
-  <div class="card"><div class="stat">F1 0,75</div><div class="stat-l">Score du scanner Crypsy sur le benchmark Cryben : précision 0,87, rappel 0,66. <a class="src" href="https://arxiv.org/abs/2608.04857">arXiv</a></div></div>
-  <div class="card"><div class="stat">Partiel</div><div class="stat-l">La CISA (<em>Cybersecurity and Infrastructure Security Agency</em>) reconnaît que les outils peuvent ne pas détecter la cryptographie embarquée dans les produits. <a class="src" href="https://www.nccoe.nist.gov/sites/default/files/2023-08/quantum-readiness-fact-sheet.pdf">fiche 2023</a></div></div>
+  <div class="card"><div class="stat">n° 1</div><div class="stat-l">La constitution d'inventaires est « <a class="s" href="https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography" data-t="Feuille de route coordonnée de l'UE pour la transition vers la cryptographie post-quantique" data-w="Commission européenne" data-c="La constitution d'inventaires est une première étape essentielle de la transition.">a first essential step and "no-regret" move</a> » selon la feuille de route européenne.</div></div>
+  <div class="card"><div class="stat">4</div><div class="stat-l">types d'actifs dans un CBOM CycloneDX : <a class="s" href="https://raw.githubusercontent.com/CycloneDX/specification/master/schema/bom-1.6.schema.json" data-t="Schéma JSON CycloneDX 1.6" data-w="CycloneDX, dépôt GitHub" data-c="Le type d'actif cryptographique prend quatre valeurs : algorithm, certificate, protocol, related-crypto-material.">algorithm, certificate, protocol, related-crypto-material</a>.</div></div>
+  <div class="card"><div class="stat">F1 0,75</div><div class="stat-l">Score du scanner Crypsy sur le benchmark Cryben : <a class="s" href="https://arxiv.org/abs/2608.04857" data-t="Hidden Ciphers and Where to Find Them (arXiv 2608.04857)" data-w="Christian Näther et Eduard Hirsch, août 2026, prépublication" data-c="Crypsy obtient un F1 de 0,75 sur le benchmark Cryben, avec une précision de 0,87 et un rappel de 0,66.">précision 0,87, rappel 0,66</a>.</div></div>
+  <div class="card"><div class="stat">Partiel</div><div class="stat-l">La CISA (<em>Cybersecurity and Infrastructure Security Agency</em>) reconnaît que les outils <a class="s" href="https://www.nccoe.nist.gov/sites/default/files/2023-08/quantum-readiness-fact-sheet.pdf" data-t="Quantum-Readiness: Migration to Post-Quantum Cryptography" data-w="CISA, NSA, NIST, août 2023" data-c="Les outils de découverte peuvent ne pas détecter la cryptographie embarquée dans les produits.">peuvent ne pas détecter la cryptographie embarquée</a> dans les produits.</div></div>
 </div>
 <div class="note retenir"><div class="nt">À retenir</div>
 <p>Un inventaire établit trois éléments : les actifs (algorithmes, clés, certificats), leur emplacement (code, protocole, équipement) et la durée de protection requise pour les données. Les deux premiers permettent de planifier la migration, le troisième de la prioriser.</p></div>
@@ -47,7 +47,7 @@
 
 <section>
 <h2 id="cbom">Format du CBOM</h2>
-<p>Le CBOM est la nomenclature des actifs cryptographiques d'un système, par analogie avec la nomenclature logicielle (SBOM, <em>Software Bill of Materials</em>). Son format de référence est une extension de CycloneDX : un composant de type <code>cryptographic-asset</code>, décrit par un bloc <code>cryptoProperties</code>. <a class="src" href="https://cyclonedx.org/capabilities/cbom/">CycloneDX</a> <span class="badge b-prim">source primaire</span></p>
+<p>Le CBOM est la nomenclature des actifs cryptographiques d'un système, par analogie avec la nomenclature logicielle (SBOM, <em>Software Bill of Materials</em>). Son format de référence est <a class="s" href="https://cyclonedx.org/capabilities/cbom/" data-t="Cryptography Bill of Materials (CBOM)" data-w="CycloneDX, source primaire" data-c="Le CBOM est une extension de CycloneDX : composant cryptographic-asset décrit par un bloc cryptoProperties.">une extension de CycloneDX</a> : un composant de type <code>cryptographic-asset</code>, décrit par un bloc <code>cryptoProperties</code>.</p>
 <div class="tw"><table style="min-width:600px">
 <thead><tr><th>Version</th><th>Apports</th><th>Source</th></tr></thead>
 <tbody>
@@ -93,7 +93,7 @@
 <div class="tabs" role="group" aria-label="Méthode de découverte" id="disc-tabs" style="margin-top:0"></div>
 <div id="disc-out"></div>
 </div>
-<p>Les directives américaines demandent de rechercher les algorithmes vulnérables dans trois périmètres : les protocoles réseau, les applications et bibliothèques (y compris le firmware et les mises à jour), et les dépendances de la chaîne d'intégration et de déploiement continus (CI/CD). <a class="src" href="https://www.nccoe.nist.gov/sites/default/files/2023-08/quantum-readiness-fact-sheet.pdf">CISA, NSA, NIST 2023</a> <span class="badge b-prim">source primaire</span></p>
+<p>Les directives américaines demandent de rechercher les algorithmes vulnérables dans <a class="s" href="https://www.nccoe.nist.gov/sites/default/files/2023-08/quantum-readiness-fact-sheet.pdf" data-t="Quantum-Readiness: Migration to Post-Quantum Cryptography" data-w="CISA, NSA, NIST, août 2023, source primaire" data-c="Les algorithmes vulnérables sont à rechercher dans les protocoles réseau, les applications et bibliothèques, et la chaîne CI/CD.">trois périmètres</a> : les protocoles réseau, les applications et bibliothèques (y compris le firmware et les mises à jour), et les dépendances de la chaîne d'intégration et de déploiement continus (CI/CD).</p>
 </section>
 
 <section>
@@ -119,7 +119,7 @@
 <h2 id="recherche">Travaux de recherche</h2>
 
 <div class="card"><h3>« Hidden Ciphers and Where to Find Them »</h3>
-<p>Christian Näther et Eduard Hirsch, arXiv 2608.04857 (soumis le 5 août 2026), annoncé comme accepté à ICICS 2026. <a class="src" href="https://arxiv.org/abs/2608.04857">arXiv</a> <span class="badge b-prim">source primaire</span></p>
+<p>Christian Näther et Eduard Hirsch, <a class="s" href="https://arxiv.org/abs/2608.04857" data-t="Hidden Ciphers and Where to Find Them (arXiv 2608.04857)" data-w="Christian Näther et Eduard Hirsch, août 2026, source primaire" data-c="Prépublication soumise le 5 août 2026, annoncée comme acceptée à ICICS 2026.">arXiv 2608.04857</a> (soumis le 5 août 2026), annoncé comme accepté à ICICS 2026.</p>
 <ul>
 <li>Les auteurs proposent une classification des actifs (matériel cryptographique, artefacts, invocations), un dépôt de règles (Crypistry), un scanner (Crypsy) et un benchmark synthétique (Cryben) en Go, Ruby et configuration nginx, avec 197 occurrences de référence.</li>
 <li>Le scanner obtient un F1 de 0,75 (précision 0,87, rappel 0,66), et de 0,86 hors différences de comptage « par conception ». Sur un test réel de 10 services, il traite 57 610 fichiers en moins de 6 minutes et compte 370 actifs, 6 liés à des CVE et 52 candidats de migration PQC.</li>
@@ -132,7 +132,7 @@
 <li>La vérité terrain du test réel est partielle.</li></ul></div>
 
 <div class="grid g2">
-<div class="card"><h4>Cryptoscope</h4><p>IBM Research, arXiv 2503.19531 (mars 2025), prépublication. Analyse statique avec flot de contrôle et de données ; capture opération, API et matériel associé pour plus de 92 % des cas de test des auteurs ; 11 faiblesses sur 15 détectées sur CamBench. Limite relevée : les certificats et les magasins de clés (<em>keystores</em>) sont renvoyés à des travaux futurs. <a class="src" href="https://arxiv.org/abs/2503.19531">arXiv</a> <span class="badge b-prim">primaire</span></p></div>
+<div class="card"><h4>Cryptoscope</h4><p>IBM Research, <a class="s" href="https://arxiv.org/abs/2503.19531" data-t="arXiv 2503.19531 (Cryptoscope)" data-w="IBM Research, mars 2025, prépublication, source primaire" data-c="Cryptoscope couvre plus de 92 % des cas de test des auteurs et détecte 11 faiblesses sur 15 sur CamBench.">arXiv 2503.19531</a> (mars 2025), prépublication. Analyse statique avec flot de contrôle et de données ; capture opération, API et matériel associé pour plus de 92 % des cas de test des auteurs ; 11 faiblesses sur 15 détectées sur CamBench. Limite relevée : les certificats et les magasins de clés (<em>keystores</em>) sont renvoyés à des travaux futurs.</p></div>
 <div class="card"><h4>CamBench, CryptoGuard</h4><p>CamBench (MSR 2022) est un benchmark pour la détection de mauvais usages en Java. CryptoGuard (ACM CCS 2019) a été évalué sur 46 projets Apache et 6 181 applications Android ; il relève de la détection de mauvais usages, pas de l'inventaire. <span class="badge b-sec">pages de recherche</span></p></div>
 </div>
 </section>
