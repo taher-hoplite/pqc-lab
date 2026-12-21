@@ -27,14 +27,14 @@ Le dépôt réunit deux éléments :
 
 | | |
 |---|---|
-| **Le site** | Pages statiques sur la menace quantique, le fonctionnement de ML-KEM et sa mise en œuvre. Chaque chiffre cité est sourcé. |
+| **Le site** | Pages statiques sur la cryptographie post-quantique : pourquoi elle est nécessaire, fonctionnement de ML-KEM et implémentation. Chaque chiffre cité est sourcé. |
 | **[ml-kem-rs](ml-kem-rs/)** | Implémentation complète de ML-KEM (FIPS 203) en Rust, écrite à partir de la norme, sans aucune dépendance externe, validée sur les 240 cas de test officiels du NIST. |
 
 ## Le site
 
 | Page | Sujet |
 |---|---|
-| [Comprendre la cryptographie post-quantique](https://taher-hoplite.github.io/pqc-lab/comprendre.html) | Menace de l'ordinateur quantique (algorithmes de Shor et Grover), nouveaux problèmes mathématiques, calendrier des standards |
+| [Comprendre la cryptographie post-quantique](https://taher-hoplite.github.io/pqc-lab/comprendre.html) | Ce que l'ordinateur quantique remet en cause dans la cryptographie actuelle (algorithmes de Shor et Grover), nouveaux problèmes mathématiques, calendrier des standards |
 | [ML-KEM expliqué](https://taher-hoplite.github.io/pqc-lab/ml-kem.html) | Fonctionnement de l'échange de clés, problème mathématique sous-jacent, déploiements actuels |
 | [De la norme à la librairie](https://taher-hoplite.github.io/pqc-lab/demarche.html) | Démarche suivie pour développer ml-kem-rs, choix de conception, domaine d'emploi |
 | [Implémenter ML-KEM](https://taher-hoplite.github.io/pqc-lab/implementer.html) | La norme FIPS 203 traduite en Rust, étape par étape |
