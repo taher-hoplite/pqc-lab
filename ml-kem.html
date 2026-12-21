@@ -59,8 +59,10 @@
 <p>Le chiffrement des données repose sur un algorithme symétrique tel qu'<abbr class="g" data-g="aes">AES</abbr>. Cet algorithme suppose que les deux parties partagent la même clé ; l'établissement de cette clé sur un canal public relève de la cryptographie asymétrique.</p>
 <p>ML-KEM répond à ce problème. Il s'agit d'un <abbr class="g" data-g="kem">KEM</abbr> (<em>Key Encapsulation Mechanism</em>), mécanisme qui établit une clé secrète partagée à partir de la clé publique de l'une des deux parties. Il est spécifié dans la norme <a class="s" href="https://csrc.nist.gov/pubs/fips/203/final" data-t="FIPS 203 : Module-Lattice-Based Key-Encapsulation Mechanism Standard" data-w="NIST, août 2024" data-c="Norme du NIST qui spécifie ML-KEM.">FIPS 203</a> du NIST.</p>
 <div class="note retenir"><div class="nt">À retenir</div><p>ML-KEM ne chiffre pas les données (il établit une clé, utilisée ensuite par un algorithme symétrique comme AES). Il ne produit pas non plus de signature, fonction assurée par un autre algorithme présenté en fin de page.</p></div>
+<div class="tool stp" id="fig-role" data-t="role --mlkem-aes" data-h="190" data-a="ML-KEM établit la clé, AES chiffre les données"></div>
 <div class="lv2">
 <p>Les échanges de clés actuels (RSA, courbes elliptiques) sont cassés par l'algorithme de Shor dès lors qu'un ordinateur quantique suffisamment puissant est disponible. Un attaquant peut en outre enregistrer dès aujourd'hui le trafic chiffré pour le déchiffrer ultérieurement (scénario dit <abbr class="g" data-g="hndl">harvest now, decrypt later</abbr>). La page <a href="comprendre.html#casse">Comprendre la PQC</a> détaille les algorithmes affectés par l'ordinateur quantique et ceux qui ne le sont pas.</p>
+<div class="tool stp" id="stp-hndl" data-t="hndl --etapes" data-h="230" data-a="Enregistrer aujourd'hui, déchiffrer plus tard, étape par étape" data-steps></div>
 </div>
 </section>
 
@@ -83,17 +85,20 @@
   <div class="box">Alice et Bob dérivent de ce secret une clé <strong>AES</strong> destinée à chiffrer la suite de l'échange.</div>
 </div>
 <p>Un <abbr class="g" data-g="passif">attaquant passif</abbr> obtient la clé publique et le chiffré. Retrouver le secret partagé à partir de ces éléments revient à résoudre le problème Module-LWE, présenté dans la section suivante et considéré comme difficile y compris pour un ordinateur quantique.</p>
+<div class="tool stp" id="stp-kem" data-t="kem --tailles" data-h="260" data-a="Échange ML-KEM-768 avec les tailles réelles, étape par étape" data-steps></div>
 </section>
 
 <section>
 <h2 id="bruit">Fondement de sécurité : le problème Module-LWE</h2>
 <p>Le problème <abbr class="g" data-g="lwe">LWE</abbr> (<em>Learning With Errors</em>) consiste à retrouver un vecteur secret s à partir d'une matrice publique aléatoire A et du vecteur t = A·s + e, où e est un vecteur d'erreurs de faible amplitude. ML-KEM en utilise une variante structurée, Module-LWE, dans laquelle les coefficients sont des polynômes.</p>
+<div class="tool stp" id="fig-mlwe" data-t="module-lwe --k 3" data-h="200" data-a="Équation t = A·s + e pour ML-KEM-768"></div>
 <p>Sans le terme d'erreur, s se calcule par <abbr class="g" data-g="gauss">élimination de Gauss</abbr>. Avec l'erreur, les meilleures attaques connues, fondées sur la réduction de <abbr class="g" data-g="reseaux">réseaux euclidiens</abbr>, ont un coût exponentiel en la dimension, y compris sur un ordinateur quantique. Cette hypothèse est étudiée depuis plus de quinze ans ; elle n'est pas démontrée, et la confiance qui lui est accordée repose sur l'état de l'art de la cryptanalyse.</p>
 <ul>
 <li>La clé privée est le vecteur s.</li>
 <li>La clé publique est le couple (A, t).</li>
 <li>Au déchiffrement, la connaissance de s permet d'éliminer le terme dépendant de A ; il reste le message encodé et un bruit de faible amplitude, supprimé par arrondi.</li>
 </ul>
+<div class="tool stp" id="stp-arrondi" data-t="arrondi --etapes" data-h="200" data-a="Déchiffrement par arrondi, étape par étape" data-steps></div>
 <p>La page <a href="comprendre.html#lwe">Comprendre la PQC</a> illustre la difficulté du problème avec un secret à une seule dimension. La démonstration ci-dessous va plus loin et chiffre un bit.</p>
 </section>
 
@@ -134,6 +139,7 @@
 <li>La décapsulation vérifie le chiffré par rechiffrement (<abbr class="g" data-g="fo">transformation de Fujisaki-Okamoto</abbr>, détaillée plus bas), ce qui protège contre les chiffrés forgés.</li>
 </ul>
 
+<div class="tool stp" id="fig-dimension" data-t="dimension --k 3" data-h="210" data-a="D'un entier à 768 coefficients"></div>
 <div class="lv2">
 <h3>Jeux de paramètres</h3>
 <p>La norme définit trois jeux de paramètres ; plus la catégorie est élevée, plus les clés sont volumineuses.</p>
@@ -145,6 +151,7 @@
 <tr><td>ML-KEM-1024</td><td class="n">1 568</td><td class="n">3 168</td><td class="n">1 568</td><td class="n">5</td></tr>
 </tbody><caption>Tailles en octets (FIPS 203). Le secret partagé fait toujours 32 octets.</caption></table></div>
 <p>À titre de comparaison, une clé publique <abbr class="g" data-g="x25519">X25519</abbr> fait 32 octets. Ce surcoût affecte surtout les liaisons radio et les objets contraints ; l'<a href="iot.html#outil-tailles">explorateur de tailles</a> calcule le nombre de trames nécessaires.</p>
+<div class="tool stp" id="fig-params" data-t="tailles --fips203" data-h="230" data-a="Tailles des clés et chiffrés des trois jeux de paramètres"></div>
 </div>
 
 <div class="lv3">
@@ -162,6 +169,7 @@
 <li>Les fonctions de la famille SHA-3 (SHA3-256, SHA3-512, SHAKE128, SHAKE256) génèrent la matrice A et le bruit à partir de <abbr class="g" data-g="graine">graines</abbr>, et dérivent le secret partagé.</li>
 <li>Enfin, la transformation de Fujisaki-Okamoto : à la décapsulation, Alice <em>rechiffre</em> le secret obtenu et compare le résultat avec le chiffré reçu. En cas de différence, elle ne renvoie pas d'erreur mais une valeur pseudo-aléatoire dérivée d'un secret de sa clé privée (rejet implicite), ce qui ne fournit aucune information à un attaquant qui soumet des chiffrés modifiés.</li>
 </ul>
+<div class="tool stp" id="stp-fo" data-t="fo --etapes" data-h="250" data-a="Transformation de Fujisaki-Okamoto, étape par étape" data-steps></div>
 <div class="note piege"><div class="nt">Piège</div><p>Cette comparaison doit s'effectuer en <abbr class="g" data-g="tempsconstant">temps constant</abbr> ; à défaut, le temps de calcul révèle une information (voir la démonstration de <a href="comprendre.html#temps">fuite par le temps</a>). Des implémentations de Kyber, l'ancien nom d'ML-KEM, ont été vulnérables à des attaques de ce type. Exemple : KyberSlash (fin 2023), une fuite par la durée d'une division dans plusieurs implémentations de Kyber.</p></div>
 </div>
 </section>
@@ -190,5 +198,6 @@
 <script src="assets/site.js"></script>
 <script src="assets/tools.js"></script>
 <script src="assets/mlkem.js"></script>
+<script src="assets/schemas.js"></script>
 </body>
 </html>

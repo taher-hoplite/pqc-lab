@@ -42,6 +42,7 @@
 <tr><td><abbr class="g" data-g="shor">Shor</abbr> (1994)</td><td>Factorisation, <abbr class="g" data-g="logdiscret">logarithme discret</abbr> : RSA, Diffie-Hellman, courbes elliptiques</td><td>Résolution en <abbr class="g" data-g="polynomial">temps polynomial</abbr> : aucune taille de clé réaliste ne préserve la sécurité.</td></tr>
 <tr><td><abbr class="g" data-g="grover">Grover</abbr> (1996)</td><td>Recherche exhaustive : clés symétriques (AES), <abbr class="g" data-g="preimage">préimages</abbr> de fonctions de hachage</td><td>Accélération quadratique : le nombre d'évaluations nécessaires est ramené à environ sa racine carrée. Le doublement de la taille de clé compense ce gain.</td></tr>
 </tbody></table></div>
+<div class="tool stp" id="fig-quantique" data-t="securite --bits" data-h="280" data-a="Bits de sécurité avant et après un ordinateur quantique"></div>
 <div class="note retenir"><div class="nt">À retenir</div><p>Les algorithmes asymétriques actuels doivent être <strong>remplacés</strong> ; les algorithmes symétriques sont conservés avec des clés <strong>allongées</strong> (passage d'AES-128 à AES-256). La cryptographie post-quantique (PQC, <em>Post-Quantum Cryptography</em>) concerne donc l'établissement de clé et la signature, et non le chiffrement symétrique des données.</p></div>
 <div class="lv2">
 <h3>Catégories de sécurité du NIST</h3>
@@ -65,6 +66,7 @@
 <section>
 <h2 id="lwe">Difficulté du problème LWE</h2>
 <p>ML-KEM et ML-DSA reposent sur le problème <abbr class="g" data-g="lwe">LWE</abbr> (<em>Learning With Errors</em>). Ce problème consiste à retrouver un secret à partir d'équations publiées <em>presque</em> exactes, chacune entachée d'une erreur de faible amplitude. Sans le terme d'erreur, le système se résout par <abbr class="g" data-g="gauss">élimination de Gauss</abbr> ; avec l'erreur, les meilleures attaques connues ont un coût exponentiel en la dimension.</p>
+<div class="tool stp" id="stp-lwe" data-t="lwe --etapes" data-h="230" data-a="Construction d'une équation LWE, étape par étape" data-steps></div>
 <p>La démonstration ci-dessous utilise un <strong>modèle simplifié à une seule dimension</strong> : pour chaque valeur publique a, la valeur publiée est b = a·s + e (modulo 97), où s est le secret et e une erreur de faible amplitude. Chaque point représente un couple (a, b). Le curseur fixe une valeur candidate pour s ; les points verts sont ceux qui vérifient l'équation pour cette valeur, à l'erreur près.</p>
 
 <div class="tool" id="tool-lwe">
@@ -95,6 +97,7 @@
 <section>
 <h2 id="hybride">Hybridation classique et post-quantique</h2>
 <p>Un schéma post-quantique récent peut présenter une faiblesse encore inconnue, tandis qu'un schéma classique ne résiste pas à un ordinateur quantique. L'<abbr class="g" data-g="hybride">hybridation</abbr> dérive la clé de session des <strong>deux</strong> secrets partagés : sa compromission suppose de casser les deux schémas. La démonstration ci-dessous applique ce principe à deux scénarios de compromission.</p>
+<div class="tool stp" id="stp-hybride" data-t="hybride --etapes" data-h="230" data-a="Hybridation X25519 et ML-KEM, étape par étape" data-steps></div>
 <div class="tool" id="tool-hybrid">
 <div class="tool-h"><h3>hybrid --scenario</h3><span class="tag">Interactif</span></div>
 <div class="pill-row" style="margin-top:0">
@@ -115,6 +118,7 @@
 <section>
 <h2 id="temps">Attaques par canal auxiliaire temporel</h2>
 <p>La sécurité mathématique d'un algorithme ne garantit pas celle de son implémentation : un temps d'exécution dépendant de données secrètes constitue un canal auxiliaire. Exemple : une comparaison de code chiffre par chiffre qui s'interrompt au premier chiffre incorrect. Sa durée croît avec la longueur du préfixe correct ; un attaquant qui <em>mesure</em> cette durée retrouve le code chiffre par chiffre.</p>
+<div class="tool stp" id="stp-temps" data-t="temps --etapes" data-h="220" data-a="Fuite par le temps d'une comparaison de code, étape par étape" data-steps></div>
 <div class="tool" id="tool-timing">
 <div class="tool-h"><h3>timing --pin</h3><span class="tag">Interactif</span></div>
 <div class="pill-row" style="margin-top:0">
@@ -184,5 +188,6 @@
 <script src="assets/glossary.js"></script>
 <script src="assets/site.js"></script>
 <script src="assets/tools.js"></script>
+<script src="assets/schemas.js"></script>
 </body>
 </html>

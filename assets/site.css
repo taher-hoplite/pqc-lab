@@ -756,3 +756,15 @@ details.discret[open] summary{margin-bottom:6px}
 @keyframes glIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media (max-width:640px){.gl-row{grid-template-columns:1fr;gap:6px}}
 @media (prefers-reduced-motion:reduce){.gl-row{animation:none}.gl-body,.gl-sort i,.gl-h svg{transition:none!important}}
+
+/* schémas pas à pas */
+.stp .sv{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.stp svg{display:block;width:100%;min-width:520px;height:auto;background:var(--bg-sunk);border:1px solid var(--line)}
+.stp svg text{font:500 13px var(--mono);fill:var(--fg)}
+.stp svg .s{font-size:11px;fill:var(--fg-3)}
+.stp .cap{margin:14px 0 0;text-align:justify;hyphens:auto;min-height:4.8em}
+.stp .nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:12px}
+.stp .dots i{display:inline-block;width:22px;height:3px;margin-right:4px;background:var(--line-strong)}
+.stp .dots i.on{background:var(--accent)}
+.stp .nav .btn{min-height:38px;padding:0 14px}
+.stp.fig .cap{min-height:0;font-size:.9rem;color:var(--fg-3)}
