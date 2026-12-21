@@ -37,6 +37,10 @@ window.PQC_GLOSSARY = {
   chiffre:["Chiffré","Résultat d'un chiffrement (ciphertext) : suite d'octets d'apparence aléatoire, dont le contenu ne peut être retrouvé qu'avec la bonne clé. Pour ML-KEM-768, le chiffré mesure 1 088 octets."],
   clepub:["Clé publique / clé privée","Paire de clés liées mathématiquement. La clé publique peut être diffusée librement et sert à chiffrer ou encapsuler ; la clé privée reste secrète et seule permet de déchiffrer ou décapsuler. Dans FIPS 203, elles s'appellent ek et dk."],
   clepartagee:["Clé partagée","Clé secrète obtenue à l'identique par les deux parties à l'issue d'un échange de clés, sans avoir circulé sur le réseau. Elle sert ensuite à chiffrer les échanges avec un algorithme symétrique comme AES."],
+  borne:["Borne théorique","Meilleur résultat possible en théorie, sur une machine parfaite. Un ordinateur quantique réel, sujet aux erreurs et plus lent qu'un ordinateur classique à chaque étape, s'en approche sans l'atteindre."],
+  profondeur:["Profondeur d'un circuit","Nombre d'étapes de calcul qui doivent s'enchaîner l'une après l'autre. Celles de Grover se répartissent mal entre plusieurs machines : multiplier les ordinateurs ne raccourcit presque pas le calcul."],
+  bitssecu:["Bits de sécurité","Mesure de la résistance d'un algorithme : n bits de sécurité signifient qu'une attaque demande environ 2ⁿ opérations. Avec Grover, une clé AES de 128 bits passe en théorie à 64 bits de sécurité."],
+  conservatrice:["Estimation conservatrice","Estimation volontairement prudente : elle suppose l'attaquant dans les meilleures conditions possibles. La sécurité réelle est au moins égale à celle annoncée."],
   aleafixe:["Aléa fixé","ML-KEM a besoin d'octets tirés au hasard : 64 pour générer une paire de clés, 32 pour encapsuler. La librairie les demande normalement au système d'exploitation, et chaque exécution donne alors un résultat différent. Pour les tests, ces octets sont imposés : chaque cas du NIST fournit les octets à utiliser et le résultat qu'ils doivent produire."],
   determinisme:["Déterminisme","Avec les mêmes entrées, on obtient toujours exactement le même résultat, comme une fonction en mathématiques."],
   hybride:["Hybridation","Combiner un algorithme classique et un algorithme post-quantique pour que la sécurité tienne si l'un des deux est cassé."],
@@ -91,7 +95,7 @@ window.PQC_GLOSSARY = {
 
 /* Thèmes du glossaire (page Réviser) */
 window.PQC_GLOSS_THEMES = [
-  ['quantique', 'Menace quantique', ['pqc','qkd','shor','grover','hndl','crqc','mosca','hybride','agilite']],
+  ['quantique', 'Menace quantique', ['pqc','qkd','shor','grover','borne','profondeur','bitssecu','conservatrice','hndl','crqc','mosca','hybride','agilite']],
   ['algos', 'Algorithmes et normes PQC', ['kem','ml-kem','ml-dsa','slh-dsa','fn-dsa','hqc','lwe','lms','xmss','fips']],
   ['mlkem', 'Fonctionnement de ML-KEM', ['encaps','decaps','chiffre','clepub','clepartagee','aleafixe','determinisme','rejet','kpke','modulo','graine','ntt','sha3','aes','vecteurs','pseudocode']],
   ['impl', 'Implémentation et sécurité', ['compilation','supply','tempsconstant','dudect','sca','masquage','micrologiciel','wasm','hsm','se','secureboot','cbom']],
