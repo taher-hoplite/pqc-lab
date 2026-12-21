@@ -713,3 +713,7 @@ details.discret summary::after{content:none}
 details.discret summary::before{content:"›";display:inline-block;transition:transform .2s}
 details.discret[open] summary::before{transform:rotate(90deg)}
 details.discret[open] summary{margin-bottom:6px}
+
+/* Textes des infobulles justifiés */
+.tip,.stip .c,.stip .w{text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+.tip b{display:block;text-align:left}
