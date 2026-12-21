@@ -18,13 +18,10 @@ const RC: [u64; 24] = [
 ];
 
 /// Décalages de rotation, indexés par x + 5y.
-const RHO: [u32; 25] = [
-    0, 1, 62, 28, 27, //
-    36, 44, 6, 55, 20, //
-    3, 10, 43, 25, 39, //
-    41, 45, 15, 21, 8, //
-    18, 2, 61, 56, 14,
-];
+/// Ordre de parcours de π (cases visitées à partir de la case 1) et
+/// rotations ρ correspondantes.
+const PI: [usize; 24] = [10, 7, 11, 17, 18, 3, 5, 16, 8, 21, 24, 4, 15, 23, 19, 13, 12, 2, 20, 14, 22, 9, 6, 1];
+const ROT: [u32; 24] = [1, 3, 6, 10, 15, 21, 28, 36, 45, 55, 2, 14, 27, 41, 56, 8, 25, 43, 62, 18, 39, 61, 20, 44];
 
 /// La permutation `Keccak-f[1600]` : 24 tours de cinq étapes.
 fn keccak_f(a: &mut [u64; 25]) {
@@ -41,16 +38,19 @@ fn keccak_f(a: &mut [u64; 25]) {
             }
         }
         // ρ et π : rotation de chaque mot, puis déplacement dans la grille.
-        let mut b = [0u64; 25];
-        for x in 0..5 {
-            for y in 0..5 {
-                b[y + 5 * ((2 * x + 3 * y) % 5)] = a[x + 5 * y].rotate_left(RHO[x + 5 * y]);
-            }
+        // On suit le cycle de π à partir de la case 1, sans tableau auxiliaire.
+        let mut prec = a[1];
+        for i in 0..24 {
+            let j = PI[i];
+            let t = a[j];
+            a[j] = prec.rotate_left(ROT[i]);
+            prec = t;
         }
         // χ : la seule étape non linéaire.
         for y in 0..5 {
+            let l = [a[5 * y], a[5 * y + 1], a[5 * y + 2], a[5 * y + 3], a[5 * y + 4]];
             for x in 0..5 {
-                a[x + 5 * y] = b[x + 5 * y] ^ (!b[(x + 1) % 5 + 5 * y] & b[(x + 2) % 5 + 5 * y]);
+                a[x + 5 * y] = l[x] ^ (!l[(x + 1) % 5] & l[(x + 2) % 5]);
             }
         }
         // ι : une constante pour casser la symétrie entre les tours.
@@ -83,9 +83,18 @@ impl Sponge {
 
     pub fn absorb(&mut self, data: &[u8]) {
         assert!(!self.squeezing, "absorption après le début de l'essorage");
-        for &b in data {
-            self.xor_byte(self.pos, b);
-            self.pos += 1;
+        let mut data = data;
+        while !data.is_empty() {
+            // Mots entiers de 8 octets quand c'est possible, octet par octet sinon.
+            if self.pos % 8 == 0 && data.len() >= 8 && self.pos + 8 <= self.rate {
+                self.state[self.pos / 8] ^= u64::from_le_bytes(data[..8].try_into().unwrap());
+                self.pos += 8;
+                data = &data[8..];
+            } else {
+                self.xor_byte(self.pos, data[0]);
+                self.pos += 1;
+                data = &data[1..];
+            }
             if self.pos == self.rate {
                 keccak_f(&mut self.state);
                 self.pos = 0;
@@ -106,13 +115,21 @@ impl Sponge {
         if !self.squeezing {
             self.finish();
         }
-        for o in out.iter_mut() {
+        let mut out = out;
+        while !out.is_empty() {
             if self.pos == self.rate {
                 keccak_f(&mut self.state);
                 self.pos = 0;
             }
-            *o = self.get_byte(self.pos);
-            self.pos += 1;
+            if self.pos % 8 == 0 && out.len() >= 8 && self.pos + 8 <= self.rate {
+                out[..8].copy_from_slice(&self.state[self.pos / 8].to_le_bytes());
+                self.pos += 8;
+                out = &mut out[8..];
+            } else {
+                out[0] = self.get_byte(self.pos);
+                self.pos += 1;
+                out = &mut out[1..];
+            }
         }
     }
 

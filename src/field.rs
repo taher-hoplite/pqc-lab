@@ -26,6 +26,7 @@ impl Fq {
 
     /// Construit un élément à partir d'un entier x < q² (cas de tous les
     /// appels de la librairie). En temps constant.
+    #[inline(always)]
     pub fn new(x: u32) -> Self {
         debug_assert!(x < (Q as u32) * (Q as u32));
         Fq(barrett(x))
@@ -41,15 +42,18 @@ impl Fq {
         self.0
     }
 
+    #[inline(always)]
     pub fn add(self, other: Fq) -> Fq {
         Fq(reduce_once(self.0 + other.0))
     }
 
+    #[inline(always)]
     pub fn sub(self, other: Fq) -> Fq {
         // a - b + q est dans [1, 2q[ : jamais négatif.
         Fq(reduce_once(self.0 + Q - other.0))
     }
 
+    #[inline(always)]
     pub fn mul(self, other: Fq) -> Fq {
         Fq(barrett(self.0 as u32 * other.0 as u32))
     }
@@ -57,11 +61,14 @@ impl Fq {
 
 /// Ramène x de [0, 2q[ vers [0, q[ sans `if` : on retire q, et si le
 /// résultat est passé sous zéro, on rajoute q à l'aide d'un masque.
+#[inline(always)]
 fn reduce_once(x: u16) -> u16 {
-    let y = x.wrapping_sub(Q);
-    // mask vaut 0xFFFF si y est « négatif » (bit de poids fort à 1), 0 sinon.
-    let mask = crate::secret::barrier(0u16.wrapping_sub(y >> 15));
-    y.wrapping_add(Q & mask)
+    let y = x.wrapping_sub(Q) as i16;
+    // Décalage arithmétique : mask vaut 0xFFFF si y < 0, 0 sinon. C'est la
+    // forme de l'implémentation de référence ; elle se compile en opérations
+    // sans branchement, ce que confirme la mesure (examples/temps_constant.rs).
+    let mask = (y >> 15) as u16;
+    (y as u16).wrapping_add(Q & mask)
 }
 
 /// Réduction de Barrett : calcule x mod q pour x < q² sans division.
@@ -69,6 +76,7 @@ fn reduce_once(x: u16) -> u16 {
 /// Idée : x / q ≈ x × (2^32 / q) / 2^32. On précalcule 2^32 / q une fois pour
 /// toutes ; il ne reste qu'une multiplication et un décalage. L'estimation du
 /// quotient peut être trop petite de 1, d'où le `reduce_once` final.
+#[inline(always)]
 fn barrett(x: u32) -> u16 {
     let t = ((x as u64 * BARRETT) >> 32) as u32;
     reduce_once((x - t * Q as u32) as u16)

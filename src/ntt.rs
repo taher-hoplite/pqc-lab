@@ -72,16 +72,17 @@ pub fn ntt(f: &mut Poly) {
     let mut i = 1;
     let mut len = 128;
     while len >= 2 {
-        let mut start = 0;
-        while start < 256 {
+        // Chaque bloc de 2·len coefficients est un « papillon » : moitié
+        // basse et moitié haute, combinées avec la même racine ζ.
+        for bloc in f.chunks_exact_mut(2 * len) {
             let zeta = ZETAS[i];
             i += 1;
-            for j in start..start + len {
-                let t = zeta.mul(f[j + len]);
-                f[j + len] = f[j].sub(t);
-                f[j] = f[j].add(t);
+            let (bas, haut) = bloc.split_at_mut(len);
+            for (a, b) in bas.iter_mut().zip(haut.iter_mut()) {
+                let t = zeta.mul(*b);
+                *b = a.sub(t);
+                *a = a.add(t);
             }
-            start += 2 * len;
         }
         len /= 2;
     }
@@ -92,16 +93,15 @@ pub fn ntt_inv(f: &mut Poly) {
     let mut i = 127;
     let mut len = 2;
     while len <= 128 {
-        let mut start = 0;
-        while start < 256 {
+        for bloc in f.chunks_exact_mut(2 * len) {
             let zeta = ZETAS[i];
             i -= 1;
-            for j in start..start + len {
-                let t = f[j];
-                f[j] = t.add(f[j + len]);
-                f[j + len] = zeta.mul(f[j + len].sub(t));
+            let (bas, haut) = bloc.split_at_mut(len);
+            for (a, b) in bas.iter_mut().zip(haut.iter_mut()) {
+                let t = *a;
+                *a = t.add(*b);
+                *b = zeta.mul(b.sub(t));
             }
-            start += 2 * len;
         }
         len *= 2;
     }

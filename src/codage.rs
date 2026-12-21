@@ -118,18 +118,24 @@ pub fn sample_ntt(seed: &[u8; 34]) -> Poly {
     xof.absorb(seed);
     let mut a = ZERO_POLY;
     let mut j = 0;
-    let mut c = [0u8; 3];
-    while j < 256 {
-        xof.squeeze(&mut c);
-        let d1 = c[0] as u16 | ((c[1] as u16 & 0x0F) << 8);
-        let d2 = (c[1] as u16 >> 4) | ((c[2] as u16) << 4);
-        if d1 < Q {
-            a[j] = Fq::new(d1 as u32);
-            j += 1;
-        }
-        if d2 < Q && j < 256 {
-            a[j] = Fq::new(d2 as u32);
-            j += 1;
+    // Un bloc de SHAKE128 fait 168 octets, soit 56 groupes de 3 octets.
+    let mut bloc = [0u8; 168];
+    'tirage: loop {
+        xof.squeeze(&mut bloc);
+        for c in bloc.chunks_exact(3) {
+            let d1 = c[0] as u16 | ((c[1] as u16 & 0x0F) << 8);
+            let d2 = (c[1] as u16 >> 4) | ((c[2] as u16) << 4);
+            if d1 < Q {
+                a[j] = Fq::from_reduced(d1);
+                j += 1;
+            }
+            if d2 < Q && j < 256 {
+                a[j] = Fq::from_reduced(d2);
+                j += 1;
+            }
+            if j == 256 {
+                break 'tirage;
+            }
         }
     }
     a
