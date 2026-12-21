@@ -398,6 +398,46 @@
     window.addEventListener('scroll', hide, { passive: true });
   }
 
+  /* ---------- Accordéons qui se déroulent, panneaux d'onglets qui glissent ---------- */
+  function motion() {
+    var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (RM || !Element.prototype.animate) return;
+    function wrap(d) {
+      var w = d.querySelector(':scope > .acc'); if (w) return w;
+      w = document.createElement('div'); w.className = 'acc';
+      Array.prototype.slice.call(d.childNodes).forEach(function (n) { if (!(n.nodeType === 1 && n.tagName === 'SUMMARY')) w.appendChild(n); });
+      d.appendChild(w); return w;
+    }
+    document.addEventListener('click', function (e) {
+      var s = e.target.closest('summary'); if (!s) return;
+      var d = s.parentNode; if (d.tagName !== 'DETAILS' || !d.closest('main') || d.classList.contains('toc-m')) return;
+      e.preventDefault(); if (d._anim) return;
+      var w = wrap(d);
+      if (d.open) {
+        d._anim = 1;
+        w.animate([{ height: w.offsetHeight + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 260, easing: EASE, fill: 'forwards' });
+        setTimeout(function () { d.open = false; d._anim = 0; w.getAnimations().forEach(function (a) { a.cancel(); }); }, 260);
+      } else {
+        d.open = true; d._anim = 1; d.classList.add('opening');
+        w.animate([{ height: '0px' }, { height: w.offsetHeight + 'px' }], { duration: 380, easing: EASE });
+        var kids = w.querySelectorAll('li, tr, p'); if (!kids.length) kids = w.children;
+        Array.prototype.slice.call(kids, 0, 24).forEach(function (k, i) {
+          k.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: 60 + i * 35, easing: EASE, fill: 'backwards' });
+        });
+        setTimeout(function () { d._anim = 0; d.classList.remove('opening'); }, 400);
+      }
+    }, true);
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('.tabs [role="tab"]'); if (!b) return;
+      var list = b.parentNode, all = list.querySelectorAll('[role="tab"]'), idx = Array.prototype.indexOf.call(all, b);
+      var last = list._last == null ? 0 : list._last; list._last = idx;
+      if (idx === last) return;
+      var p = document.getElementById(b.getAttribute('aria-controls')); if (!p || p.hidden) return;
+      p.style.setProperty('--tp-dx', (idx > last ? 28 : -28) + 'px');
+      p.classList.remove('tp-in'); void p.offsetWidth; p.classList.add('tp-in');
+    });
+  }
+
   /* ---------- Onglets : seuls les onglets enfants directs du conteneur lui appartiennent ---------- */
   function tabs(scope) {
     (scope || document).querySelectorAll('[data-tabs]').forEach(function (box) {
@@ -499,7 +539,7 @@
     window.addEventListener('scroll', function () { if (cur) place(cur, false); }, { passive: true });
   }
 
-  buildChrome(); buildSubnav(); buildRail(); badgeTips(); newTabLinks(); wireChrome(); glideWatch(); anchors(); buildToc(); tooltips(); sourceTips(); tabs(); offline();
+  buildChrome(); buildSubnav(); buildRail(); badgeTips(); newTabLinks(); wireChrome(); glideWatch(); motion(); anchors(); buildToc(); tooltips(); sourceTips(); tabs(); offline();
   decode(document.querySelector('.hero h1, .pagehead h1'));
   window.PQC = {
     load: load, save: save, levelNow: levelNow, rebuildToc: buildToc,

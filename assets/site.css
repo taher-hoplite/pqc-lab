@@ -246,7 +246,7 @@ summary{cursor:pointer;padding:13px 0;font:700 .92rem var(--mono);list-style:non
 summary::-webkit-details-marker{display:none}
 summary::after{content:"[+]";color:var(--accent);font-weight:400;flex:none}
 details[open] summary::after{content:"[-]"}
-details>*:not(summary){margin-bottom:14px}
+details>*:not(summary,.acc){margin-bottom:14px}
 
 /* Onglets */
 .tabs{display:flex;gap:0;overflow-x:auto;scrollbar-width:none;margin:18px 0 12px;border-bottom:1px solid var(--line)}
@@ -494,7 +494,7 @@ figcaption{color:var(--fg-3);font-size:.82rem;margin-top:8px}
 .glide.gl-on .gl-ind{display:block}
 .glide.gl-on button{position:relative;z-index:1}
 .seg.glide.gl-on .gl-ind{top:-1px;bottom:-1px;background:var(--accent);box-shadow:var(--glow);border-radius:2px}
-.seg.glide.gl-on button{transition:color .2s}
+.seg.glide.gl-on button{transition:color .2s,transform .32s cubic-bezier(.34,1.8,.5,1)}
 .seg.glide.gl-on button[aria-pressed="true"]{background:transparent;color:var(--accent-ink)}
 .tabs.glide.gl-on .gl-ind{bottom:-1px;background:var(--accent-soft);border-bottom:2px solid var(--accent)}
 .tabs.glide.gl-on button[aria-selected="true"],.tabs.glide.gl-on button[aria-pressed="true"]{background:transparent;border-bottom-color:transparent}
@@ -506,6 +506,20 @@ figcaption{color:var(--fg-3);font-size:.82rem;margin-top:8px}
 .panel.morph.shown .grp{opacity:1;transform:none;transition:opacity .2s ease-out,transform .25s cubic-bezier(.2,.7,.2,1)}
 .panel.morph.shown .grp:nth-child(1){transition-delay:.12s}.panel.morph.shown .grp:nth-child(2){transition-delay:.17s}.panel.morph.shown .grp:nth-child(3){transition-delay:.22s}
 .panel.flash{box-shadow:var(--glow)}
+/* Appui qui s'écrase */
+:is(.btn,.ibtn,.seg button,.tabs button,.pill-row button,.filters button){transition:transform .32s cubic-bezier(.34,1.8,.5,1),background-color .18s,color .18s,border-color .18s,box-shadow .18s}
+:is(.btn,.ibtn,.pill-row button,.filters button):active{transform:scale(.88);transition-duration:.07s}
+:is(.seg button,.tabs button):active{transform:scaleX(1.08) scaleY(.82);transition-duration:.07s}
+.ibtn svg{transition:transform .45s cubic-bezier(.34,1.8,.5,1)}
+.ibtn[aria-expanded="true"] svg{transform:rotate(90deg)}
+/* Accordéons : contenu enveloppé au premier clic */
+details>.acc{overflow:hidden}
+details>.acc>*{margin-bottom:14px}
+details:not(.toc-m) summary::after{display:inline-block;transition:transform .35s cubic-bezier(.34,1.6,.5,1)}
+details.opening summary::after{transform:rotateX(360deg)}
+/* Panneaux d'onglets qui glissent */
+.tp-in{animation:tpin .38s cubic-bezier(.2,.7,.2,1)}
+@keyframes tpin{from{opacity:0;transform:translateX(var(--tp-dx,24px))}to{opacity:1;transform:none}}
 
 /* Lecture : texte courant en serif, ligne d'environ 66 caractères, interligne généreux */
 article p,article li,article .note p,article td,article dd{font-family:var(--serif)}
