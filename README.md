@@ -73,12 +73,14 @@ cd ml-kem-rs
 cargo test --release
 ```
 
-## Consultation en local
+## Stack technique
 
-Le site est fait de pages HTML, CSS et JavaScript, sans dépendance, publiées avec GitHub Pages.
+- HTML, CSS, JavaScript, sans dépendance
+- Rust pour ml-kem-rs
+- GitHub Pages
 
 ```sh
-python -m http.server 8765   # puis http://localhost:8765
+python -m http.server 8765
 ```
 
 ---
