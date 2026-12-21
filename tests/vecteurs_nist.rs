@@ -32,7 +32,7 @@ fn vecteurs_nist() {
         eprintln!("vecteurs du NIST absents ({chemin}) : test non effectué, voir le README");
         return;
     };
-    let (mut kg, mut en, mut de) = (0, 0, 0);
+    let (mut kg, mut en, mut de, mut ck) = (0, 0, 0, 0);
     for (num, ligne) in texte.lines().enumerate() {
         let f: Vec<&str> = ligne.split_whitespace().collect();
         if f.is_empty() {
@@ -55,15 +55,28 @@ fn vecteurs_nist() {
                 en += 1;
             }
             "decaps" => {
-                let dk = DecapsulationKey::from_bytes(p, &unhex(f[2])).expect(&ctx);
-                let c = Ciphertext::from_bytes(p, &unhex(f[3])).expect(&ctx);
+                let dk = DecapsulationKey::from_bytes(p, &unhex(f[3])).expect(&ctx);
+                let c = Ciphertext::from_bytes(p, &unhex(f[4])).expect(&ctx);
+                // Chiffré valide (ok = 1) ou trafiqué (ok = 0) : dans les deux
+                // cas, la clé renvoyée doit être celle du NIST (pour un chiffré
+                // trafiqué, c'est la clé de rejet implicite J(z ‖ c)).
                 let k = dk.decapsulate(&c).expect(&ctx);
-                assert_eq!(&k.as_bytes()[..], &unhex(f[4])[..], "k, {ctx}");
+                assert_eq!(&k.as_bytes()[..], &unhex(f[5])[..], "k, {ctx}");
                 de += 1;
+            }
+            "ekcheck" => {
+                let ok = EncapsulationKey::from_bytes(p, &unhex(f[3])).is_ok();
+                assert_eq!(ok, f[2] == "1", "vérification de ek, {ctx}");
+                ck += 1;
+            }
+            "dkcheck" => {
+                let ok = DecapsulationKey::from_bytes(p, &unhex(f[3])).is_ok();
+                assert_eq!(ok, f[2] == "1", "vérification de dk, {ctx}");
+                ck += 1;
             }
             autre => panic!("type de cas inconnu : {autre}"),
         }
     }
-    eprintln!("vecteurs du NIST : {kg} génération, {en} encapsulation, {de} décapsulation, tous corrects");
-    assert!(kg + en + de > 0, "fichier de vecteurs vide");
+    eprintln!("vecteurs du NIST : {kg} génération, {en} encapsulation, {de} décapsulation, {ck} vérifications de clé, tous corrects");
+    assert!(kg + en + de + ck > 0, "fichier de vecteurs vide");
 }

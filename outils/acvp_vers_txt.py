@@ -12,7 +12,9 @@ Usage :
 Format de sortie, une ligne par cas (valeurs en hexadécimal) :
   keygen  <jeu> <d> <z> <ek> <dk>
   encaps  <jeu> <ek> <m> <c> <k>
-  decaps  <jeu> <dk> <c> <k>
+  decaps  <jeu> <ok> <dk> <c> <k>      ok : 1 si le chiffré est valide, 0 s'il est trafiqué
+  ekcheck <jeu> <ok> <ek>              ok : 1 si la clé doit être acceptée
+  dkcheck <jeu> <ok> <dk>
 """
 
 import json
@@ -38,10 +40,14 @@ def main(fichiers):
             for t in g["tests"]:
                 if "d" in t and "z" in t:
                     print("keygen", jeu, *(champ(t, g, x) for x in ("d", "z", "ek", "dk")))
-                elif fonction.startswith("encap"):
+                elif fonction == "encapsulation":
                     print("encaps", jeu, *(champ(t, g, x) for x in ("ek", "m", "c", "k")))
-                elif fonction.startswith("decap"):
-                    print("decaps", jeu, *(champ(t, g, x) for x in ("dk", "c", "k")))
+                elif fonction == "encapsulationkeycheck":
+                    print("ekcheck", jeu, int(t["testPassed"]), champ(t, g, "ek"))
+                elif fonction == "decapsulationkeycheck":
+                    print("dkcheck", jeu, int(t["testPassed"]), champ(t, g, "dk"))
+                elif fonction == "decapsulation":
+                    print("decaps", jeu, int(t.get("testPassed", True)), *(champ(t, g, x) for x in ("dk", "c", "k")))
                 else:
                     continue
                 n += 1

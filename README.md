@@ -79,13 +79,15 @@ Chaque fichier correspond à une partie de FIPS 203. Ordre conseillé :
    directement des algorithmes de la norme en Python, avec le SHA-3 de la
    bibliothèque standard. Les deux versions donnent les mêmes clés, chiffrés
    et clés partagées sur 24 cas.
-3. **Vecteurs officiels du NIST** : le test est prêt (`tests/vecteurs_nist.rs`)
-   mais les fichiers ne sont pas encore téléchargés (voir ci-dessous). Tant
-   qu'ils ne sont pas passés, la conformité à la norme n'est pas prouvée : les
-   deux implémentations ci-dessus ont le même auteur et peuvent partager une
-   même erreur de lecture.
+3. **Vecteurs officiels du NIST** (`tests/vecteurs_nist.rs`) : les 240 cas
+   ACVP pour FIPS 203 passent, sur les trois jeux de paramètres :
+   75 générations de clés, 75 encapsulations, 30 décapsulations (dont des
+   chiffrés trafiqués, donc le rejet implicite) et 60 vérifications de clés
+   (clés publiques mal formées, clés secrètes à l'empreinte modifiée).
 
-### Vecteurs du NIST
+### Mettre à jour les vecteurs du NIST
+
+Les vecteurs convertis sont dans `tests/vecteurs/nist.txt`. Pour les refaire :
 
 1. Télécharger depuis https://github.com/usnistgov/ACVP-Server, dossier
    `gen-val/json-files/` :
@@ -97,7 +99,8 @@ Chaque fichier correspond à une partie de FIPS 203. Ordre conseillé :
 
 ## Limites connues
 
-- **Non audité**, et pas encore validé avec les vecteurs du NIST.
+- **Non audité.** Passer les vecteurs du NIST prouve que les calculs sont
+  justes, pas que le code résiste aux attaques.
 - **Temps constant** : les calculs sur les secrets n'utilisent ni branchement
   ni division (réduction de Barrett, compression sans division, comparaison
   et choix final sans `if`). Ce n'est vérifié que par lecture du code, pas
