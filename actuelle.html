@@ -13,7 +13,8 @@
 <script>(function(){var d=document.documentElement,t='dark';try{t=localStorage.getItem('pqc-theme')||'dark';}catch(e){}if(t==='light'||t==='dark')d.setAttribute('data-theme',t);})();</script>
 <link rel="stylesheet" href="assets/site.css">
 <style>
-.stp svg{width:100%;height:auto;background:var(--bg-sunk);border:1px solid var(--line)}
+.stp .sv{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.stp svg{display:block;width:100%;min-width:520px;height:auto;background:var(--bg-sunk);border:1px solid var(--line)}
 .stp svg text{font:500 13px var(--mono);fill:var(--fg)}
 .stp svg .s{font-size:11px;fill:var(--fg-3)}
 .stp .cap{margin:14px 0 0;text-align:justify;hyphens:auto;min-height:4.8em}
@@ -70,7 +71,7 @@
 <p><abbr class="g" data-g="aes">AES</abbr>, standard depuis 2001, chiffre des blocs de 16 octets avec une clé de 128, 192 ou 256 bits. Il enchaîne 10, 12 ou 14 tours, chacun composé de quatre opérations simples qui, répétées, mélangent le message et la clé au point de rendre le résultat indiscernable du hasard. Le schéma suivant calcule réellement le premier tour d'AES-128 sur un bloc de texte.</p>
 <div class="tool stp" id="stp-aes">
 <div class="tool-h"><h3>aes --tour</h3><span class="tag">Pas à pas</span></div>
-<svg viewBox="0 0 600 190" role="img" aria-label="Premier tour d'AES-128, opération par opération"><g class="obj"></g></svg>
+<div class="sv"><svg viewBox="0 0 600 190" role="img" aria-label="Premier tour d'AES-128, opération par opération"><g class="obj"></g></svg></div>
 <p class="cap"></p>
 <div class="nav"><span class="dots"></span><span class="rowgap"><button type="button" class="btn sec prev">Précédent</button> <button type="button" class="btn sec next">Suivant</button></span></div>
 </div>
@@ -110,7 +111,7 @@
 <p>L'analogie habituelle est celle du cadenas : un cadenas ouvert se ferme sans clé, mais seule la clé de son propriétaire permet de l'ouvrir. Le schéma suivant applique ce principe à l'établissement d'une clé AES entre deux parties, Alice et Bob, observées par un attaquant.</p>
 <div class="tool stp" id="stp-cad">
 <div class="tool-h"><h3>cadenas --etapes</h3><span class="tag">Pas à pas</span></div>
-<svg viewBox="0 0 600 230" role="img" aria-label="Établissement d'une clé avec un cadenas, étape par étape">
+<div class="sv"><svg viewBox="0 0 600 230" role="img" aria-label="Établissement d'une clé avec un cadenas, étape par étape">
   <rect x="20" y="70" width="140" height="60" fill="none" stroke="var(--accent)"/>
   <text x="90" y="96" text-anchor="middle">Alice</text><text class="s" x="90" y="116" text-anchor="middle">détient la clé privée</text>
   <rect x="440" y="70" width="140" height="60" fill="none" stroke="var(--accent-2)"/>
@@ -121,7 +122,7 @@
   <line x1="300" y1="104" x2="300" y2="176" stroke="var(--line)" stroke-dasharray="2 3"/>
   <text class="s" x="300" y="92" text-anchor="middle">réseau public</text>
   <g class="obj"></g>
-</svg>
+</svg></div>
 <p class="cap"></p>
 <div class="nav"><span class="dots"></span><span class="rowgap"><button type="button" class="btn sec prev">Précédent</button> <button type="button" class="btn sec next">Suivant</button></span></div>
 </div>
@@ -180,7 +181,7 @@
 <p><abbr class="g" data-g="dh">Diffie-Hellman</abbr> (1976) établit une clé commune sans qu'aucune des deux parties ne la choisisse ni ne la transmette. Chacune publie une valeur dérivée de son secret, puis combine son secret avec la valeur publiée par l'autre. L'analogie usuelle est celle du mélange de peintures.</p>
 <div class="tool stp" id="stp-dh">
 <div class="tool-h"><h3>diffie-hellman --couleurs</h3><span class="tag">Pas à pas</span></div>
-<svg viewBox="0 0 600 230" role="img" aria-label="Diffie-Hellman expliqué par le mélange de couleurs"><g class="obj"></g></svg>
+<div class="sv"><svg viewBox="0 0 600 230" role="img" aria-label="Diffie-Hellman expliqué par le mélange de couleurs"><g class="obj"></g></svg></div>
 <p class="cap"></p>
 <div class="nav"><span class="dots"></span><span class="rowgap"><button type="button" class="btn sec prev">Précédent</button> <button type="button" class="btn sec next">Suivant</button></span></div>
 </div>
@@ -208,7 +209,7 @@
 <p>Les <abbr class="g" data-g="courbes">courbes elliptiques</abbr> appliquent le principe de Diffie-Hellman à un autre ensemble : les points d'une courbe d'équation y² = x³ + ax + b. On y définit une « addition » de deux points par une construction géométrique, présentée ci-dessous sur une courbe réelle.</p>
 <div class="tool stp" id="stp-ec">
 <div class="tool-h"><h3>courbe --addition</h3><span class="tag">Pas à pas</span></div>
-<svg viewBox="0 0 600 230" role="img" aria-label="Addition de deux points sur une courbe elliptique"><g class="obj"></g></svg>
+<div class="sv"><svg viewBox="0 0 600 230" role="img" aria-label="Addition de deux points sur une courbe elliptique"><g class="obj"></g></svg></div>
 <p class="cap"></p>
 <div class="nav"><span class="dots"></span><span class="rowgap"><button type="button" class="btn sec prev">Précédent</button> <button type="button" class="btn sec next">Suivant</button></span></div>
 </div>
@@ -220,14 +221,14 @@
 <p>La <abbr class="g" data-g="signature">signature</abbr> emploie les clés dans l'autre sens : le signataire calcule la signature avec sa <strong>clé privée</strong>, et toute personne la vérifie avec la <strong>clé publique</strong>. Elle garantit l'origine et l'intégrité d'un document, d'une mise à jour logicielle ou d'un certificat.</p>
 <div class="tool stp" id="stp-sig">
 <div class="tool-h"><h3>signature --etapes</h3><span class="tag">Pas à pas</span></div>
-<svg viewBox="0 0 600 230" role="img" aria-label="Signature et vérification, étape par étape">
+<div class="sv"><svg viewBox="0 0 600 230" role="img" aria-label="Signature et vérification, étape par étape">
   <rect x="20" y="70" width="140" height="60" fill="none" stroke="var(--accent)"/>
   <text x="90" y="96" text-anchor="middle">Éditeur</text><text class="s" x="90" y="116" text-anchor="middle">détient la clé privée</text>
   <rect x="440" y="70" width="140" height="60" fill="none" stroke="var(--accent-2)"/>
   <text x="510" y="96" text-anchor="middle">Utilisateur</text><text class="s" x="510" y="116" text-anchor="middle">connaît la clé publique</text>
   <line x1="160" y1="100" x2="440" y2="100" stroke="var(--line-strong)" stroke-dasharray="4 4"/>
   <g class="obj"></g>
-</svg>
+</svg></div>
 <p class="cap"></p>
 <div class="nav"><span class="dots"></span><span class="rowgap"><button type="button" class="btn sec prev">Précédent</button> <button type="button" class="btn sec next">Suivant</button></span></div>
 </div>
@@ -239,7 +240,7 @@
 <p>La cryptographie asymétrique suppose que chacun dispose de la bonne clé publique de son interlocuteur. Sur Internet, cette clé arrive par le réseau, où un attaquant peut la substituer. Les <abbr class="g" data-g="certificat">certificats</abbr> résolvent ce problème par une chaîne de signatures.</p>
 <div class="tool stp" id="stp-cert">
 <div class="tool-h"><h3>certificat --chaine</h3><span class="tag">Pas à pas</span></div>
-<svg viewBox="0 0 600 230" role="img" aria-label="Chaîne de certificats, étape par étape"><g class="obj"></g></svg>
+<div class="sv"><svg viewBox="0 0 600 230" role="img" aria-label="Chaîne de certificats, étape par étape"><g class="obj"></g></svg></div>
 <p class="cap"></p>
 <div class="nav"><span class="dots"></span><span class="rowgap"><button type="button" class="btn sec prev">Précédent</button> <button type="button" class="btn sec next">Suivant</button></span></div>
 </div>
@@ -251,7 +252,7 @@
 <p>Une connexion <abbr class="g" data-g="tls">TLS</abbr> 1.3, utilisée par les sites en https, assemble toutes les briques précédentes. Le schéma suivant en détaille l'ouverture.</p>
 <div class="tool stp" id="stp-tls">
 <div class="tool-h"><h3>tls --ouverture</h3><span class="tag">Pas à pas</span></div>
-<svg viewBox="0 0 600 230" role="img" aria-label="Ouverture d'une connexion TLS 1.3, étape par étape"><g class="obj"></g></svg>
+<div class="sv"><svg viewBox="0 0 600 230" role="img" aria-label="Ouverture d'une connexion TLS 1.3, étape par étape"><g class="obj"></g></svg></div>
 <p class="cap"></p>
 <div class="nav"><span class="dots"></span><span class="rowgap"><button type="button" class="btn sec prev">Précédent</button> <button type="button" class="btn sec next">Suivant</button></span></div>
 </div>
