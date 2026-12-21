@@ -162,4 +162,35 @@
     {c:"Les deux parties échangent un message Finished, qui prouve que chacune a vu exactement les mêmes messages. Un attaquant qui en aurait modifié un serait détecté ici.",o:C+msg(60,'ClientHello + clé X25519',1)+msg(100,'ServerHello + clé X25519',-1)+msg(140,'certificat + signature',-1)+msg(180,'Finished',1,'--accent')},
     {c:"Les données de l'application, la page web par exemple, circulent ensuite chiffrées par AES-GCM avec des clés dérivées du secret commun. L'ensemble de l'ouverture prend un aller-retour sur le réseau.",o:C+box(170,95,260,'données chiffrées (AES-GCM)','--amber')+arr(134,166,110)+arr(434,466,110)}
   ]);
+
+  /* ---------- figures fixes ---------- */
+  function fig(id,svg,h){var el=$(id);if(!el)return;el.querySelector('.obj').innerHTML=svg;if(h)el.querySelector('svg').setAttribute('viewBox','0 0 600 '+h);}
+  (function(){var b='01000001',w=[128,64,32,16,8,4,2,1],g='';
+    for(var i=0;i<8;i++){var x=100+i*50,on=b[i]==='1';g+=txt(x+23,22,w[i],'s')+'<rect x="'+x+'" y="32" width="46" height="40" fill="'+(on?'var(--accent-soft)':'var(--bg-elev)')+'" stroke="var('+(on?'--accent':'--line-strong')+')"/>'+txt(x+23,58,b[i]);}
+    g+='<text x="30" y="58">A</text>'+txt(300,100,'1 octet = 8 bits','s')+txt(300,126,'A = 64 + 1 = 65 = 41 en hexadécimal');
+    fig('fig-octet',g);})();
+  function cells(x,y,n,cols,col,alt){var g='';for(var i=0;i<n;i++){var c=alt&&alt(i)?alt(i):col;g+='<rect x="'+(x+(i%cols)*15)+'" y="'+(y+Math.floor(i/cols)*15)+'" width="13" height="13" fill="'+c+'" stroke="var(--line-strong)" stroke-width="0.5"/>';}return g;}
+  var g32=function(alt){return cells(440,70,32,8,'var(--accent-soft)',alt)+txt(500,58,'32 octets','s');};
+  var fn=box(250,90,110,'SHA-256','--accent-2');
+  stepper('stp-hash',[
+    {c:"Le texte « Bonjour », 7 octets, passe dans SHA-256. Le résultat est une empreinte de 32 octets, représentée par 32 carrés.",o:box(20,90,170,'« Bonjour »','--fg-3')+txt(105,140,'7 octets','s')+arr(192,246,105)+fn+arr(362,436,105)+g32()},
+    {c:"Un fichier d'un gigaoctet donne lui aussi une empreinte de 32 octets exactement. La taille de l'empreinte ne dépend jamais de la taille de l'entrée.",o:box(20,90,170,'fichier de 1 Go','--fg-3')+txt(105,140,'1 000 000 000 octets','s')+arr(192,246,105)+fn+arr(362,436,105)+g32()},
+    {c:"« bonjour », avec une minuscule, ne diffère que d'un bit de « Bonjour ». Pourtant, environ la moitié des bits de l'empreinte changent, ici en orange : c'est l'effet avalanche. Deux empreintes proches ne révèlent pas deux entrées proches.",o:box(20,90,170,'« bonjour »','--fg-3')+txt(105,140,'1 bit modifié','s')+arr(192,246,105)+fn+arr(362,436,105)+g32(function(i){return [1,2,5,7,8,11,12,14,17,18,20,23,25,26,29,31].indexOf(i)>=0?'var(--amber)':0;})},
+    {c:"Le chemin inverse est impossible : aucune méthode connue ne permet de retrouver l'entrée à partir de l'empreinte, ni de fabriquer une seconde entrée de même empreinte.",o:box(20,90,170,'« Bonjour »','--fg-3')+fn+g32()+'<line x1="436" y1="160" x2="110" y2="160" stroke="var(--red)" stroke-dasharray="5 4"/><path d="M110 160 l8 -4 v8 z" fill="var(--red)"/>'+'<text x="273" y="185" text-anchor="middle" style="fill:var(--red)">impossible</text>'}
+  ]);
+  var S=function(x,y,w,t,sub){return box(x,y,w,t,'--amber')+(sub?txt(x+w/2,y+46,sub,'s'):'');},U=function(x,y,w,t,sub){return box(x,y,w,t,'--accent')+(sub?txt(x+w/2,y+46,sub,'s'):'');};
+  var rp=S(30,20,120,'p = 11'),rq=S(170,20,120,'q = 13'),rn=U(30,110,260,'n = 11 × 13 = 143'),rf=S(330,20,240,'φ(n) = 10 × 12 = 120'),re=U(330,110,240,'e = 7'),rd=S(330,180,240,'d = 103');
+  var leg='<rect x="30" y="200" width="12" height="12" fill="none" stroke="var(--amber)"/><text class="s" x="48" y="210">secret</text><rect x="110" y="200" width="12" height="12" fill="none" stroke="var(--accent)"/><text class="s" x="128" y="210">public</text>';
+  stepper('stp-rsakey',[
+    {c:"Choix de deux nombres premiers, p = 11 et q = 13. Ils sont secrets (en orange).",o:rp+rq+leg},
+    {c:"Leur produit n = 143 est calculé et rendu public (en vert). Retrouver 11 et 13 à partir de 143 est facile ici, mais impossible en pratique pour un n de 617 chiffres.",o:rp+rq+varr(90,52,106)+varr(230,52,106)+rn+leg},
+    {c:"φ(n) = (p − 1)(q − 1) = 120. Ce calcul exige de connaître p et q : c'est ce que l'attaquant ne peut pas faire.",o:rp+rq+rn+arr(292,326,36)+rf+leg},
+    {c:"Choix de l'exposant public e = 7, premier avec 120 : 7 et 120 n'ont aucun diviseur commun.",o:rp+rq+rn+rf+re+leg},
+    {c:"Calcul de l'exposant privé d = 103, car 7 × 103 = 721 = 6 × 120 + 1. Sans φ(n), donc sans p et q, d est impossible à calculer.",o:rp+rq+rn+rf+re+varr(450,52,106)+rd+leg},
+    {c:"Résultat : la clé publique est le couple (143, 7), diffusée à tous ; la clé privée est 103, conservée secrète. p, q et φ(n) ne servent plus et sont effacés.",o:U(30,60,260,'publique : (143, 7)')+S(330,60,240,'privée : 103')+txt(160,130,'diffusée à tous','s')+txt(450,130,'conservée secrète','s')+leg}
+  ]);
+  (function(){var L=[['Bloc AES',16],['Clé AES-256',32],['Empreinte SHA-256',32],['Clé publique X25519',32],['Signature Ed25519',64],['Clé publique RSA-3072',384],['Chiffré ML-KEM-768',1088],['Clé publique ML-KEM-768',1184]],y=16,g='';
+    L.forEach(function(it,k){var n=it[1]/8,pq=k>=6;g+='<text x="20" y="'+(y+12)+'">'+it[0]+'</text><text class="s" x="580" y="'+(y+12)+'" text-anchor="end">'+it[1].toLocaleString('fr-FR')+' octets</text>';y+=20;
+      for(var i=0;i<n;i++)g+='<rect x="'+(20+(i%48)*11.7)+'" y="'+(y+Math.floor(i/48)*11.7)+'" width="9.5" height="9.5" fill="'+(pq?'var(--amber)':'var(--accent)')+'"/>';y+=Math.ceil(n/48)*11.7+14;});
+    fig('fig-tailles',g,Math.ceil(y));})();
 })();

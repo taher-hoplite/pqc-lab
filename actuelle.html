@@ -55,6 +55,13 @@
 <h2 id="sym" style="margin-top:28px">Chiffrement symétrique</h2>
 <p>Un algorithme symétrique utilise la <strong>même clé</strong> pour chiffrer et pour déchiffrer. Il traite les données rapidement et en grande quantité : c'est lui qui protège le contenu d'une page web, d'un fichier ou d'un appel vidéo.</p>
 
+<h3>Bits et octets</h3>
+<p>Toute donnée, texte, image ou clé, est stockée sous forme de <strong>bits</strong>, valant 0 ou 1. Les bits sont groupés par huit en <strong>octets</strong>, qui représentent chacun un nombre de 0 à 255. La lettre A, par exemple, est l'octet 65, noté 41 en hexadécimal. Les tailles de clés, de blocs et d'empreintes se comptent en octets ou en bits : 16 octets valent 128 bits.</p>
+<div class="tool stp" id="fig-octet">
+<div class="tool-h"><h3>octet --bits</h3><span class="tag">Schéma</span></div>
+<div class="sv"><svg viewBox="0 0 600 150" role="img" aria-label="Un octet décomposé en huit bits"><g class="obj"></g></svg></div>
+</div>
+
 <h3>Principe : le XOR</h3>
 <p>L'opération de base est le <abbr class="g" data-g="xor">XOR</abbr> (ou exclusif), noté ⊕, appliqué bit à bit : 0 ⊕ 0 = 0, 0 ⊕ 1 = 1, 1 ⊕ 0 = 1, 1 ⊕ 1 = 0. Il a une propriété décisive : appliquer deux fois la même clé redonne la valeur de départ, car (m ⊕ k) ⊕ k = m. Le même calcul sert donc à chiffrer et à déchiffrer.</p>
 <div class="tool" id="tool-xor">
@@ -95,6 +102,13 @@
 <li><strong>Résistance aux collisions</strong> : trouver deux données différentes de même empreinte est impossible en pratique.</li>
 <li><strong>Effet avalanche</strong> : modifier un seul caractère change environ la moitié des 256 bits de l'empreinte.</li>
 </ul>
+<div class="tool stp" id="stp-hash">
+<div class="tool-h"><h3>hachage --etapes</h3><span class="tag">Pas à pas</span></div>
+<div class="sv"><svg viewBox="0 0 600 230" role="img" aria-label="Fonction de hachage, étape par étape"><g class="obj"></g></svg></div>
+<p class="cap"></p>
+<div class="nav"><span class="dots"></span><span class="rowgap"><button type="button" class="btn sec prev">Précédent</button> <button type="button" class="btn sec next">Suivant</button></span></div>
+</div>
+
 <div class="tool" id="tool-hash">
 <div class="tool-h"><h3>sha256 --avalanche</h3><span class="tag">Interactif</span></div>
 <div class="ctl">
@@ -147,6 +161,13 @@
 <li>Clé publique : le couple (n, e). Clé privée : d.</li>
 <li>Chiffrement d'un nombre m inférieur à n : c = m<sup>e</sup> mod n. Déchiffrement : m = c<sup>d</sup> mod n.</li>
 </ol>
+<div class="tool stp" id="stp-rsakey">
+<div class="tool-h"><h3>rsa --cles</h3><span class="tag">Pas à pas</span></div>
+<div class="sv"><svg viewBox="0 0 600 230" role="img" aria-label="Construction des clés RSA, étape par étape"><g class="obj"></g></svg></div>
+<p class="cap"></p>
+<div class="nav"><span class="dots"></span><span class="rowgap"><button type="button" class="btn sec prev">Précédent</button> <button type="button" class="btn sec next">Suivant</button></span></div>
+</div>
+
 <div class="tool" id="tool-rsa">
 <div class="tool-h"><h3>rsa --toy</h3><span class="tag">Interactif</span></div>
 <div class="ctl">
@@ -264,6 +285,16 @@
 <tr><td>3. Chiffrement (symétrique)</td><td>AES-GCM</td><td>Toutes les données de la connexion sont chiffrées avec des clés dérivées du secret commun.</td></tr>
 </tbody></table></div>
 <p>Les étapes 1 et 2 n'ont lieu qu'à l'ouverture de la connexion ; l'étape 3 traite ensuite tout le volume de données, d'où le recours à un algorithme symétrique rapide.</p>
+</section>
+
+<section>
+<h2 id="tailles">Tailles en octets</h2>
+<p>Le schéma suivant compare, à la même échelle, les tailles manipulées sur cette page. Chaque carré représente 8 octets. Les tailles de ML-KEM-768, qui remplace X25519 pour l'établissement de clé, figurent en dernier.</p>
+<div class="tool stp" id="fig-tailles">
+<div class="tool-h"><h3>tailles --comparaison</h3><span class="tag">Schéma</span></div>
+<div class="sv"><svg viewBox="0 0 600 420" role="img" aria-label="Comparaison des tailles en octets"><g class="obj"></g></svg></div>
+</div>
+<p>Les clés de la cryptographie actuelle sont très compactes : 32 octets suffisent pour une clé X25519. Les clés post-quantiques sont plus volumineuses, environ 37 fois pour la clé publique ML-KEM-768. C'est le principal coût de la migration, surtout pour les liaisons radio et les objets contraints.</p>
 </section>
 
 <section>
