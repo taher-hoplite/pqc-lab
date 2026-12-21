@@ -2,5 +2,7 @@
 name = "ml-kem-rs"
 version = "0.1.0"
 edition = "2024"
+description = "ML-KEM (FIPS 203) en Rust, sans dépendance, écrit pour apprendre"
+publish = false
 
 [dependencies]

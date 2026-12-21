@@ -2,7 +2,7 @@
 //!
 //! ML-KEM utilise quatre fonctions de cette famille (FIPS 203, section 4.1) :
 //! SHA3-256, SHA3-512, SHAKE128 et SHAKE256. Toutes reposent sur la même
-//! permutation, Keccak-f[1600], appliquée à un état de 25 mots de 64 bits.
+//! permutation, `Keccak-f[1600]`, appliquée à un état de 25 mots de 64 bits.
 //!
 //! Le principe de l'« éponge » : on absorbe le message par blocs de `rate`
 //! octets (XOR dans l'état puis permutation), puis on essore la sortie par
@@ -26,7 +26,7 @@ const RHO: [u32; 25] = [
     18, 2, 61, 56, 14,
 ];
 
-/// La permutation Keccak-f[1600] : 24 tours de cinq étapes.
+/// La permutation `Keccak-f[1600]` : 24 tours de cinq étapes.
 fn keccak_f(a: &mut [u64; 25]) {
     for rc in RC {
         // θ : chaque colonne est mélangée avec ses deux voisines.
