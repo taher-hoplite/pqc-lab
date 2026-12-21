@@ -35,15 +35,15 @@
 
 <section>
 <h2 id="norme" style="margin-top:28px">Ce que fournit le NIST</h2>
-<p>Le NIST (<em>National Institute of Standards and Technology</em>) a publié ML-KEM en août 2024 sous la forme de la norme <a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203</a>. Il s'agit d'un document d'une cinquantaine de pages, et non d'un logiciel : il définit l'algorithme en notation mathématique et en pseudo-code, étape par étape, sans fournir de code exécutable.</p>
+<p>Le NIST (<em>National Institute of Standards and Technology</em>) a publié ML-KEM en août 2024 sous la forme de la norme <a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203</a>. Il s'agit d'un document d'une cinquantaine de pages, et non d'un logiciel : il définit l'algorithme en notation mathématique et en <abbr class="g" data-g="pseudocode">pseudo-code</abbr>, étape par étape, sans fournir de code exécutable.</p>
 <p>Le pseudo-code fixe le résultat attendu de chaque opération, mais laisse de côté tout ce qui relève de la machine : représentation des nombres en mémoire, gestion des erreurs, origine de l'aléa, protection contre les fuites d'information. Ces aspects reviennent à l'implémentation, et c'est là que se concentrent la plupart des failles constatées dans les implémentations cryptographiques.</p>
-<p>Le NIST publie en complément des <strong>vecteurs de test</strong> : des fichiers d'exemples qui associent des entrées fixées aux résultats exacts que toute implémentation conforme doit produire. Ce sont les seuls éléments utilisés ici en plus de la norme ; ils servent à la vérification, pas au développement.</p>
+<p>Le NIST publie en complément des <strong><abbr class="g" data-g="vecteurs">vecteurs de test</abbr></strong> : des fichiers d'exemples qui associent des entrées fixées aux résultats exacts que toute implémentation conforme doit produire. Ce sont les seuls éléments utilisés ici en plus de la norme ; ils servent à la vérification, pas au développement.</p>
 <div class="note retenir"><div class="nt">À retenir</div><p>Une norme cryptographique décrit un calcul ; elle ne le réalise pas. Chaque éditeur (OpenSSL, Google, Microsoft, AWS) écrit sa propre implémentation à partir du même document, et c'est la comparaison aux vecteurs de test qui garantit que toutes produisent les mêmes résultats.</p></div>
 </section>
 
 <section>
 <h2 id="librairie">Librairie et programme</h2>
-<p>Le résultat du travail est une <strong>librairie</strong>, et non un programme. Un programme se lance et produit un résultat ; une librairie est un ensemble de fonctions destinées à être appelées par d'autres programmes : un serveur, un client VPN, le micrologiciel d'un équipement industriel. ML-KEM n'a pas d'usage isolé : il fournit une clé partagée à un protocole qui l'utilise ensuite.</p>
+<p>Le résultat du travail est une <strong>librairie</strong>, et non un programme. Un programme se lance et produit un résultat ; une librairie est un ensemble de fonctions destinées à être appelées par d'autres programmes : un serveur, un client VPN, le <abbr class="g" data-g="micrologiciel">micrologiciel</abbr> d'un équipement industriel. ML-KEM n'a pas d'usage isolé : il fournit une clé partagée à un protocole qui l'utilise ensuite.</p>
 <p>La librairie ml-kem-rs expose trois opérations, déclinées pour les trois niveaux de sécurité de la norme (ML-KEM-512, 768 et 1024). L'exemple suivant montre comment un programme les appelle pour qu'Alice et Bob, deux machines qui communiquent sur un réseau public, obtiennent la même clé secrète :</p>
 <div class="term" aria-label="Exemple d'utilisation de la librairie">
 <div class="term-bar"><i></i><i></i><i></i><span>exemple d'utilisation</span></div>
@@ -63,8 +63,8 @@ let cle_alice = dk.decapsulate(&amp;chiffre)?;</pre>
 <tr><td style="white-space:nowrap"><code>decapsulate</code></td><td style="white-space:nowrap">Alice</td><td>Avec sa clé privée <code>dk</code>, Alice extrait du chiffré la même clé de 32 octets (<code>cle_alice</code>). Le <code>?</code> final transmet une erreur au programme si le chiffré ne correspond pas au niveau de sécurité de la clé (un chiffré modifié, lui, ne provoque pas d'erreur : il est traité par le rejet implicite).</td><td>Rien</td></tr>
 </tbody><caption>Tailles pour ML-KEM-768.</caption></table></div>
 </details>
-<p>À l'issue de l'échange, <code>cle_alice</code> et <code>cle_bob</code> sont identiques, alors que la clé elle-même n'a jamais circulé. Un attaquant qui a observé <code>ek</code> et le chiffré ne peut pas la reconstituer sans <code>dk</code>. Les deux machines utilisent ensuite cette clé commune pour chiffrer leurs échanges, par exemple avec AES.</p>
-<p>Autour de ces trois opérations, la librairie assure ce que la norme impose sans le détailler en pseudo-code : contrôle des clés reçues (une clé publique mal formée est refusée), rejet implicite des chiffrés modifiés, obtention de l'aléa auprès du système d'exploitation et effacement des secrets en mémoire après usage.</p>
+<p>À l'issue de l'échange, <code>cle_alice</code> et <code>cle_bob</code> sont identiques, alors que la clé elle-même n'a jamais circulé. Un attaquant qui a observé <code>ek</code> et le chiffré ne peut pas la reconstituer sans <code>dk</code>. Les deux machines utilisent ensuite cette clé commune pour chiffrer leurs échanges, par exemple avec <abbr class="g" data-g="aes">AES</abbr>.</p>
+<p>Autour de ces trois opérations, la librairie assure ce que la norme impose sans le détailler en pseudo-code : contrôle des clés reçues (une clé publique mal formée est refusée), <abbr class="g" data-g="rejet">rejet implicite</abbr> des chiffrés modifiés, obtention de l'aléa auprès du système d'exploitation et effacement des secrets en mémoire après usage.</p>
 </section>
 
 <section>
@@ -72,9 +72,9 @@ let cle_alice = dk.decapsulate(&amp;chiffre)?;</pre>
 <h3>Développer plutôt que réutiliser</h3>
 <p>Des implémentations de ML-KEM existent déjà, notamment <a class="s" href="https://github.com/pq-code-package/mlkem-native" data-t="mlkem-native" data-w="PQ Code Package (Linux Foundation), dépôt GitHub" data-c="Implémentation de ML-KEM en C, issue du code de référence de Kyber, avec des parties vérifiées formellement.">mlkem-native</a> en C, <a class="s" href="https://github.com/open-quantum-safe/liboqs" data-t="liboqs" data-w="Open Quantum Safe, dépôt GitHub" data-c="Bibliothèque de recherche regroupant les algorithmes post-quantiques.">liboqs</a> ou celle d'AWS dans <a class="s" href="https://github.com/aws/aws-lc" data-t="AWS-LC" data-w="AWS, dépôt GitHub" data-c="Bibliothèque cryptographique d’AWS, incluant ML-KEM.">AWS-LC</a>. Les réutiliser aurait été plus rapide, mais n'aurait apporté aucune maîtrise du sujet. Écrire l'implémentation à partir de la norme oblige à comprendre chaque étape, chaque paramètre et chaque piège, ce qui constitue la compétence recherchée : savoir évaluer, intégrer ou auditer une implémentation post-quantique.</p>
 <h3>Le langage Rust</h3>
-<p>Le C reste le langage le plus répandu en cryptographie, mais une part importante des vulnérabilités qui l'affectent vient d'erreurs de gestion mémoire : dépassements de tampon, lectures hors limites, accès à une mémoire libérée. Rust interdit ces erreurs dès la compilation, tout en offrant des performances comparables au C. Il fonctionne aussi bien sur serveur que, à terme, sur microcontrôleur, ce qui correspond aux usages industriels visés.</p>
+<p>Le C reste le langage le plus répandu en cryptographie, mais une part importante des vulnérabilités qui l'affectent vient d'erreurs de gestion mémoire : dépassements de tampon, lectures hors limites, accès à une mémoire libérée. Rust interdit ces erreurs dès la <abbr class="g" data-g="compilation">compilation</abbr>, tout en offrant des performances comparables au C. Il fonctionne aussi bien sur serveur que, à terme, sur microcontrôleur, ce qui correspond aux usages industriels visés.</p>
 <h3>Aucune dépendance externe</h3>
-<p>La librairie n'utilise aucun composant tiers, pas même pour SHA-3, qui a été réimplémenté à partir de la norme FIPS 202. Ce choix a deux raisons. Il rend le code entièrement lisible et vérifiable, sans boîte noire. Il supprime aussi le risque lié à la chaîne d'approvisionnement logicielle : aucune mise à jour d'un composant extérieur ne peut modifier le comportement de la librairie.</p>
+<p>La librairie n'utilise aucun composant tiers, pas même pour <abbr class="g" data-g="sha3">SHA-3</abbr>, qui a été réimplémenté à partir de la norme FIPS 202. Ce choix a deux raisons. Il rend le code entièrement lisible et vérifiable, sans boîte noire. Il supprime aussi le risque lié à la <abbr class="g" data-g="supply">chaîne d'approvisionnement logicielle</abbr> : aucune mise à jour d'un composant extérieur ne peut modifier le comportement de la librairie.</p>
 <h3>Une structure calquée sur la norme</h3>
 <p>Chaque fichier du code correspond à une section de FIPS 203, et chaque fonction porte le numéro de l'algorithme qu'elle réalise. Un relecteur peut ainsi comparer le code et la norme ligne à ligne.</p>
 </section>
@@ -85,13 +85,13 @@ let cle_alice = dk.decapsulate(&amp;chiffre)?;</pre>
 <div class="tw"><table style="min-width:560px">
 <thead><tr><th>Étape</th><th>Contenu</th><th>Vérification</th></tr></thead>
 <tbody>
-<tr><td>Arithmétique</td><td>Calculs modulo 3329, sans division</td><td>Toutes les valeurs possibles testées</td></tr>
+<tr><td>Arithmétique</td><td>Calculs <abbr class="g" data-g="modulo">modulo 3329</abbr>, sans division</td><td>Toutes les valeurs possibles testées</td></tr>
 <tr><td>Hachage</td><td>SHA3-256, SHA3-512, SHAKE128, SHAKE256</td><td>Comparaison aux valeurs publiées</td></tr>
-<tr><td>Polynômes</td><td>Multiplication rapide par NTT</td><td>Comparaison à la multiplication directe</td></tr>
+<tr><td>Polynômes</td><td>Multiplication rapide par <abbr class="g" data-g="ntt">NTT</abbr></td><td>Comparaison à la multiplication directe</td></tr>
 <tr><td>Codage</td><td>Encodage, compression, tirages aléatoires</td><td>Comparaison aux définitions de la norme</td></tr>
-<tr><td>K-PKE</td><td>Chiffrement de base</td><td>Chiffrement puis déchiffrement</td></tr>
+<tr><td><abbr class="g" data-g="kpke">K-PKE</abbr></td><td>Chiffrement de base</td><td>Chiffrement puis déchiffrement</td></tr>
 <tr><td>ML-KEM</td><td>Les trois opérations, contrôles, rejet implicite</td><td>Vecteurs du NIST</td></tr>
-<tr><td>Sécurité</td><td>Temps constant, effacement des secrets</td><td>Mesure statistique, relecture</td></tr>
+<tr><td>Sécurité</td><td><abbr class="g" data-g="tempsconstant">Temps constant</abbr>, effacement des secrets</td><td>Mesure statistique, relecture</td></tr>
 </tbody></table></div>
 <p>Le détail technique de chaque étape fait l'objet de la page <a href="implementer.html">Implémenter ML-KEM</a>.</p>
 </section>
@@ -116,7 +116,7 @@ let cle_alice = dk.decapsulate(&amp;chiffre)?;</pre>
 <p>Le principe repose sur le <abbr class="g" data-g="determinisme">déterminisme</abbr> : une fois <abbr class="g" data-g="aleafixe">l'aléa fixé</abbr>, ML-KEM produit toujours le même résultat. Une implémentation correcte doit donc retrouver exactement les 800 à 1 568 octets de chaque clé publique attendue. Un seul bit différent suffit à faire échouer le cas. La librairie passe les 240 cas.</p>
 <p>La lecture et l'interprétation de ces fichiers sont détaillées dans la page <a href="verifier.html">Vérifier avec les vecteurs du NIST</a>.</p>
 <h3>Au-delà de la conformité</h3>
-<p>Les vecteurs prouvent que les résultats sont justes, pas que le code est sûr. Deux vérifications complémentaires ont été menées. Des tests de robustesse soumettent la librairie à des entrées invalides ou aléatoires, qu'elle doit refuser sans erreur fatale. Une mesure statistique du temps d'exécution, sur le principe de l'outil dudect, vérifie que la durée des calculs ne dépend pas des secrets.</p>
+<p>Les vecteurs prouvent que les résultats sont justes, pas que le code est sûr. Deux vérifications complémentaires ont été menées. Des tests de robustesse soumettent la librairie à des entrées invalides ou aléatoires, qu'elle doit refuser sans erreur fatale. Une mesure statistique du temps d'exécution, sur le principe de l'outil <abbr class="g" data-g="dudect">dudect</abbr>, vérifie que la durée des calculs ne dépend pas des secrets.</p>
 </section>
 
 <section>
@@ -140,9 +140,9 @@ let cle_alice = dk.decapsulate(&amp;chiffre)?;</pre>
 <h3>Usages exclus</h3>
 <ul>
 <li>Protection de données réelles, en l'absence d'audit.</li>
-<li>Marchés soumis à certification (administration, défense, secteurs bancaire et de santé), qui exigent une qualification CSPN ou une validation FIPS 140-3.</li>
+<li>Marchés soumis à certification (administration, défense, secteurs bancaire et de santé), qui exigent une qualification <abbr class="g" data-g="cspn">CSPN</abbr> ou une validation <abbr class="g" data-g="fips1403">FIPS 140-3</abbr>.</li>
 <li>Microcontrôleurs et automates sans système d'exploitation.</li>
-<li>Applications web exécutées dans le navigateur (WebAssembly), faute de source d'aléa prise en charge.</li>
+<li>Applications web exécutées dans le navigateur (<abbr class="g" data-g="wasm">WebAssembly</abbr>), faute de source d'aléa prise en charge.</li>
 <li>Applications écrites dans un autre langage que Rust, faute d'interface d'appel.</li>
 </ul>
 </section>
@@ -154,7 +154,7 @@ let cle_alice = dk.decapsulate(&amp;chiffre)?;</pre>
 <li><strong>Fonctionnement sans système d'exploitation</strong> (<em>no_std</em>), pour un usage sur microcontrôleur et automate.</li>
 <li><strong>Interface d'appel en C</strong>, qui ouvrirait la librairie aux autres langages.</li>
 <li><strong>Fuzzing</strong> : soumission de millions d'entrées aléatoires pendant de longues durées.</li>
-<li><strong>Stockage de la clé privée sous forme de graine</strong> de 64 octets, format désormais recommandé, au lieu des 2 400 octets actuels pour ML-KEM-768.</li>
+<li><strong>Stockage de la clé privée sous forme de <abbr class="g" data-g="graine">graine</abbr></strong> de 64 octets, format désormais recommandé, au lieu des 2 400 octets actuels pour ML-KEM-768.</li>
 <li><strong>Intégration continue</strong> : exécution automatique de l'ensemble des tests à chaque modification du code.</li>
 </ul>
 <p>Le code source est publié dans le dossier <a href="https://github.com/taher-hoplite/pqc-lab/tree/main/ml-kem-rs">ml-kem-rs</a> du dépôt du site.</p>
