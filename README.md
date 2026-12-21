@@ -17,7 +17,6 @@
   <img src="https://img.shields.io/badge/FIPS_203-ML--KEM-3ddc97?style=flat-square&labelColor=060b0e" alt="FIPS 203 ML-KEM">
   <img src="https://img.shields.io/badge/vecteurs_NIST-240%2F240-3ddc97?style=flat-square&labelColor=060b0e" alt="240 vecteurs NIST sur 240">
   <img src="https://img.shields.io/badge/Rust-sans_d%C3%A9pendance-3ddc97?style=flat-square&labelColor=060b0e" alt="Rust sans dépendance">
-  <img src="https://img.shields.io/badge/lecture-sans_connexion-3ddc97?style=flat-square&labelColor=060b0e" alt="Lecture possible sans connexion">
 </p>
 
 ---
