@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cryptographie actuelle | PQC Lab</title>
+<meta name="description" content="Principe du chiffrement symétrique et de la cryptographie asymétrique, RSA et Diffie-Hellman calculés avec de petits nombres, signature numérique et déroulement d'une connexion sécurisée.">
+<meta name="theme-color" content="#060b0e">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<script>(function(){var d=document.documentElement,t='dark';try{t=localStorage.getItem('pqc-theme')||'dark';}catch(e){}if(t==='light'||t==='dark')d.setAttribute('data-theme',t);})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.stp svg{width:100%;height:auto;background:var(--bg-sunk);border:1px solid var(--line)}
+.stp svg text{font:500 13px var(--mono);fill:var(--fg)}
+.stp svg .s{font-size:11px;fill:var(--fg-3)}
+.stp .cap{margin:14px 0 0;text-align:justify;hyphens:auto;min-height:4.8em}
+.stp .nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:12px}
+.stp .dots i{display:inline-block;width:22px;height:3px;margin-right:4px;background:var(--line-strong)}
+.stp .dots i.on{background:var(--accent)}
+.stp .nav .btn{min-height:38px;padding:0 14px}
+.calc{width:100%;border-collapse:collapse;margin-top:14px;font:400 .86rem/1.5 var(--mono)}
+.calc td{padding:7px 10px;border-top:1px solid var(--line);vertical-align:top}
+.calc td:first-child{color:var(--fg-3);white-space:nowrap;width:1%}
+.calc td b{color:var(--accent);font-weight:700}
+.calc tr.k td b{color:var(--amber)}
+.ctl select{width:100%;min-height:38px;background:var(--bg-sunk);color:var(--fg);border:1px solid var(--line-strong);font:400 .9rem var(--mono);padding:0 8px}
+</style>
+</head>
+<body data-page="actu">
+<a class="skip" href="#main">Aller au contenu</a>
+<div id="site-header"></div>
+<div id="site-sheet"></div>
+
+<main id="main">
+<div class="wrap">
+  <header class="pagehead">
+    <div class="crumbs"><a href="index.html">Accueil</a> / <a href="crypto.html">Cryptographie</a> / Cryptographie actuelle</div>
+    <h1>Cryptographie actuelle</h1>
+    <p class="lead">Une communication sécurisée combine deux familles d'algorithmes : le chiffrement symétrique, qui protège les données, et la cryptographie asymétrique, qui permet d'établir une clé commune et de signer. Cette page en présente le principe, avec des exemples calculables à la main, avant le passage au post-quantique.</p>
+    <div class="meta"><span class="rt" title="Temps de lecture"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.6V8l2.3 1.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>20 min</span></div>
+  </header>
+</div>
+
+<div class="wrap page has-toc">
+<aside class="toc" id="toc" aria-label="Sommaire"></aside>
+<article>
+<div id="toc-m"></div>
+
+<section>
+<h2 id="sym" style="margin-top:28px">Chiffrement symétrique</h2>
+<p>Un algorithme symétrique utilise la <strong>même clé</strong> pour chiffrer et pour déchiffrer. <abbr class="g" data-g="aes">AES</abbr>, le standard actuel, chiffre les données par blocs de 16 octets avec une clé de 128, 192 ou 256 bits. Il est rapide et protège l'essentiel des données échangées sur Internet.</p>
+<p>Sa limite tient à la <strong>distribution de la clé</strong> : les deux parties doivent la posséder avant de communiquer. L'envoyer en clair sur le réseau revient à la remettre à tout observateur. La cryptographie asymétrique a été conçue pour résoudre ce problème.</p>
+<div class="tw"><table class="just" style="min-width:560px">
+<thead><tr><th>Famille</th><th>Clés</th><th>Usage</th></tr></thead>
+<tbody>
+<tr><td>Symétrique (AES)</td><td>Une seule clé, partagée</td><td>Chiffrer les données, rapidement et en grande quantité.</td></tr>
+<tr><td>Asymétrique (RSA, Diffie-Hellman, courbes elliptiques)</td><td>Une clé publique et une clé privée</td><td>Établir la clé symétrique et signer, une seule fois par connexion.</td></tr>
+</tbody></table></div>
+</section>
+
+<section>
+<h2 id="asym">Principe de la cryptographie asymétrique</h2>
+<p>Chaque partie dispose de deux clés liées : une <strong>clé publique</strong>, diffusée sans précaution, et une <strong>clé privée</strong>, conservée secrète. Ce qui est fermé avec la clé publique ne peut être ouvert qu'avec la clé privée correspondante.</p>
+<p>L'analogie habituelle est celle du cadenas : un cadenas ouvert se ferme sans clé, mais seule la clé de son propriétaire permet de l'ouvrir. Le schéma suivant applique ce principe à l'établissement d'une clé AES entre deux parties, Alice et Bob, observées par un attaquant.</p>
+
+<div class="tool stp" id="stp-cad">
+<div class="tool-h"><h3>cadenas --etapes</h3><span class="tag">Pas à pas</span></div>
+<svg viewBox="0 0 600 230" role="img" aria-label="Établissement d'une clé avec un cadenas, étape par étape">
+  <rect x="20" y="70" width="140" height="60" fill="none" stroke="var(--accent)"/>
+  <text x="90" y="96" text-anchor="middle">Alice</text><text class="s" x="90" y="116" text-anchor="middle">détient la clé privée</text>
+  <rect x="440" y="70" width="140" height="60" fill="none" stroke="var(--accent-2)"/>
+  <text x="510" y="96" text-anchor="middle">Bob</text><text class="s" x="510" y="116" text-anchor="middle">aucun secret au départ</text>
+  <rect x="230" y="178" width="140" height="36" fill="none" stroke="var(--red)"/>
+  <text x="300" y="201" text-anchor="middle">Attaquant</text>
+  <line x1="160" y1="100" x2="440" y2="100" stroke="var(--line-strong)" stroke-dasharray="4 4"/>
+  <line x1="300" y1="104" x2="300" y2="176" stroke="var(--line)" stroke-dasharray="2 3"/>
+  <text class="s" x="300" y="92" text-anchor="middle">réseau public</text>
+  <g class="obj"></g>
+</svg>
+<p class="cap"></p>
+<div class="nav"><span class="dots"></span><span class="rowgap"><button type="button" class="btn sec prev">Précédent</button> <button type="button" class="btn sec next">Suivant</button></span></div>
+</div>
+
+<div class="note retenir"><div class="nt">À retenir</div><p>Fermer le cadenas est à la portée de tous, l'ouvrir exige la clé privée. L'attaquant voit passer le cadenas puis la boîte fermée, mais jamais la clé privée : il ne peut pas retrouver la clé AES.</p></div>
+<p>En termes mathématiques, le cadenas est une <strong>fonction à sens unique avec trappe</strong> : elle se calcule facilement, mais ne s'inverse en pratique qu'à condition de connaître un secret, la trappe. Les algorithmes asymétriques se distinguent par le problème mathématique qui fournit cette trappe. Les deux sections suivantes en présentent les deux principaux, sur de petits nombres.</p>
+</section>
+
+<section>
+<h2 id="rsa">RSA avec de petits nombres</h2>
+<p><abbr class="g" data-g="rsa">RSA</abbr> (1977) repose sur la <strong>factorisation</strong> : multiplier deux grands nombres premiers est immédiat, retrouver ces deux nombres à partir de leur produit est hors de portée lorsqu'il compte plusieurs centaines de chiffres. La construction des clés suit cinq étapes.</p>
+<ol>
+<li>Choix de deux nombres premiers p et q, gardés secrets, et calcul de leur produit n = p × q, rendu public.</li>
+<li>Calcul de φ(n) = (p − 1)(q − 1), le nombre d'entiers compris entre 1 et n qui sont premiers avec n (indicatrice d'Euler). Ce calcul exige de connaître p et q.</li>
+<li>Choix d'un exposant public e premier avec φ(n), puis calcul de l'exposant privé d, <abbr class="g" data-g="inverse">inverse modulaire</abbr> de e : e × d ≡ 1 (mod φ(n)).</li>
+<li>Clé publique : le couple (n, e). Clé privée : d.</li>
+<li>Chiffrement d'un nombre m inférieur à n : c = m<sup>e</sup> mod n. Déchiffrement : m = c<sup>d</sup> mod n.</li>
+</ol>
+<p>Le déchiffrement redonne m en vertu du théorème d'Euler, qui garantit m<sup>e·d</sup> ≡ m (mod n). Le calcul de d passe par φ(n), donc par p et q : la clé publique seule ne permet pas de déchiffrer, tant que n ne peut pas être factorisé.</p>
+
+<div class="tool" id="tool-rsa">
+<div class="tool-h"><h3>rsa --toy</h3><span class="tag">Interactif</span></div>
+<div class="ctl">
+  <div><label for="rsa-p">Nombre premier p</label><select id="rsa-p"></select></div>
+  <div><label for="rsa-q">Nombre premier q</label><select id="rsa-q"></select></div>
+  <div><label for="rsa-m">Message m : <span id="rsa-m-v"></span></label><input id="rsa-m" type="range" min="2" max="50" value="12"></div>
+</div>
+<table class="calc"><tbody id="rsa-out"></tbody></table>
+<div class="verdict ok" id="rsa-verdict"></div>
+</div>
+
+<div class="note piege"><div class="nt">Piège</div><p>Cet exemple n'offre aucune sécurité : n se factorise de tête. RSA emploie en pratique un n de 2 048 bits ou plus, soit environ 617 chiffres décimaux. Il ne chiffre pas non plus directement un message : il transporte une clé AES, complétée par un remplissage aléatoire normalisé.</p></div>
+</section>
+
+<section>
+<h2 id="dh">Diffie-Hellman et courbes elliptiques</h2>
+<p><abbr class="g" data-g="dh">Diffie-Hellman</abbr> (1976) établit une clé commune sans qu'aucune des deux parties ne la choisisse ni ne la transmette. Il repose sur le <abbr class="g" data-g="logdiscret">logarithme discret</abbr> : calculer g<sup>a</sup> mod p est immédiat, retrouver a à partir du résultat ne l'est pas lorsque p est grand.</p>
+<ol>
+<li>Deux nombres sont publics : un nombre premier p et une base g.</li>
+<li>Alice tire un secret a et publie A = g<sup>a</sup> mod p. Bob tire un secret b et publie B = g<sup>b</sup> mod p.</li>
+<li>Alice calcule B<sup>a</sup> mod p, Bob calcule A<sup>b</sup> mod p. Les deux valent g<sup>a·b</sup> mod p : c'est la clé commune.</li>
+</ol>
+
+<div class="tool" id="tool-dh">
+<div class="tool-h"><h3>diffie-hellman --toy</h3><span class="tag">Interactif</span></div>
+<div class="ctl">
+  <div><label for="dh-a">Secret d'Alice a : <span id="dh-a-v"></span></label><input id="dh-a" type="range" min="2" max="21" value="6"></div>
+  <div><label for="dh-b">Secret de Bob b : <span id="dh-b-v"></span></label><input id="dh-b" type="range" min="2" max="21" value="15"></div>
+</div>
+<table class="calc"><tbody id="dh-out"></tbody></table>
+<div class="verdict ok" id="dh-verdict"></div>
+</div>
+
+<p>L'attaquant voit passer p, g, A et B. Pour obtenir la clé, il doit retrouver a à partir de A, c'est-à-dire résoudre un logarithme discret. Avec p = 23, il suffit d'essayer les 22 valeurs possibles. Avec un p de 2 048 bits, l'essai exhaustif est hors de portée.</p>
+<p>Les <abbr class="g" data-g="courbes">courbes elliptiques</abbr> appliquent le même principe à un autre ensemble : les points d'une courbe, où l'addition répétée d'un point joue le rôle de la puissance. À sécurité égale, les clés sont beaucoup plus courtes : 32 octets pour <abbr class="g" data-g="x25519">X25519</abbr>, contre 384 octets pour une clé RSA de 3 072 bits. C'est aujourd'hui la méthode la plus employée pour établir une clé.</p>
+</section>
+
+<section>
+<h2 id="signature">Signature numérique</h2>
+<p>La <abbr class="g" data-g="signature">signature</abbr> emploie les clés dans l'autre sens : le signataire calcule la signature avec sa <strong>clé privée</strong>, et toute personne la vérifie avec la <strong>clé publique</strong>. Elle garantit l'origine et l'intégrité d'un document, d'une mise à jour logicielle ou d'un certificat.</p>
+<div class="tool stp" id="stp-sig">
+<div class="tool-h"><h3>signature --etapes</h3><span class="tag">Pas à pas</span></div>
+<svg viewBox="0 0 600 230" role="img" aria-label="Signature et vérification, étape par étape">
+  <rect x="20" y="70" width="140" height="60" fill="none" stroke="var(--accent)"/>
+  <text x="90" y="96" text-anchor="middle">Éditeur</text><text class="s" x="90" y="116" text-anchor="middle">détient la clé privée</text>
+  <rect x="440" y="70" width="140" height="60" fill="none" stroke="var(--accent-2)"/>
+  <text x="510" y="96" text-anchor="middle">Utilisateur</text><text class="s" x="510" y="116" text-anchor="middle">connaît la clé publique</text>
+  <line x1="160" y1="100" x2="440" y2="100" stroke="var(--line-strong)" stroke-dasharray="4 4"/>
+  <g class="obj"></g>
+</svg>
+<p class="cap"></p>
+<div class="nav"><span class="dots"></span><span class="rowgap"><button type="button" class="btn sec prev">Précédent</button> <button type="button" class="btn sec next">Suivant</button></span></div>
+</div>
+<p>Le document n'est pas signé directement : il est d'abord réduit à une <abbr class="g" data-g="empreinte">empreinte</abbr> de 32 octets par une <abbr class="g" data-g="hachage">fonction de hachage</abbr>, et c'est cette empreinte qui est signée. Avec RSA, la signature vaut s = h<sup>d</sup> mod n, et la vérification contrôle que s<sup>e</sup> mod n redonne h. ECDSA et Ed25519 en sont les équivalents sur courbes elliptiques.</p>
+</section>
+
+<section>
+<h2 id="connexion">Déroulement d'une connexion sécurisée</h2>
+<p>Une connexion <abbr class="g" data-g="tls">TLS</abbr>, utilisée par tous les sites en https, enchaîne les deux familles. Les deux premières étapes n'ont lieu qu'à l'ouverture de la connexion ; la troisième traite ensuite tout le volume de données, d'où le recours à un algorithme symétrique rapide.</p>
+<div class="tw"><table class="just" style="min-width:600px">
+<thead><tr><th>Étape</th><th>Algorithmes actuels</th><th>Rôle</th></tr></thead>
+<tbody>
+<tr><td>1. Établissement de clé (asymétrique)</td><td>X25519, Diffie-Hellman, RSA</td><td>Le client et le serveur obtiennent une clé commune, inconnue de l'attaquant.</td></tr>
+<tr><td>2. Authentification (signature)</td><td>ECDSA, RSA</td><td>Le serveur signe l'échange ; son certificat, lui-même signé par une autorité reconnue, prouve que la clé publique lui appartient.</td></tr>
+<tr><td>3. Chiffrement (symétrique)</td><td>AES</td><td>Toutes les données de la connexion sont chiffrées avec la clé commune.</td></tr>
+</tbody></table></div>
+</section>
+
+<section>
+<h2 id="quantique">Effet de l'ordinateur quantique</h2>
+<p>Les deux problèmes qui fournissent la trappe de la cryptographie asymétrique actuelle, factorisation et logarithme discret, sont résolus efficacement par l'<abbr class="g" data-g="shor">algorithme de Shor</abbr> sur un ordinateur quantique suffisamment puissant. Le chiffrement symétrique n'est que faiblement affecté.</p>
+<div class="tw"><table class="just" style="min-width:600px">
+<thead><tr><th>Algorithme actuel</th><th>Effet</th><th>Remplacement</th></tr></thead>
+<tbody>
+<tr><td>RSA</td><td>Cassé (factorisation)</td><td>ML-KEM pour l'établissement de clé, ML-DSA pour la signature.</td></tr>
+<tr><td>Diffie-Hellman, courbes elliptiques</td><td>Cassés (logarithme discret)</td><td>ML-KEM pour l'établissement de clé, ML-DSA pour la signature.</td></tr>
+<tr><td>AES</td><td>Affaibli</td><td>Conservé, avec une clé de 256 bits.</td></tr>
+</tbody></table></div>
+<p>Seule la partie asymétrique est donc à remplacer : ML-KEM prend la place de l'étape 1 d'une connexion, ML-DSA celle de l'étape 2, et AES reste en place. La page <a href="comprendre.html">Comprendre la PQC</a> détaille ces effets, et la page <a href="ml-kem.html">ML-KEM expliqué</a> décrit le remplaçant de l'établissement de clé, fondé sur un problème d'équations bruitées que l'ordinateur quantique ne sait pas résoudre.</p>
+</section>
+
+</article>
+</div>
+</main>
+
+<div id="site-footer"></div>
+<nav id="site-tabbar"></nav>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/tools.js"></script>
+<script>
+(function(){
+  function box(x,y,w,t,c,sub){return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="30" fill="var(--bg-elev)" stroke="var('+c+')"/><text x="'+(x+w/2)+'" y="'+(y+19)+'" text-anchor="middle">'+t+'</text>'+(sub?'<text class="s" x="'+(x+w/2)+'" y="'+(y-6)+'" text-anchor="middle">'+sub+'</text>':'');}
+  function arr(x1,x2,y){var d=x2>x1?-1:1;return '<line x1="'+x1+'" y1="'+y+'" x2="'+x2+'" y2="'+y+'" stroke="var(--fg-3)"/><path d="M'+x2+' '+y+' l'+(8*d)+' -4 v8 z" fill="var(--fg-3)"/>';}
+  function stepper(id,S){
+    var el=document.getElementById(id);if(!el)return;var i=0,o=el.querySelector('.obj'),c=el.querySelector('.cap'),d=el.querySelector('.dots');
+    S.forEach(function(){d.appendChild(document.createElement('i'));});
+    function r(){o.innerHTML=S[i].o;c.innerHTML='<strong>Étape '+(i+1)+' sur '+S.length+'.</strong> '+S[i].c;[].forEach.call(d.children,function(x,k){x.className=k<=i?'on':'';});}
+    el.querySelector('.next').onclick=function(){i=(i+1)%S.length;r();};
+    el.querySelector('.prev').onclick=function(){i=(i+S.length-1)%S.length;r();};r();
+  }
+  var priv=box(40,150,100,'clé privée','--amber');
+  stepper('stp-cad',[
+    {c:"Alice fabrique deux objets liés : un cadenas ouvert, sa clé publique, et la petite clé qui l'ouvre, sa clé privée. Elle conserve la clé privée.",o:box(30,20,120,'cadenas ouvert','--accent')+priv},
+    {c:"Alice envoie le cadenas ouvert à Bob. L'attaquant le voit passer, mais un cadenas ouvert ne permet d'ouvrir aucune boîte.",o:box(240,30,120,'cadenas ouvert','--accent')+arr(362,436,45)+priv},
+    {c:"Bob tire une clé AES au hasard, la place dans une boîte et la ferme avec le cadenas d'Alice. Fermer le cadenas ne demande aucune clé.",o:box(450,150,120,'clé AES','--amber')+box(450,20,120,'boîte fermée','--accent-2')+priv},
+    {c:"Bob envoie la boîte fermée. L'attaquant la voit passer, mais ne peut pas l'ouvrir : seule la clé privée d'Alice le permet.",o:box(240,30,120,'boîte fermée','--accent-2')+arr(238,164,45)+box(450,150,120,'clé AES','--amber')+priv},
+    {c:"Alice ouvre la boîte avec sa clé privée. Alice et Bob possèdent la même clé AES, l'attaquant ne possède rien. La suite de l'échange est chiffrée avec AES.",o:box(30,150,120,'clé AES','--amber')+box(450,150,120,'clé AES','--amber')+'<text class="s" x="300" y="40" text-anchor="middle">même clé des deux côtés</text>'}
+  ]);
+  var spriv=box(40,150,100,'clé privée','--amber'),spub=box(460,150,100,'clé publique','--accent');
+  stepper('stp-sig',[
+    {c:"L'éditeur d'un logiciel publie sa clé publique, une fois pour toutes. Les utilisateurs la conservent ; la clé privée ne quitte jamais l'éditeur.",o:spriv+spub},
+    {c:"L'éditeur calcule l'empreinte de la mise à jour, puis la signe avec sa clé privée. Seul le détenteur de la clé privée peut produire cette signature.",o:spriv+spub+box(30,20,120,'mise à jour','--fg-3')+box(30,150,120,'signature','--accent')},
+    {c:"La mise à jour et sa signature sont publiées. Un attaquant peut les lire, mais toute modification de la mise à jour change son empreinte.",o:spriv+spub+box(220,30,160,'mise à jour + signature','--accent')+arr(382,436,45)},
+    {c:"L'utilisateur recalcule l'empreinte et vérifie la signature avec la clé publique. Si la vérification réussit, la mise à jour vient bien de l'éditeur et n'a pas été modifiée ; sinon, elle est refusée.",o:spriv+spub+box(450,20,120,'signature valide','--accent')}
+  ]);
+
+  function pw(b,e,m){var r=1;b%=m;while(e>0){if(e&1)r=r*b%m;b=b*b%m;e>>=1;}return r;}
+  function gcd(a,b){while(b){var t=a%b;a=b;b=t;}return a;}
+  function inv(e,f){for(var d=1;d<f;d++)if(e*d%f===1)return d;return 0;}
+  var P=[5,7,11,13,17,19,23,29,31],sp=document.getElementById('rsa-p'),sq=document.getElementById('rsa-q'),sm=document.getElementById('rsa-m');
+  if(sp){
+    P.forEach(function(x){sp.add(new Option(x,x));sq.add(new Option(x,x));});sp.value=11;sq.value=13;
+    function rsa(){
+      var p=+sp.value,q=+sq.value,out=document.getElementById('rsa-out'),v=document.getElementById('rsa-verdict');
+      if(p===q){out.innerHTML='';v.className='verdict bad';v.textContent='p et q doivent être deux nombres premiers différents.';return;}
+      var n=p*q,f=(p-1)*(q-1),e=3;while(gcd(e,f)!==1)e+=2;var d=inv(e,f);
+      sm.max=n-1;if(+sm.value>n-1)sm.value=n-1;var m=+sm.value;document.getElementById('rsa-m-v').textContent=m;
+      var c=pw(m,e,n),m2=pw(c,d,n);
+      out.innerHTML='<tr><td>1. Produit</td><td>n = '+p+' × '+q+' = <b>'+n+'</b></td></tr>'+
+        '<tr><td>2. Indicatrice</td><td>φ(n) = '+(p-1)+' × '+(q-1)+' = '+f+'</td></tr>'+
+        '<tr><td>3. Exposants</td><td>e = <b>'+e+'</b> (premier avec '+f+'), d = '+d+' car '+e+' × '+d+' = '+(e*d)+' = '+Math.floor(e*d/f)+' × '+f+' + 1</td></tr>'+
+        '<tr class="k"><td>4. Clés</td><td>publique (n, e) = <b>('+n+', '+e+')</b>, privée d = <b>'+d+'</b></td></tr>'+
+        '<tr><td>5. Chiffrement</td><td>c = '+m+'<sup>'+e+'</sup> mod '+n+' = <b>'+c+'</b></td></tr>'+
+        '<tr><td>6. Déchiffrement</td><td>'+c+'<sup>'+d+'</sup> mod '+n+' = <b>'+m2+'</b></td></tr>';
+      v.className='verdict ok';v.textContent='Message retrouvé : '+m2+'. L\'attaquant connaît n = '+n+' et e = '+e+' ; pour calculer d, il lui faut factoriser n, ce qui est immédiat ici ('+n+' = '+p+' × '+q+').';
+    }
+    sp.onchange=sq.onchange=sm.oninput=rsa;rsa();
+  }
+  var da=document.getElementById('dh-a'),db=document.getElementById('dh-b');
+  if(da){
+    function dh(){
+      var p=23,g=5,a=+da.value,b=+db.value,A=pw(g,a,p),B=pw(g,b,p),ka=pw(B,a,p),kb=pw(A,b,p);
+      document.getElementById('dh-a-v').textContent=a;document.getElementById('dh-b-v').textContent=b;
+      document.getElementById('dh-out').innerHTML='<tr><td>Public</td><td>p = <b>23</b>, g = <b>5</b></td></tr>'+
+        '<tr><td>Alice publie</td><td>A = 5<sup>'+a+'</sup> mod 23 = <b>'+A+'</b></td></tr>'+
+        '<tr><td>Bob publie</td><td>B = 5<sup>'+b+'</sup> mod 23 = <b>'+B+'</b></td></tr>'+
+        '<tr class="k"><td>Alice calcule</td><td>B<sup>a</sup> = '+B+'<sup>'+a+'</sup> mod 23 = <b>'+ka+'</b></td></tr>'+
+        '<tr class="k"><td>Bob calcule</td><td>A<sup>b</sup> = '+A+'<sup>'+b+'</sup> mod 23 = <b>'+kb+'</b></td></tr>';
+      var v=document.getElementById('dh-verdict');v.className='verdict ok';v.textContent='Clé commune : '+ka+'. L\'attaquant voit 23, 5, '+A+' et '+B+', mais ni a ni b.';
+    }
+    da.oninput=db.oninput=dh;dh();
+  }
+})();
+</script>
+</body>
+</html>

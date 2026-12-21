@@ -11,6 +11,7 @@
   var PAGES = [
     { id: 'home',   sec: 'home',   href: 'index.html',         label: 'Accueil',        sub: 'Vue d’ensemble du site' },
     { id: 'crypto', sec: 'crypto', href: 'crypto.html',        label: 'Cryptographie', sub: 'Entrée de l’univers cryptographie' },
+    { id: 'actu',   sec: 'crypto', href: 'actuelle.html',      label: 'Cryptographie actuelle', sub: 'Symétrique, asymétrique, RSA, signature' },
     { id: 'comp',   sec: 'crypto', href: 'comprendre.html',    label: 'Comprendre la PQC', sub: 'LWE, hybride, temps de calcul, chronologie' },
     { id: 'mlkem',  sec: 'crypto', href: 'ml-kem.html',        label: 'ML-KEM expliqué', sub: 'L’échange de clés, étape par étape' },
     { id: 'demarche', sec: 'crypto', href: 'demarche.html', label: 'De la norme à la librairie', sub: 'Démarche et choix de conception' },

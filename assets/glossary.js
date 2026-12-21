@@ -71,6 +71,11 @@ window.PQC_GLOSSARY = {
   json:["JSON","Format de fichier texte courant pour échanger des données structurées, sous forme de champs nommés et de valeurs."],
   regression:["Régression","Erreur réintroduite dans un code qui fonctionnait, à l'occasion d'une modification ultérieure. Relancer tous les tests après chaque changement permet de la détecter."],
   hexa:["Hexadécimal","Écriture des nombres en base 16, avec les chiffres 0 à 9 et les lettres a à f. Chaque octet s'écrit avec deux caractères : 255 devient ff."],
+  rsa:["RSA","Algorithme asymétrique publié en 1977 par Rivest, Shamir et Adleman. Sa sécurité repose sur la difficulté de factoriser le produit de deux grands nombres premiers ; l'algorithme de Shor le casse."],
+  dh:["Diffie-Hellman","Méthode publiée en 1976 qui permet à deux parties d'obtenir une clé commune en échangeant uniquement des valeurs publiques. Sa sécurité repose sur le logarithme discret ; l'algorithme de Shor la casse."],
+  courbes:["Courbes elliptiques","Famille d'algorithmes asymétriques (X25519, ECDSA, Ed25519) qui calculent sur les points d'une courbe. Pour une même sécurité, leurs clés sont bien plus courtes que celles de RSA ; l'algorithme de Shor les casse aussi."],
+  signature:["Signature numérique","Valeur calculée avec une clé privée sur l'empreinte d'un document, vérifiable par tous avec la clé publique correspondante. Elle prouve l'origine du document et l'absence de modification."],
+  hachage:["Fonction de hachage","Fonction qui transforme des données de taille quelconque en une empreinte de taille fixe (32 octets pour SHA-256). Il est impossible en pratique de retrouver les données à partir de l'empreinte, ou de trouver deux données de même empreinte."],
   aleafixe:["Aléa fixé","ML-KEM a besoin d'octets tirés au hasard : 64 pour générer une paire de clés, 32 pour encapsuler. La librairie les demande normalement au système d'exploitation, et chaque exécution donne alors un résultat différent. Pour les tests, ces octets sont imposés : chaque cas du NIST fournit les octets à utiliser et le résultat qu'ils doivent produire."],
   determinisme:["Déterminisme","Avec les mêmes entrées, on obtient toujours exactement le même résultat, comme une fonction en mathématiques."],
   hybride:["Hybridation","Combiner un algorithme classique et un algorithme post-quantique pour que la sécurité tienne si l'un des deux est cassé."],
@@ -126,7 +131,7 @@ window.PQC_GLOSSARY = {
 /* Thèmes du glossaire (page Réviser) */
 window.PQC_GLOSS_THEMES = [
   ['quantique', 'Menace quantique', ['pqc','preimage','logdiscret','polynomial','qkd','shor','grover','borne','profondeur','bitssecu','conservatrice','hndl','crqc','mosca','hybride','agilite']],
-  ['algos', 'Algorithmes et normes PQC', ['kem','categorie','tls','x25519','reseaux','ml-kem','ml-dsa','slh-dsa','fn-dsa','hqc','lwe','lms','xmss','fips']],
+  ['algos', 'Algorithmes et normes PQC', ['kem','hachage','signature','courbes','dh','rsa','categorie','tls','x25519','reseaux','ml-kem','ml-dsa','slh-dsa','fn-dsa','hqc','lwe','lms','xmss','fips']],
   ['mlkem', 'Fonctionnement de ML-KEM', ['encaps','empreinte','fo','gauss','domainentt','binomiale','poids','complexite','bitsinverses','racine','separation','keccak','inverse','decaps','chiffre','clepub','clepartagee','aleafixe','determinisme','rejet','kpke','modulo','graine','ntt','sha3','aes','vecteurs','pseudocode']],
   ['impl', 'Implémentation et sécurité', ['compilation','hexa','regression','json','bornes','vectoriel','welch','passif','masque','branchement','barrett','supply','tempsconstant','dudect','sca','masquage','micrologiciel','wasm','hsm','se','secureboot','cbom']],
   ['iot', 'Objets connectés', ['mtu','6lowpan','coap','oscore','edhoc','cose','cbor','dtls','lorawan','ble','nbiot']],
