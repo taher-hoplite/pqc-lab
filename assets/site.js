@@ -16,6 +16,7 @@
     { id: 'demarche', sec: 'crypto', href: 'demarche.html', label: 'De la norme à la librairie', sub: 'Démarche et choix de conception' },
     { id: 'impl',   sec: 'crypto', href: 'implementer.html',   label: 'Implémenter ML-KEM', sub: 'La norme FIPS 203 traduite en Rust' },
     { id: 'verif',  sec: 'crypto', href: 'verifier.html',      label: 'Vérifier avec les vecteurs du NIST', sub: 'Les 240 cas ACVP de FIPS 203' },
+    { id: 'gloss',  sec: 'crypto', href: 'glossaire.html',     label: 'Glossaire', sub: 'Les termes techniques, par thème' },
     { id: 'otspec', sec: 'ot',     href: 'specialite-ot.html', label: 'Spécialité OT', sub: 'Entrée de la spécialité OT et IoT' },
     { id: 'iot',    sec: 'ot',     href: 'iot.html',           label: 'Objets contraints', sub: 'Objets contraints : tailles, radio, énergie' },
     { id: 'ot',     sec: 'ot',     href: 'ot-it.html',         label: 'OT vs IT',       sub: 'Durée de vie, protocoles, Purdue' },
@@ -194,7 +195,7 @@
         'Site indépendant et non officiel ; chaque chiffre cité est sourcé.</p>' +
         '<a class="vault" href="espace.html" aria-label="Espace privé" rel="nofollow">◇</a></div>' +
         '<div><h5>Univers</h5>' + SECTIONS.slice(1).map(function (x) { return '<a href="' + x.href + '">' + x.label + '</a>'; }).join('') + '</div>' +
-        '<div><h5>Aussi</h5><a href="reviser.html#glossaire">Glossaire</a><a href="https://github.com/taher-hoplite/pqc-lab">Code source</a></div></div>';
+        '<div><h5>Aussi</h5><a href="glossaire.html">Glossaire</a><a href="https://github.com/taher-hoplite/pqc-lab">Code source</a></div></div>';
     }
     var prog = document.createElement('div'); prog.className = 'progress'; prog.id = 'progress'; body.appendChild(prog);
     var up = document.createElement('button'); up.type = 'button'; up.className = 'totop'; up.id = 'totop'; up.setAttribute('aria-label', 'Retour en haut'); up.innerHTML = svg('up'); body.appendChild(up);
