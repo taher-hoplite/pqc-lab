@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Comprendre la PQC | PQC Lab</title>
-<meta name="description" content="Ce que le quantique casse, pourquoi le problème LWE résiste, pourquoi hybrider, comment une mesure de temps révèle un secret : trois démonstrations interactives.">
+<meta name="description" content="Algorithmes cassés par l'ordinateur quantique, résistance du problème LWE, intérêt de l'hybridation et fuite d'un secret par la mesure du temps de calcul, avec trois démonstrations interactives.">
 <meta name="theme-color" content="#060b0e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
@@ -23,7 +23,7 @@
   <header class="pagehead">
     <div class="crumbs"><a href="index.html">Accueil</a> / <a href="crypto.html">Cryptographie</a> / Comprendre</div>
     <h1>Comprendre la PQC</h1>
-    <p class="lead">Un ordinateur quantique assez puissant ne casserait pas toute la cryptographie actuelle, mais il en casserait une bonne partie. Cette page dit laquelle, explique pourquoi un problème bruité résiste, pourquoi on combine deux algorithmes et comment une simple mesure de temps peut trahir un secret, chaque idée avec sa petite démonstration.</p>
+    <p class="lead">Un ordinateur quantique suffisamment puissant ne casserait pas toute la cryptographie actuelle, mais une part importante de celle-ci. Cette page identifie les algorithmes concernés et présente la résistance d'un problème bruité, l'intérêt de combiner deux algorithmes et la manière dont une mesure du temps de calcul peut révéler un secret. Chaque notion est accompagnée d'une démonstration.</p>
     <div class="meta"><span class="rt" title="Temps de lecture"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.6V8l2.3 1.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>15 min</span></div>
   </header>
 </div>
@@ -35,66 +35,66 @@
 
 <section>
 <h2 id="casse" style="margin-top:28px">Ce que le quantique casse, et ce qu'il épargne</h2>
-<p>Deux algorithmes quantiques comptent pour la cryptographie, et leurs effets diffèrent beaucoup.</p>
+<p>Deux algorithmes quantiques concernent la cryptographie, avec des effets très différents.</p>
 <div class="tw"><table style="min-width:600px">
 <thead><tr><th>Algorithme</th><th>Ce qu'il attaque</th><th>Effet</th></tr></thead>
 <tbody>
-<tr><td><abbr class="g" data-g="shor">Shor</abbr> (1994)</td><td>Factorisation, logarithme discret : RSA, Diffie-Hellman, courbes elliptiques</td><td>Casse en temps polynomial : la sécurité tombe à zéro, quelle que soit la taille de clé raisonnable.</td></tr>
-<tr><td><abbr class="g" data-g="grover">Grover</abbr> (1996)</td><td>Recherche exhaustive : clés symétriques (AES), préimages de hash</td><td>Gain quadratique : il faut environ la racine carrée du nombre d'essais. On compense en doublant la taille de clé.</td></tr>
+<tr><td><abbr class="g" data-g="shor">Shor</abbr> (1994)</td><td>Factorisation, logarithme discret : RSA, Diffie-Hellman, courbes elliptiques</td><td>Cassage en temps polynomial : la sécurité devient nulle pour toute taille de clé raisonnable.</td></tr>
+<tr><td><abbr class="g" data-g="grover">Grover</abbr> (1996)</td><td>Recherche exhaustive : clés symétriques (AES), préimages de hash</td><td>Gain quadratique : le nombre d'essais nécessaires est ramené à environ sa racine carrée. Le doublement de la taille de clé compense ce gain.</td></tr>
 </tbody></table></div>
-<div class="note retenir"><div class="nt">À retenir</div><p>L'asymétrique actuel doit être <strong>remplacé</strong>, le symétrique seulement <strong>agrandi</strong> : on passe d'AES-128 à AES-256. La PQC porte donc sur l'échange de clés et les signatures, non sur le chiffrement de masse.</p></div>
+<div class="note retenir"><div class="nt">À retenir</div><p>La cryptographie asymétrique actuelle doit être <strong>remplacée</strong>, tandis que la cryptographie symétrique voit seulement ses clés <strong>agrandies</strong> (passage d'AES-128 à AES-256). La PQC porte donc sur l'échange de clés et les signatures, et non sur le chiffrement de masse.</p></div>
 <div class="lv2">
 <h3>Les catégories de sécurité du NIST</h3>
-<p>Pour comparer les paramètres post-quantiques, le NIST les range en catégories, chacune équivalente à une attaque connue : la catégorie 1 à une recherche de clé AES-128, la 3 à une recherche AES-192, la 5 à une recherche AES-256.</p>
+<p>Afin de comparer les jeux de paramètres post-quantiques, le NIST les classe en catégories, chacune équivalente en difficulté à une attaque de référence : la catégorie 1 correspond à une recherche de clé AES-128, la catégorie 3 à une recherche AES-192 et la catégorie 5 à une recherche AES-256.</p>
 <div class="tw"><table style="min-width:520px"><thead><tr><th>Standard</th><th class="n">Paramètre</th><th class="n">Catégorie</th></tr></thead><tbody>
 <tr><td>ML-KEM (FIPS 203)</td><td class="n">512 / 768 / 1024</td><td class="n">1 / 3 / 5</td></tr>
 <tr><td>ML-DSA (FIPS 204)</td><td class="n">44 / 65 / 87</td><td class="n">2 / 3 / 5</td></tr>
 </tbody><caption>Valeurs des FIPS 203 et 204 ; à recouper avec les documents du NIST.</caption></table></div>
 </div>
-<div class="lv3 note piege"><div class="nt">Piège</div><p>Le gain de Grover est un plafond théorique : le circuit à exécuter est très profond, ce qui réduit l'avantage réel. Dire qu'on divise les bits par deux donne un ordre de grandeur de prudence, non une mesure.</p></div>
+<div class="lv3 note piege"><div class="nt">Piège</div><p>Le gain de Grover est un plafond théorique : le circuit à exécuter est très profond, ce qui réduit l'avantage réel. La division par deux du nombre de bits de sécurité constitue une estimation prudente, et non une mesure.</p></div>
 <div class="lv2">
 <h3>La distribution quantique de clés</h3>
 <p>La <abbr class="g" data-g="qkd">QKD</abbr> utilise la physique quantique pour échanger des clés, avec du matériel dédié. Elle ne remplace pas la PQC, car elle se borne à distribuer des clés, sans authentifier ni signer.</p>
 <ul>
 <li><strong>NSA</strong> : elle ne considère généralement pas la QKD comme une solution pratique pour protéger les systèmes de sécurité nationale, et demande à leurs propriétaires de ne pas l'utiliser ni la rechercher sans la consulter. <a class="src" href="https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF">FAQ CNSA 2.0, v2.2</a> <span class="badge b-prim">primaire</span></li>
-<li><strong>ANSSI, BSI, NLNCSA et forces armées suédoises</strong> (position commune, janvier 2024) : la QKD n'est utilisable aujourd'hui que dans des cas de niche et n'est pas encore assez mature du point de vue de la sécurité ; la priorité est la migration vers la PQC. <a class="src" href="https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Crypto/Quantum_Positionspapier.pdf?__blob=publicationFile&amp;v=1">BSI</a> <span class="badge b-prim">primaire</span> <span class="badge b-ver">lu par un agent, pas par moi</span></li>
+<li><strong>ANSSI, BSI, NLNCSA et forces armées suédoises</strong> (position commune, janvier 2024) : la QKD n'est utilisable aujourd'hui que dans des cas de niche et n'est pas encore assez mature du point de vue de la sécurité ; la priorité est la migration vers la PQC. <a class="src" href="https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Crypto/Quantum_Positionspapier.pdf?__blob=publicationFile&amp;v=1">BSI</a> <span class="badge b-prim">primaire</span> <span class="badge b-ver">lu par un agent, non relu directement</span></li>
 </ul>
 </div>
 </section>
 
 <section>
 <h2 id="lwe">Le bruit et le problème LWE</h2>
-<p>ML-KEM et ML-DSA reposent sur le problème <abbr class="g" data-g="lwe">LWE</abbr> (Learning With Errors). On publie des équations <em>presque</em> justes. Sans l'erreur, un système linéaire se résout facilement, mais avec une petite erreur ajoutée à chaque équation, retrouver le secret devient très difficile dès que les dimensions sont grandes.</p>
-<p>La démonstration ci-dessous est un <strong>jouet à une seule dimension</strong>. Un secret caché s multiplie chaque nombre a, on ajoute une petite erreur e, et on publie b = a·s + e (modulo 97). Chaque point est un couple (a, b). Cherchez s en déplaçant votre hypothèse : les points verts sont ceux qu'elle explique, à l'erreur près.</p>
+<p>ML-KEM et ML-DSA reposent sur le problème <abbr class="g" data-g="lwe">LWE</abbr> (Learning With Errors). Le problème porte sur des équations publiées <em>presque</em> justes. Sans erreur, un système linéaire se résout facilement ; avec une petite erreur ajoutée à chaque équation, retrouver le secret devient très difficile dès que les dimensions sont grandes.</p>
+<p>La démonstration ci-dessous est un <strong>modèle simplifié à une seule dimension</strong>. Un secret s multiplie chaque nombre a, une petite erreur e est ajoutée, et la valeur publiée est b = a·s + e (modulo 97). Chaque point représente un couple (a, b). Le curseur fait varier une hypothèse sur s : les points verts sont ceux que cette hypothèse explique, à l'erreur près.</p>
 
 <div class="tool" id="tool-lwe">
 <div class="tool-h"><h3>lwe --toy</h3><span class="tag">Interactif</span></div>
 <div class="ctl">
   <div><label for="lwe-n">Nombre d'équations : <span id="lwe-n-v"></span></label><input id="lwe-n" type="range" min="6" max="60" value="30"></div>
   <div><label for="lwe-noise">Taille de l'erreur : <span id="lwe-noise-v"></span></label><input id="lwe-noise" type="range" min="0" max="14" value="3"></div>
-  <div><label for="lwe-guess">Votre hypothèse pour s : <span id="lwe-guess-v"></span></label><input id="lwe-guess" type="range" min="0" max="96" value="10"></div>
+  <div><label for="lwe-guess">Hypothèse pour s : <span id="lwe-guess-v"></span></label><input id="lwe-guess" type="range" min="0" max="96" value="10"></div>
 </div>
 <svg id="lwe-svg" viewBox="0 0 400 300" role="img" aria-label="Nuage de points (a, b) et droite de l'hypothèse" style="width:100%;height:auto;background:var(--bg-sunk);border:1px solid var(--line)"></svg>
-<div class="legend"><span><i style="background:var(--accent)"></i>point expliqué par votre hypothèse</span><span><i style="background:var(--amber)"></i>point non expliqué</span><span><i style="background:var(--accent-2)"></i>droite de votre hypothèse</span></div>
+<div class="legend"><span><i style="background:var(--accent)"></i>point expliqué par l'hypothèse</span><span><i style="background:var(--amber)"></i>point non expliqué</span><span><i style="background:var(--accent-2)"></i>droite de l'hypothèse</span></div>
 <div class="out"><div class="cell"><b id="lwe-score">-</b><span>points expliqués</span></div><div class="cell"><b id="lwe-compat">-</b><span>secrets compatibles avec tout</span></div></div>
 <div class="verdict mid" id="lwe-verdict"></div>
 <div class="rowgap" style="margin-top:12px"><button type="button" class="btn sec" id="lwe-new" style="min-height:38px;padding:0 14px">Nouveau secret</button><button type="button" class="btn sec" id="lwe-reveal" style="min-height:38px;padding:0 14px">Révéler s</button></div>
 </div>
 
-<div class="note retenir"><div class="nt">À retenir</div><p>Peu d'équations et beaucoup d'erreur : <strong>plusieurs secrets</strong> conviennent, et le vrai reste caché. Beaucoup d'équations et peu d'erreur : un seul subsiste, le secret est exposé. Ici, on teste les 97 valeurs en un instant ; la sécurité réelle tient à la dimension.</p></div>
+<div class="note retenir"><div class="nt">À retenir</div><p>Avec peu d'équations et une erreur importante, <strong>plusieurs secrets</strong> sont compatibles et le véritable secret reste caché. Avec beaucoup d'équations et une erreur faible, un seul subsiste et le secret est exposé. Dans ce modèle, les 97 valeurs se testent instantanément ; la sécurité réelle repose sur la dimension.</p></div>
 <div class="lv2">
-<h3>Du jouet aux vrais paramètres</h3>
+<h3>Du modèle simplifié aux paramètres réels</h3>
 <ul>
-<li>ML-KEM travaille modulo <strong>q = 3329</strong>, avec des polynômes de degré 256, regroupés par vecteurs de longueur k = 2, 3 ou 4. Le secret d'ML-KEM-768 compte donc 3 × 256 = <strong>768 coefficients</strong>, d'où les deux ordres de grandeur d'écart avec le jouet ci-dessus. <span class="badge b-prim">FIPS 203</span> <span class="badge b-ver">à recouper</span></li>
-<li>On ne teste pas toutes les valeurs : la dimension rend la recherche exhaustive impossible, et les meilleures attaques connues passent par des algorithmes de réduction de réseaux.</li>
-<li>C'est aussi ce qui explique la <strong>taille des clés</strong> : une clé publique contient des vecteurs de plusieurs centaines de coefficients bruités (voir la page <a href="iot.html#tailles">objets contraints</a>).</li>
+<li>ML-KEM travaille modulo <strong>q = 3329</strong>, avec des polynômes de degré 256, regroupés par vecteurs de longueur k = 2, 3 ou 4. Le secret de ML-KEM-768 compte donc 3 × 256 = <strong>768 coefficients</strong>, soit deux ordres de grandeur de plus que le modèle ci-dessus. <span class="badge b-prim">FIPS 203</span> <span class="badge b-ver">à recouper</span></li>
+<li>La dimension rend la recherche exhaustive impossible ; les meilleures attaques connues reposent sur des algorithmes de réduction de réseaux.</li>
+<li>La dimension explique également la <strong>taille des clés</strong> : une clé publique contient des vecteurs de plusieurs centaines de coefficients bruités (voir la page <a href="iot.html#tailles">objets contraints</a>).</li>
 </ul>
 </div>
 </section>
 
 <section>
 <h2 id="hybride">Deux algorithmes plutôt qu'un</h2>
-<p>Un schéma récent peut cacher une faille, et un schéma ancien tombera devant un ordinateur quantique. L'<abbr class="g" data-g="hybride">hybridation</abbr> dérive la clé de session des <strong>deux</strong> secrets : pour la perdre, il faut casser les deux. Les boutons ci-dessous activent des scénarios.</p>
+<p>Un schéma récent peut comporter une faille non découverte, et un schéma classique ne résistera pas à un ordinateur quantique. L'<abbr class="g" data-g="hybride">hybridation</abbr> dérive la clé de session des <strong>deux</strong> secrets : sa compromission exige de casser les deux schémas. Les boutons ci-dessous activent différents scénarios.</p>
 <div class="tool" id="tool-hybrid">
 <div class="tool-h"><h3>hybrid --scenario</h3><span class="tag">Interactif</span></div>
 <div class="pill-row" style="margin-top:0">
@@ -108,13 +108,13 @@
 </div>
 <div class="verdict mid" id="hy-verdict"></div>
 </div>
-<p class="lv2">Le prix à payer se compte en <strong>octets</strong>. La part d'échange du TLS hybride X25519 + ML-KEM-768 fait 1 216 octets côté client et 1 120 côté serveur, contre 32 pour X25519 seul. <a class="src" href="https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/">IETF</a></p>
+<p class="lv2">Le coût de l'hybridation se mesure en <strong>octets</strong>. Dans TLS, la part d'échange hybride X25519 + ML-KEM-768 occupe 1 216 octets côté client et 1 120 côté serveur, contre 32 pour X25519 seul. <a class="src" href="https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/">IETF</a></p>
 <div class="note retenir"><div class="nt">À retenir</div><p>L'ANSSI recommande fortement l'hybridation, sans obligation réglementaire à ce jour, et ne la recommande pas systématiquement pour les signatures à base de hash. <span class="badge b-sec">FAQ ANSSI, via résumé</span> <span class="badge b-ver">à vérifier sur cyber.gouv.fr</span></p></div>
 </section>
 
 <section>
-<h2 id="temps">Quand le temps de calcul trahit le secret</h2>
-<p>Un algorithme peut être mathématiquement sûr et son implémentation fuir. Prenons la comparaison d'un code chiffre par chiffre, qui s'arrête dès qu'un chiffre est faux : plus le début du code est juste, plus elle dure. Un attaquant qui <em>mesure</em> ce temps devine le code chiffre par chiffre.</p>
+<h2 id="temps">Fuite d'un secret par le temps de calcul</h2>
+<p>Un algorithme mathématiquement sûr peut avoir une implémentation qui laisse fuir de l'information. C'est le cas d'une comparaison de code chiffre par chiffre qui s'arrête au premier chiffre faux : plus le début du code est correct, plus la comparaison dure. Un attaquant qui <em>mesure</em> cette durée retrouve le code chiffre par chiffre.</p>
 <div class="tool" id="tool-timing">
 <div class="tool-h"><h3>timing --pin</h3><span class="tag">Interactif</span></div>
 <div class="pill-row" style="margin-top:0">
@@ -126,10 +126,10 @@
 <div class="verdict mid" id="tm-verdict"></div>
 <div class="rowgap" style="margin-top:12px"><button type="button" class="btn" id="tm-next" style="min-height:40px;padding:0 16px">Garder le chiffre le plus long</button><button type="button" class="btn sec" id="tm-new" style="min-height:40px;padding:0 16px">Nouveau code</button></div>
 </div>
-<div class="note retenir"><div class="nt">À retenir</div><p>Il suffit de 40 mesures pour retrouver un code de 4 chiffres, contre 10 000 essais à l'aveugle. En <strong>temps constant</strong>, toutes les comparaisons durent pareil et la fuite disparaît.</p></div>
+<div class="note retenir"><div class="nt">À retenir</div><p>Retrouver un code de 4 chiffres nécessite 40 mesures, contre 10 000 essais pour une recherche exhaustive. En <strong>temps constant</strong>, toutes les comparaisons ont la même durée et la fuite disparaît.</p></div>
 <div class="lv2">
 <h3>KyberSlash</h3>
-<p>Le même principe a frappé de vraies implémentations de Kyber : une division dont la durée dépendait du secret a permis de retrouver une clé Kyber-768 sur Cortex-M4 en environ 4 minutes de bout en bout (10 essais sur 10), l’essentiel du temps étant celui de la transmission de 6 144 chiffrés. Les bibliothèques ont été corrigées après divulgation. <a class="src" href="https://eprint.iacr.org/2024/1049">ePrint 2024/1049</a> <span class="badge b-prim">source primaire</span> Voir la page <a href="iot.html#attaques">objets contraints</a>.</p>
+<p>Le même principe a affecté des implémentations réelles de Kyber : une division dont la durée dépendait du secret a permis de retrouver une clé Kyber-768 sur Cortex-M4 en environ 4 minutes de bout en bout (10 essais sur 10), l’essentiel du temps étant celui de la transmission de 6 144 chiffrés. Les bibliothèques ont été corrigées après divulgation. <a class="src" href="https://eprint.iacr.org/2024/1049">ePrint 2024/1049</a> <span class="badge b-prim">source primaire</span> La page <a href="iot.html#attaques">objets contraints</a> détaille cette attaque.</p>
 </div>
 </section>
 

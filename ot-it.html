@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>OT vs IT | PQC Lab</title>
-<meta name="description" content="Durée de vie, disponibilité, protocoles industriels et modèle de Purdue : pourquoi la migration post-quantique est différente dans les systèmes industriels. Avec calculateur de l'inégalité de Mosca.">
+<meta name="description" content="Durée de vie, disponibilité, protocoles industriels et modèle de Purdue : spécificités de la migration post-quantique dans les systèmes industriels, avec calculateur de l'inégalité de Mosca.">
 <meta name="theme-color" content="#060b0e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
@@ -23,7 +23,7 @@
   <header class="pagehead">
     <div class="crumbs"><a href="index.html">Accueil</a> / <a href="specialite-ot.html">Spécialité OT</a> / OT vs IT</div>
     <h1>OT vs IT</h1>
-    <p class="lead">Un équipement industriel posé aujourd'hui sera encore en service dans vingt ans, ne peut presque jamais être arrêté pour une mise à jour, et parle des protocoles nés bien avant le Web. La migration post-quantique y est un problème d'ingénierie de long terme.</p>
+    <p class="lead">Un équipement industriel installé aujourd'hui sera encore en service dans vingt ans, ne peut presque jamais être arrêté pour une mise à jour et utilise des protocoles conçus bien avant le Web. La migration post-quantique y est un problème d'ingénierie de long terme.</p>
     <div class="meta"><span class="rt" title="Temps de lecture"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.6V8l2.3 1.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>25 min</span></div>
   </header>
 </div>
@@ -41,7 +41,7 @@
   <div class="card"><div class="stat">2030</div><div class="stat-l">Échéance européenne pour les systèmes à haut risque et des mises à jour de firmware quantum-safe par défaut. Recommandation non contraignante.</div></div>
 </div>
 <div class="note retenir"><div class="nt">À retenir</div>
-<p>Le chantier tient autant à la façon de <strong>signer, vérifier et mettre à jour</strong> des équipements qui resteront vingt ans sur le terrain qu'au calendrier du chiffrement. Les textes officiels que j'ai lus insistent davantage sur l'intégrité (mises à jour signées, accès distant) que sur la confidentialité à long terme.</p></div>
+<p>Le chantier tient autant à la façon de <strong>signer, vérifier et mettre à jour</strong> des équipements qui resteront vingt ans sur le terrain qu'au calendrier du chiffrement. Les textes officiels consultés insistent davantage sur l'intégrité (mises à jour signées, accès distant) que sur la confidentialité à long terme.</p></div>
 </section>
 
 <section>
@@ -50,16 +50,16 @@
 <div class="tw"><table style="min-width:600px">
 <thead><tr><th>Point</th><th>IT</th><th>OT</th></tr></thead>
 <tbody>
-<tr><td>Durée de vie</td><td>3 à 5 ans</td><td>Souvent 10 à 15 ans, parfois plus de 20, avec des systèmes qu'on ne peut plus corriger</td></tr>
+<tr><td>Durée de vie</td><td>3 à 5 ans</td><td>Souvent 10 à 15 ans, parfois plus de 20, avec des systèmes qui ne peuvent plus être corrigés</td></tr>
 <tr><td>Priorités</td><td>Confidentialité, intégrité, disponibilité, dans cet ordre</td><td>Sûreté d'abord, puis disponibilité, intégrité, confidentialité (une autre section du même guide cite l'intégrité et la disponibilité avant la confidentialité, la sûreté restant la priorité)</td></tr>
-<tr><td>Temps</td><td>Latence tolérée</td><td>Boucles de contrôle de la milliseconde à la minute ; le déterminisme compte</td></tr>
+<tr><td>Temps</td><td>Latence tolérée</td><td>Boucles de contrôle de la milliseconde à la minute ; le déterminisme est essentiel</td></tr>
 <tr><td>Mises à jour</td><td>Fréquentes, automatisées</td><td>Rares, planifiées pendant des arrêts, parfois impossibles</td></tr>
 <tr><td>Protocoles</td><td>TLS, SSH, HTTPS</td><td>Modbus, DNP3, OPC UA, PROFINET, EtherNet/IP, protocoles propriétaires</td></tr>
 </tbody><caption>Durée de vie, priorités et temps : NIST SP 800-82r3 (<a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-82r3.pdf">PDF</a>). Les autres lignes sont des généralités.</caption></table></div>
 <div class="lv2">
-<h3>Le patch impossible</h3>
+<h3>Contraintes sur les correctifs</h3>
 <ul>
-<li>Un arrêt peut coûter de la production, voire créer un risque pour des personnes : les mises à jour attendent donc une fenêtre de maintenance.</li>
+<li>Un arrêt peut entraîner une perte de production, voire un risque pour des personnes : les mises à jour sont donc reportées à une fenêtre de maintenance.</li>
 <li>Un changement logiciel peut aussi obliger à requalifier un équipement ou un système de sûreté.</li>
 <li>Certains équipements n'ont plus de fournisseur, ou n'ont jamais prévu de mécanisme de mise à jour.</li>
 </ul>
@@ -68,14 +68,14 @@
 
 <section>
 <h2 id="modele-purdue">Le modèle de Purdue</h2>
-<p>Le modèle de Purdue (lié à ISA-95 / IEC 62264) découpe un système industriel en niveaux, du procédé physique à l'entreprise. Le NIST SP 800-82r3 le cite comme exemple d'architecture segmentée et recommande d'installer une <abbr class="g" data-g="dmz">DMZ</abbr> entre l'OT et l'entreprise. <span class="badge b-prim">primaire</span> Cliquez sur un niveau.</p>
+<p>Le modèle de Purdue (lié à ISA-95 / IEC 62264) découpe un système industriel en niveaux, du procédé physique à l'entreprise. Le NIST SP 800-82r3 le cite comme exemple d'architecture segmentée et recommande d'installer une <abbr class="g" data-g="dmz">DMZ</abbr> entre l'OT et l'entreprise. <span class="badge b-prim">primaire</span> Chaque niveau est détaillé au clic.</p>
 <div id="purdue" class="purdue"><div class="pl"></div><div class="pd" aria-live="polite"></div></div>
 <div class="note piege"><div class="nt">Piège</div><p>Le niveau 3.5 (DMZ) est absent du modèle d'origine et s'est imposé en pratique.</p></div>
 </section>
 
 <section>
 <h2 id="protocoles">Les protocoles industriels et leur cryptographie</h2>
-<p>Le tableau résume ce que j'ai pu vérifier. La dernière colonne relève de <strong>mon inférence</strong>, sauf pour OPC UA, qui a fait l'objet d'une étude.</p>
+<p>Le tableau résume les éléments vérifiés. La dernière colonne relève de l'<strong>inférence</strong>, sauf pour OPC UA, qui a fait l'objet d'une étude.</p>
 <div class="tw"><table style="min-width:820px">
 <thead><tr><th>Protocole</th><th>Sécurité native</th><th>Cryptographie</th><th>Impact PQC probable (inférence)</th></tr></thead>
 <tbody>
@@ -91,21 +91,21 @@
 
 <section>
 <h2 id="priorite">Confidentialité et intégrité</h2>
-<p>La menace « stocker maintenant, déchiffrer plus tard » (<abbr class="g" data-g="hndl">HNDL</abbr>) vise la <strong>confidentialité</strong>. En OT, la valeur se trouve souvent ailleurs, dans l'<strong>authenticité</strong> d'une commande ou d'un firmware. Voici ce qu'en disent les sources.</p>
+<p>La menace « stocker maintenant, déchiffrer plus tard » (<abbr class="g" data-g="hndl">HNDL</abbr>) vise la <strong>confidentialité</strong>. En OT, l'enjeu principal porte souvent sur l'<strong>authenticité</strong> d'une commande ou d'un firmware. Les positions des principales sources sont résumées ci-dessous.</p>
 <div class="grid g3">
   <div class="card"><h4>Union européenne</h4><p>La feuille de route du 23 juin 2025 recommande de sécuriser tôt les mises à jour de logiciels et de firmware avec des signatures post-quantiques, et cite un cas à risque élevé : une transition de plus de 8 ans à fort impact, comme les mises à jour logicielles. Elle ne parle pas explicitement d'OT. <span class="badge b-prim">primaire</span></p></div>
   <div class="card"><h4>NCSC (Royaume-Uni)</h4><p>Jalons 2028 (découverte et plan), 2031 (migrations prioritaires), 2035 (tout). Pour l'OT : chemin moins clair, peu de produits attendus à court terme ; les données de terrain ont besoin d'intégrité, la confidentialité compte parfois moins ; les accès distants devront devenir quantum-safe. <a class="src" href="https://www.ncsc.gov.uk/guidance/pqc-migration-timelines">NCSC</a> <span class="badge b-sec">extrait résumé</span></p></div>
   <div class="card"><h4>CISA, NSA, NIST (août 2023)</h4><p>La fiche « Quantum-Readiness » demande de prioriser les systèmes à fort impact, les systèmes de contrôle industriels et ceux à besoin de confidentialité longue, et d'inventorier les signatures, y compris celles des mises à jour de firmware. <a class="src" href="https://www.cisa.gov/resources-tools/resources/quantum-readiness-migration-post-quantum-cryptography">CISA</a> <span class="badge b-prim">primaire</span></p></div>
 </div>
 <div class="note retenir"><div class="nt">À retenir</div><p>Plusieurs sources placent l'intégrité (signatures, accès distant, mises à jour) parmi les priorités en OT, sans la classer avant la confidentialité, qui reste un critère de risque élevé à long terme.</p></div>
-<div class="lv2 note piege"><div class="nt">Un raisonnement</div><p>L'inégalité de Mosca (voir plus bas) ne couvre que la confidentialité. Pour un firmware, la menace est une <em>falsification en temps réel</em> une fois que l'ordinateur quantique existe, pas une collecte préalable. L'urgence vient alors de la durée pendant laquelle l'équipement continuera de faire confiance à une clé ancienne, et de la capacité à en changer.</p></div>
+<div class="lv2 note piege"><div class="nt">Analyse</div><p>L'inégalité de Mosca (voir plus bas) ne couvre que la confidentialité. Pour un firmware, la menace est une <em>falsification en temps réel</em> une fois que l'ordinateur quantique existe, pas une collecte préalable. L'urgence vient alors de la durée pendant laquelle l'équipement continuera de faire confiance à une clé ancienne, et de la capacité à en changer.</p></div>
 </section>
 
 <section>
 <h2 id="horloge">L'horloge quantique</h2>
 <div class="tool" id="tool-mosca">
 <div class="tool-h"><h3>Inégalité de Mosca : x + y &gt; z ?</h3><span class="tag">Interactif</span></div>
-<p style="margin:0;color:var(--fg-3);font-size:.92rem">x = durée pendant laquelle la donnée doit rester confidentielle. y = durée de la migration. z = délai avant un ordinateur quantique pertinent. Si x + y &gt; z, vous êtes déjà exposé. Source : Mosca, IACR ePrint 2015/1075 <span class="badge b-prim">primaire</span> (je n'ai lu que le résumé ; la définition x, y, z est confirmée par des sources secondaires).</p>
+<p style="margin:0;color:var(--fg-3);font-size:.92rem">x = durée pendant laquelle la donnée doit rester confidentielle. y = durée de la migration. z = délai avant un ordinateur quantique pertinent. Si x + y &gt; z, les données sont déjà exposées. Source : Mosca, IACR ePrint 2015/1075 <span class="badge b-prim">primaire</span> (seul le résumé a été consulté ; la définition x, y, z est confirmée par des sources secondaires).</p>
 <div class="ctl">
   <div><label for="ms-x">x : confidentialité requise : <span id="ms-x-v"></span></label><input id="ms-x" type="range" min="0" max="50" value="20"></div>
   <div><label for="ms-y">y : durée de migration : <span id="ms-y-v"></span></label><input id="ms-y" type="range" min="0" max="30" value="8"></div>
@@ -122,12 +122,12 @@
 <div class="verdict mid" id="ms-verdict"></div>
 <div class="legend"><span><i style="background:var(--accent-2)"></i>migration (y)</span><span><i style="background:var(--accent)"></i>confidentialité (x), après la migration</span><span><i style="background:var(--bad)"></i>z : arrivée du quantique</span></div>
 </div>
-<p>Reste z, l'inconnue. Les repères disponibles sont tous <strong>incertains</strong> :</p>
+<p>Le paramètre z est l'inconnue principale. Les repères disponibles sont tous <strong>incertains</strong> :</p>
 <ul>
 <li><strong>Global Risk Institute, édition 2025</strong> : 28 à 49 % de chances d'un ordinateur quantique cryptographiquement pertinent sous 10 ans, 51 à 70 % sous 15 ans (26 experts ; page de synthèse, rapport complet non lu). <a class="src" href="https://globalriskinstitute.org/publication/quantum-threat-timeline-report-2025b/">GRI</a> <span class="badge b-sec">secondaire</span></li>
 <li><strong>Gidney, mai 2025</strong> : factoriser RSA-2048 demanderait moins d'un million de qubits bruités pendant moins d'une semaine, contre 20 millions de qubits en 8 heures dans l'estimation de 2019, sous des hypothèses précises. <a class="src" href="https://arxiv.org/abs/2505.15917">arXiv 2505.15917</a> <span class="badge b-prim">primaire</span></li>
 </ul>
-<p class="lv2">Ces scénarios <strong>ne sont pas des prévisions</strong>. Quand l'enjeu est élevé, mieux vaut retenir un z prudent qu'un z central.</p>
+<p class="lv2">Ces scénarios <strong>ne sont pas des prévisions</strong>. Lorsque l'enjeu est élevé, un z prudent est préférable à un z central.</p>
 
 <div class="tool" id="tool-life">
 <div class="tool-h"><h3>Cycle de vie d'un équipement face aux jalons européens</h3><span class="tag">Interactif</span></div>
@@ -145,19 +145,19 @@
 </section>
 
 <section>
-<h2 id="limites">Ce qui rend la migration difficile</h2>
+<h2 id="limites">Difficultés de la migration</h2>
 <div class="grid g2">
   <div class="card"><h4>Ressources</h4><p>La PQC demande plus de bande passante et de stockage que RSA ou ECC. Exemple cité : vérification de signature au démarrage sécurisé sur un Cortex-M0+ avec 32 Kio de RAM. <span class="badge b-sec">vendeur</span> Voir la page <a href="iot.html">objets contraints</a> pour les chiffres.</p></div>
   <div class="card"><h4>Cryptographie figée</h4><p>Un bootloader en ROM ou sans chemin de mise à jour sûr ne peut pas changer d'algorithme. <span class="badge b-sec">vendeur</span></p></div>
   <div class="card"><h4>Temps réel</h4><p>Une latence cryptographique variable n'est pas toujours tolérable : un article de vendeur cite un cycle de scrutation d'automate de 10 ms. <span class="badge b-sec">vendeur</span> Les boucles de contrôle vont de la milliseconde à la minute (NIST).</p></div>
-  <div class="card"><h4>Bus de terrain</h4><p>Je n'ai pas trouvé d'étude sur la taille des certificats et des signatures contre la bande passante des bus de terrain. La seule mesure concrète que j'ai est le travail de Bosch sur OPC UA (handshakes plus gros). <span class="badge b-ver">lacune</span></p></div>
+  <div class="card"><h4>Bus de terrain</h4><p>Aucune étude n'a été trouvée sur la taille des certificats et des signatures rapportée à la bande passante des bus de terrain. La seule mesure concrète disponible est le travail de Bosch sur OPC UA (handshakes plus gros). <span class="badge b-ver">lacune</span></p></div>
 </div>
 <div class="lv2">
 <h3>Pistes citées</h3>
 <ul>
 <li>Un brouillon de l'IETF traite des signatures de firmware (ML-DSA, SLH-DSA, hash à état) pour dispositifs contraints et HSM. <a class="src" href="https://datatracker.ietf.org/doc/html/draft-ietf-pquip-pqc-hsm-constrained-01">IETF</a></li>
 <li>La feuille de route européenne parle d'une « voie de mise à niveau quantum-safe » : même un produit non migré devrait utiliser des signatures PQC pour ses routines de mise à jour.</li>
-<li>Des passerelles ou DMZ pourraient terminer un TLS post-quantique devant les équipements qui ne migrent pas. La piste est plausible (voir Purdue, niveau 3.5), mais je n'ai pas de source qui la documente.</li>
+<li>Des passerelles ou DMZ pourraient terminer un TLS post-quantique devant les équipements qui ne migrent pas. La piste est plausible (voir Purdue, niveau 3.5), mais aucune source la documentant n'a été identifiée.</li>
 </ul>
 </div>
 </section>
@@ -171,7 +171,7 @@
 <tr><td>Cyber Resilience Act (règlement 2024/2847)</td><td>Entrée en vigueur le 10/12/2024. Organismes d'évaluation de la conformité (chapitre IV) : 11/06/2026. Obligations de signalement (art. 14) : 11/09/2026. Application générale : 11/12/2027. L'annexe I exige des mises à jour de sécurité et le chiffrement des données au repos ou en transit « au moyen de mécanismes de pointe » ; elle ne parle ni d'agilité cryptographique ni de PQC. <a class="src" href="https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX:32024R2847">EUR-Lex</a></td><td><span class="badge b-prim">primaire</span></td></tr>
 <tr><td>Directive NIS 2 (2022/2555)</td><td>Transposition due au plus tard le 17/10/2024. L'article 21(2)(h) impose « des politiques et des procédures relatives à l'utilisation de la cryptographie et, le cas échéant, du chiffrement ». <a class="src" href="https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX:32022L2555">EUR-Lex</a> La Commission a ouvert des procédures contre 23 États dont la France en novembre 2024 <span class="badge b-sec">secondaire</span></td><td><span class="badge b-prim">primaire</span> pour le texte</td></tr>
 </tbody></table></div>
-<div class="note piege"><div class="nt">Piège</div><p>Des sites de vendeurs affirment que NIS 2 et le CRA « imposent la crypto-agilité à partir de 2026 avec transition jusqu'en 2030 ». C'est faux tel quel : j'ai cherché « agilité » dans le texte français complet du CRA et de NIS 2, sans aucune occurrence. L'échéance 2030 vient de la feuille de route européenne, une recommandation adressée aux États membres, pas aux entreprises.</p></div>
+<div class="note piege"><div class="nt">Piège</div><p>Des sites de vendeurs affirment que NIS 2 et le CRA « imposent la crypto-agilité à partir de 2026 avec transition jusqu'en 2030 ». Cette affirmation est inexacte telle quelle : une recherche de « agilité » dans le texte français complet du CRA et de NIS 2 ne donne aucune occurrence. L'échéance 2030 vient de la feuille de route européenne, une recommandation adressée aux États membres, pas aux entreprises.</p></div>
 </section>
 
 

@@ -23,7 +23,7 @@
   <header class="pagehead">
     <div class="crumbs"><a href="index.html">Accueil</a> / <a href="specialite-ot.html">Spécialité OT</a> / Firmware</div>
     <h1>Firmware</h1>
-    <p class="lead">Un firmware signé aujourd'hui peut rester vérifié pendant vingt ans, sur un équipement dont la racine de confiance est gravée dans le silicium. Nulle part ailleurs la PQC n'est aussi urgente, ni aussi contrainte.</p>
+    <p class="lead">Un firmware signé aujourd'hui peut rester vérifié pendant vingt ans, sur un équipement dont la racine de confiance est gravée dans le silicium. Le firmware est ainsi l'un des domaines où la migration post-quantique est à la fois la plus urgente et la plus contrainte.</p>
     <div class="meta"><span class="rt" title="Temps de lecture"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.6V8l2.3 1.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>30 min</span></div>
   </header>
 </div>
@@ -42,19 +42,19 @@
   <div class="card"><div class="stat">2030</div><div class="stat-l">Échéance européenne pour des mises à jour de firmware quantum-safe par défaut. <a class="src" href="https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography">Commission</a></div></div>
 </div>
 <div class="note retenir"><div class="nt">À retenir</div>
-<p>Choisir un algorithme de signature ne suffit pas, il faut encore pouvoir en changer sur un équipement déjà déployé. Si la vérification repose sur un algorithme figé en ROM, aucun correctif ne le remplacera. On parle de crypto-agilité, et la feuille de route européenne s'attaque aux mises à jour en premier.</p></div>
+<p>Le choix d'un algorithme de signature ne suffit pas : cet algorithme doit aussi pouvoir être remplacé sur un équipement déjà déployé. Lorsque la vérification repose sur un algorithme figé en ROM, aucun correctif ne permet de le remplacer. Cette capacité est appelée crypto-agilité ; la feuille de route européenne traite les mises à jour en priorité.</p></div>
 </section>
 
 <section>
 <h2 id="chaine">La chaîne de confiance du démarrage</h2>
-<p>Un démarrage sécurisé vérifie chaque étage avant de lui donner la main, au moyen d'une signature et d'une clé publique que l'étage précédent connaît. Chaque étage du schéma ci-dessous se déplie d'un clic.</p>
+<p>Un démarrage sécurisé vérifie chaque étage avant de lui donner la main, au moyen d'une signature et d'une clé publique que l'étage précédent connaît. Chaque étage du schéma ci-dessous peut être déplié pour en afficher le détail.</p>
 <div id="boot" class="purdue"><div class="pl"></div><div class="pd" aria-live="polite"></div></div>
 </section>
 
 <section>
 <h2 id="lms">Les signatures à état</h2>
-<p>Les signatures à base de hachage comme <abbr class="g" data-g="lms">LMS</abbr> et <abbr class="g" data-g="xmss">XMSS</abbr> sont standardisées par le NIST (SP 800-208, octobre 2020). <a class="src" href="https://csrc.nist.gov/pubs/sp/800/208/final">NIST</a> <span class="badge b-prim">primaire</span> Leur défaut tient à leur construction : une clé privée contient un grand nombre de clés à usage unique, et chacune ne doit signer <strong>qu'un seul message</strong>. La RFC 8554 est catégorique, car si l'état d'une clé est utilisé deux fois, plus aucune garantie cryptographique ne subsiste.</p>
-<p>On peut s'en convaincre avec l'outil ci-dessous. Il suffit de signer quelques firmwares, puis de restaurer une sauvegarde, comme le ferait un administrateur qui remet en place un serveur d'avant.</p>
+<p>Les signatures à base de hachage comme <abbr class="g" data-g="lms">LMS</abbr> et <abbr class="g" data-g="xmss">XMSS</abbr> sont standardisées par le NIST (SP 800-208, octobre 2020). <a class="src" href="https://csrc.nist.gov/pubs/sp/800/208/final">NIST</a> <span class="badge b-prim">primaire</span> Leur principale contrainte tient à leur construction : une clé privée contient un grand nombre de clés à usage unique, et chacune ne doit signer <strong>qu'un seul message</strong>. La RFC 8554 est explicite sur ce point : si l'état d'une clé est utilisé deux fois, plus aucune garantie cryptographique ne subsiste.</p>
+<p>L'outil ci-dessous simule ce scénario : signature de quelques firmwares, puis restauration d'une sauvegarde de l'état, comme lors de la remise en service d'un serveur antérieur par un administrateur.</p>
 
 <div class="tool" id="tool-lms">
 <div class="tool-h"><h3>lms --sign</h3><span class="tag">Interactif</span></div>
@@ -87,7 +87,7 @@
 
 <section>
 <h2 id="ietf">L'architecture de mise à jour de l'IETF</h2>
-<p>Le groupe SUIT (<em>Software Updates for Internet of Things</em>) normalise la manière de décrire, de signer et de distribuer une mise à jour. Les numéros du tableau viennent du datatracker de l'IETF, lu via des résumés, et sont à confirmer auprès du RFC Editor.</p>
+<p>Le groupe SUIT (<em>Software Updates for Internet of Things</em>) normalise la manière de décrire, de signer et de distribuer une mise à jour. Les numéros du tableau viennent du datatracker de l'IETF, consulté via des résumés, et sont à confirmer auprès du RFC Editor.</p>
 <div class="tw"><table style="min-width:660px">
 <thead><tr><th>Document</th><th>Contenu</th><th>Statut relevé</th></tr></thead>
 <tbody>
@@ -106,7 +106,7 @@
 <div class="tw"><table style="min-width:660px">
 <thead><tr><th>Projet</th><th>État relevé</th><th>Confiance</th></tr></thead>
 <tbody>
-<tr><td>MCUboot</td><td>Demande de modification n° 2707 « Add LMS signature support », ouverte le 23 avril 2026, non fusionnée à ma lecture. Elle s'appuie sur Mbed TLS 4.1 et ne gère que SHA-256, w8, h10 (1 024 signatures par clé). Seul le simulateur la supporte pour l'instant. Un relecteur mesure environ 37 Kio de flash contre 35 Kio pour ECDSA P-256 sur Cortex-M33. Aucune demande pour ML-DSA trouvée.</td><td><span class="badge b-prim">primaire</span> <span class="badge b-ver">peut avoir changé</span></td></tr>
+<tr><td>MCUboot</td><td>Demande de modification n° 2707 « Add LMS signature support », ouverte le 23 avril 2026, non fusionnée à la date de consultation. Elle s'appuie sur Mbed TLS 4.1 et ne gère que SHA-256, w8, h10 (1 024 signatures par clé). Seul le simulateur la supporte pour l'instant. Un relecteur mesure environ 37 Kio de flash contre 35 Kio pour ECDSA P-256 sur Cortex-M33. Aucune demande pour ML-DSA trouvée.</td><td><span class="badge b-prim">primaire</span> <span class="badge b-ver">peut avoir changé</span></td></tr>
 <tr><td>wolfBoot</td><td>LMS/HSS et XMSS depuis la 2.0.0 ; ML-DSA (niveaux 44, 65, 87) depuis la 2.3.0 ; double signature hybride ; SLH-DSA non supporté.</td><td><span class="badge b-sec">vendeur</span></td></tr>
 <tr><td>STMicroelectronics X-CUBE-PQC</td><td>LMS et XMSS (vérification), ML-DSA et ML-KEM, avec accélérateur cryptographique STM32.</td><td><span class="badge b-sec">vendeur</span></td></tr>
 <tr><td>TF-M, Zephyr, Infineon, NXP, Microchip</td><td>Aucun support PQC vérifié.</td><td><span class="badge b-ver">non vérifié</span></td></tr>
@@ -120,11 +120,11 @@
   <div class="card"><h4>Union européenne</h4><p>La feuille de route recommande de sécuriser tôt les mises à jour de logiciels et de firmware avec des signatures post-quantiques, y compris pour un produit non migré (« voie de mise à niveau »). Fin 2030 pour des mises à jour quantum-safe par défaut. Recommandation non contraignante. <span class="badge b-prim">primaire</span></p></div>
   <div class="card"><h4>NSA, CNSA 2.0</h4><p>Pour signer firmware et logiciels : LMS et XMSS (tous paramètres, LMS SHA-256/192 recommandé) ou ML-DSA-87. <strong>HSS et XMSS^MT sont interdits</strong> ; SLH-DSA n'est approuvé pour aucun usage. Échéances : 1er janvier 2027 pour les nouvelles acquisitions, 31 décembre 2030 pour retirer les équipements non conformes, 31 décembre 2031 pour la pleine conformité. <a class="src" href="https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF">FAQ v2.2, octobre 2026</a> <span class="badge b-prim">primaire</span></p></div>
   <div class="card"><h4>NIST</h4><p>SP 800-208 (LMS, XMSS) en octobre 2020 ; SP 800-193 sur la résilience du firmware de plateforme (mai 2018) : protéger, détecter, récupérer. <span class="badge b-prim">primaire</span></p></div>
-  <div class="card"><h4>ANSSI et BSI</h4><p>Des commentaires secondaires indiquent que l'ANSSI recommande fortement l'hybridation, avec une exception pour les systèmes reposant uniquement sur des signatures à base de hash ; la BSI recommanderait l'hybride et listerait XMSS et LMS. Je n'ai pu confirmer ni l'exception, ni la position de la BSI. <span class="badge b-ver">à vérifier</span></p></div>
+  <div class="card"><h4>ANSSI et BSI</h4><p>Des commentaires secondaires indiquent que l'ANSSI recommande fortement l'hybridation, avec une exception pour les systèmes reposant uniquement sur des signatures à base de hash ; la BSI recommanderait l'hybride et listerait XMSS et LMS. Ni l'exception, ni la position de la BSI n'ont pu être confirmées. <span class="badge b-ver">à vérifier</span></p></div>
 </div>
 <div class="note piege lv2"><div class="nt">Incompatibilité à connaître</div><p>La NSA n’approuve que les variantes à <strong>un seul arbre</strong> de LMS et XMSS, alors que les profils SUIT et COSE de l’IETF retiennent <strong>HSS-LMS</strong> (à deux niveaux). Un fournisseur qui vise à la fois l’écosystème IETF et les systèmes de sécurité nationale américains doit donc choisir des paramètres acceptés par les deux.</p></div>
-<div class="note retenir lv2"><div class="nt">Ce que dit la NSA du firmware</div><p>Les signatures de firmware sont plus urgentes que les autres : l’algorithme de validation est souvent figé pour la vie du système et difficile à remplacer. La NSA presse donc d’acheter des équipements dont les mises à jour sont déjà quantum-safe, au risque de devoir racheter des produits en 2030. Elle demande aussi que la signature et la gestion de l’état soient confiées à un module matériel, et que les flux de sauvegarde empêchent toute réutilisation de l’état. <a class="src" href="https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF">FAQ v2.2</a> <span class="badge b-prim">primaire</span></p></div>
-<div class="note retenir"><div class="nt">À retenir</div><p>ML-DSA est récent ; une double signature, classique plus post-quantique, reste valable si l'une des deux familles est affaiblie. C'est l'argument de l'hybride. Dans la discussion MCUboot #2707, un relecteur a proposé un mode à double signature.</p></div>
+<div class="note retenir lv2"><div class="nt">Ce que dit la NSA du firmware</div><p>Les signatures de firmware sont plus urgentes que les autres : l’algorithme de validation est souvent figé pour la vie du système et difficile à remplacer. La NSA recommande donc d’acquérir des équipements dont les mises à jour sont déjà quantum-safe, au risque de devoir racheter des produits en 2030. Elle demande aussi que la signature et la gestion de l’état soient confiées à un module matériel, et que les flux de sauvegarde empêchent toute réutilisation de l’état. <a class="src" href="https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/0/CSI_CNSA_2.0_FAQ_.PDF">FAQ v2.2</a> <span class="badge b-prim">primaire</span></p></div>
+<div class="note retenir"><div class="nt">À retenir</div><p>ML-DSA est récent ; une double signature, classique plus post-quantique, reste valable si l'une des deux familles est affaiblie. Ce principe fonde l'approche hybride. Dans la discussion MCUboot #2707, un relecteur a proposé un mode à double signature.</p></div>
 </section>
 
 <section>
@@ -133,7 +133,7 @@
 <li><strong>Anti-rollback.</strong> Dans TF-M, un compteur de sécurité figure dans la partie du manifeste protégée en intégrité ; il est comparé à un compteur non volatile, et chaque étage ne doit pas pouvoir décrémenter son compteur. Sans compteur de confiance, la réinstallation d'une image valide mais ancienne n'est pas traitée. Dans l'implémentation actuelle, le bootloader BL2 n'est pas mettable à jour. <a class="src" href="https://trustedfirmware-m.readthedocs.io/en/latest/design_docs/booting/secure_boot_rollback_protection.html">TF-M</a> <span class="badge b-sec">extrait de recherche</span></li>
 <li><strong>Crypto-agilité.</strong> MCUboot accepte plusieurs clés (jusqu'à 8) et SUIT plusieurs blocs d'authentification. <span class="badge b-prim">primaire</span></li>
 <li><strong>Révocation et durée de vie supérieure à 15 ans.</strong> Aucune source dédiée trouvée. <span class="badge b-ver">lacune</span></li>
-<li><strong>Attaques réelles.</strong> Selon des analyses sur un portefeuille matériel, le glitching de tension sur des STM32 a permis de passer le niveau de protection de lecture (RDP) et de lire la mémoire. C'est le contournement d'un contrôle de protection, <strong>et non d'une signature</strong> : je n'ai trouvé aucun cas documenté de vérification de signature contournée par faute. <span class="badge b-sec">secondaire</span></li>
+<li><strong>Attaques réelles.</strong> Selon des analyses sur un portefeuille matériel, le glitching de tension sur des STM32 a permis de passer le niveau de protection de lecture (RDP) et de lire la mémoire. Il s'agit du contournement d'un contrôle de protection, <strong>et non d'une signature</strong> : aucun cas documenté de vérification de signature contournée par injection de faute n'a été identifié. <span class="badge b-sec">secondaire</span></li>
 </ul>
 </section>
 

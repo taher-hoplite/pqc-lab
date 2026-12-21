@@ -189,8 +189,8 @@
     if (ft) {
       ft.className = 'ftr';
       ft.innerHTML = '<div class="ftr-in"><div><strong style="color:var(--fg);font-family:var(--mono)">PQC·LAB</strong><p style="margin:8px 0 0;max-width:46ch">' +
-        'Carnet de notes pour apprendre et expliquer la cryptographie post-quantique, de l’algorithme jusqu’aux objets connectés et aux systèmes industriels. ' +
-        'Indépendant et non officiel ; chaque chiffre indique d’où il vient.</p>' +
+        'Documentation technique sur la cryptographie post-quantique, de l’algorithme jusqu’aux objets connectés et aux systèmes industriels. ' +
+        'Site indépendant et non officiel ; chaque chiffre cité est sourcé.</p>' +
         '<a class="vault" href="espace.html" aria-label="Espace privé" rel="nofollow">◇</a></div>' +
         '<div><h5>Univers</h5>' + SECTIONS.slice(1).map(function (x) { return '<a href="' + x.href + '">' + x.label + '</a>'; }).join('') + '</div>' +
         '<div><h5>Aussi</h5><a href="reviser.html#glossaire">Glossaire</a><a href="https://github.com/taher-hoplite/pqc-lab">Code source</a></div></div>';

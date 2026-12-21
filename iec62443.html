@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>IEC 62443 | PQC Lab</title>
-<meta name="description" content="La série IEC 62443 partie par partie : exigences fondamentales, niveaux de sécurité, zones et conduits, cryptographie, certification, et ce que la norme dit (ou ne dit pas) de la cryptographie post-quantique.">
+<meta name="description" content="La série IEC 62443 partie par partie : exigences fondamentales, niveaux de sécurité, zones et conduits, cryptographie, certification, et position de la norme (ou absence de position) sur la cryptographie post-quantique.">
 <meta name="theme-color" content="#060b0e">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
@@ -23,7 +23,7 @@
   <header class="pagehead">
     <div class="crumbs"><a href="index.html">Accueil</a> / <a href="specialite-ot.html">Spécialité OT</a> / IEC 62443</div>
     <h1>IEC 62443</h1>
-    <p class="lead">Quand un exploitant, un intégrateur et un fournisseur doivent s'entendre sur la sécurité d'un système industriel, c'est à une même série de normes qu'ils se réfèrent. Elle ne mentionne pourtant, à ma connaissance, aucune cryptographie post-quantique.</p>
+    <p class="lead">Exploitants, intégrateurs et fournisseurs se réfèrent à une même série de normes pour la sécurité des systèmes industriels. Celle-ci ne mentionne, en l'état des sources consultées, aucune cryptographie post-quantique.</p>
     <div class="meta"><span class="rt" title="Temps de lecture"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.6V8l2.3 1.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>25 min</span></div>
   </header>
 </div>
@@ -39,15 +39,15 @@
   <div class="card"><div class="stat">4</div><div class="stat-l">groupes : général, politiques et procédures, système, composant.</div></div>
   <div class="card"><div class="stat">7</div><div class="stat-l">exigences fondamentales (FR 1 à FR 7).</div></div>
   <div class="card"><div class="stat">4</div><div class="stat-l">niveaux de sécurité (SL 1 à SL 4), fixés par la force de l'attaquant visé.</div></div>
-  <div class="card"><div class="stat">0</div><div class="stat-l">mention de la PQC dans ce que j'ai pu lire.</div></div>
+  <div class="card"><div class="stat">0</div><div class="stat-l">mention de la PQC dans les documents consultés.</div></div>
 </div>
 <div class="note retenir"><div class="nt">À retenir</div>
-<p>L'IEC 62443 est un cadre de gestion du risque, pas un catalogue d'algorithmes. Sur la cryptographie, elle renvoie à des standards externes reconnus, et c'est par là que la PQC y entrera. Les normes sont payantes : ce que j'écris sur leur contenu vient de sources secondaires, et je le signale.</p></div>
+<p>L'IEC 62443 est un cadre de gestion du risque, pas un catalogue d'algorithmes. Sur la cryptographie, elle renvoie à des standards externes reconnus, par lesquels la PQC y sera intégrée. Les normes sont payantes : les éléments présentés sur leur contenu proviennent de sources secondaires, signalées comme telles.</p></div>
 </section>
 
 <section>
-<h2 id="roles">Qui lit quelle partie</h2>
-<p>La série s'adresse à trois acteurs, et chacun en lit une partie. Le découpage qui suit est un repère général, à vérifier sur le sommaire officiel.</p>
+<h2 id="roles">Parties concernées par acteur</h2>
+<p>La série s'adresse à trois acteurs, chacun étant concerné par des parties distinctes. Le découpage qui suit est un repère général, à vérifier sur le sommaire officiel.</p>
 <div class="grid g3">
   <div class="card"><h4>Exploitant (asset owner)</h4><p>Il possède et exploite l'installation. Il applique le programme de sécurité (<strong>2-1</strong>), gère les correctifs (<strong>2-3</strong>) et fait l'analyse de risque qui fixe zones et niveaux cibles (<strong>3-2</strong>).</p></div>
   <div class="card"><h4>Intégrateur et prestataire</h4><p>Il conçoit, installe et maintient le système. Il suit <strong>2-4</strong> (exigences pour prestataires) et conçoit un système qui atteint les niveaux visés (<strong>3-3</strong>).</p></div>
@@ -57,7 +57,7 @@
 
 <section>
 <h2 id="carte">La carte de la série</h2>
-<p>La série compte quatre groupes, et chaque partie porte un numéro X-Y où X désigne le groupe. Le nombre exact de documents varie de 9 à 14 selon les sources, et je n'ai pas trouvé d'inventaire officiel unique. Cliquez sur une partie pour la détailler. Les titres et années des parties 1-1, 2-1 à 2-4, 3-1 à 3-3, 4-1 et 4-2 viennent de la <a href="https://www.isa.org/standards-and-publications/isa-standards/isa-iec-62443-series-of-standards">page de la série sur le site de l'ISA</a> <span class="badge b-prim">source primaire</span>.</p>
+<p>La série compte quatre groupes, et chaque partie porte un numéro X-Y où X désigne le groupe. Le nombre exact de documents varie de 9 à 14 selon les sources, et aucun inventaire officiel unique n'a été trouvé. Chaque partie est détaillée au clic. Les titres et années des parties 1-1, 2-1 à 2-4, 3-1 à 3-3, 4-1 et 4-2 viennent de la <a href="https://www.isa.org/standards-and-publications/isa-standards/isa-iec-62443-series-of-standards">page de la série sur le site de l'ISA</a> <span class="badge b-prim">source primaire</span>.</p>
 <div class="tool" style="padding:16px"><div id="iec-map" class="im"><div class="im-list"></div><div class="im-det" aria-live="polite"></div></div></div>
 </section>
 
@@ -72,14 +72,14 @@
   <div class="card"><span class="chip k5">FR 5</span><h4 style="margin-top:8px">Flux de données restreints</h4><p>Segmenter le réseau en zones et contrôler les conduits entre elles.</p></div>
   <div class="card"><span class="chip k0">FR 6 et FR 7</span><h4 style="margin-top:8px">Réponse aux événements ; disponibilité</h4><p>FR 6 : journaliser, alerter, réagir à temps. FR 7 : rester disponible malgré une attaque ou une panne.</p></div>
 </div>
-<div class="lv2 note piege"><div class="nt">Piège</div><p>L'intitulé de FR 1 est parfois mal recopié (le livre blanc Cisco ajoute « Access Control »). L'abréviation officielle est IAC. Les descriptions courtes ci-dessus sont mes paraphrases, pas des citations de la norme.</p></div>
+<div class="lv2 note piege"><div class="nt">Piège</div><p>L'intitulé de FR 1 est parfois mal recopié (le livre blanc Cisco ajoute « Access Control »). L'abréviation officielle est IAC. Les descriptions courtes ci-dessus sont des paraphrases, et non des citations de la norme.</p></div>
 </section>
 
 <section>
 <h2 id="niveaux">Les niveaux de sécurité</h2>
-<p>Le niveau de sécurité (<abbr class="g" data-g="sl">SL</abbr>) mesure la force de l'attaquant que l'on cherche à contrer ; le sélecteur ci-dessous détaille chaque niveau. Source : résumé de la série sur Wikipedia <span class="badge b-sec">secondaire</span>.</p>
+<p>Le niveau de sécurité (<abbr class="g" data-g="sl">SL</abbr>) mesure la force de l'attaquant à contrer ; le sélecteur ci-dessous détaille chaque niveau. Source : résumé de la série sur Wikipedia <span class="badge b-sec">secondaire</span>.</p>
 <div class="tool" id="sl-picker"><div class="seg" role="group" aria-label="Niveau de sécurité"><button type="button" data-sl="1">SL 1</button><button type="button" data-sl="2">SL 2</button><button type="button" data-sl="3">SL 3</button><button type="button" data-sl="4">SL 4</button></div><div class="sl-out" aria-live="polite"></div></div>
-<div class="note retenir"><div class="nt">À retenir</div><p>Un SL s'évalue exigence par exigence, non sur un produit pris en bloc. SR 4.3 (cryptographie), par exemple, doit être satisfaite pour tous les SL-C de 1 à 4, sans amélioration supplémentaire (guide PLCnext, secondaire).</p></div>
+<div class="note retenir"><div class="nt">À retenir</div><p>Un SL s'évalue exigence par exigence, et non sur un produit pris dans son ensemble. SR 4.3 (cryptographie), par exemple, doit être satisfaite pour tous les SL-C de 1 à 4, sans amélioration supplémentaire (guide PLCnext, secondaire).</p></div>
 <div class="lv2">
 <h3>SL-T, SL-C et SL-A</h3>
 <div class="tw"><table style="min-width:520px">
@@ -140,12 +140,12 @@
 <tr><td>SSA</td><td>Systèmes</td><td>62443-3-3</td></tr>
 <tr><td>ICSA</td><td>Composants IIoT</td><td>Modèle : CSA</td></tr>
 </tbody><caption>Sources : <a href="https://isasecure.org/certification">ISASecure</a>, <a href="https://www.tuvsud.com/en-us/services/testing/iec-62443-certification">TÜV SÜD</a>. Le schéma IECEE CB et les équivalences TÜV ne sont pas vérifiés.</caption></table></div>
-<div class="lv2"><p>Une certification offre une preuve d'assurance aux appels d'offres d'exploitants et face à la réglementation. C'est une généralité répandue, non sourcée ici <span class="badge b-ver">non vérifié</span>.</p></div>
+<div class="lv2"><p>Une certification offre une preuve d'assurance aux appels d'offres d'exploitants et face à la réglementation. Il s'agit d'une généralité répandue, non sourcée ici <span class="badge b-ver">non vérifié</span>.</p></div>
 </section>
 
 <section>
 <h2 id="crypto">La cryptographie dans l'IEC 62443</h2>
-<p>C'est ici que se joue le rapport de la série avec la PQC. Les textes de 3-3 et 4-2 sont payants et je ne les ai pas lus ; ce qui suit repose sur des sources secondaires.</p>
+<p>Cette section porte sur le rapport de la série avec la PQC. Les textes de 3-3 et 4-2 sont payants et n'ont pas été consultés ; ce qui suit repose sur des sources secondaires.</p>
 <div class="grid g2">
   <div class="card"><h4>SR 4.3, « Use of cryptography » (3-3, FR 4)</h4>
     <p>Le titre et sa place dans la table des matières d'ISA sont confirmés <span class="badge b-prim">primaire</span>. Elle s'applique à tous les SL-C et n'a pas d'amélioration (<a href="https://engineer.plcnext.help/latest/IEC_FR_SR.htm">PLCnext</a>, secondaire). Un vendeur la résume ainsi : mécanismes cryptographiques pour la confidentialité et l'intégrité, algorithmes approuvés, gestion des clés documentée (<a href="https://www.keyfactor.com/compliance-hub/isa-iec-62443/">Keyfactor</a>).</p></div>
@@ -154,8 +154,8 @@
 </div>
 <div class="note retenir"><div class="nt">À retenir</div><p>Les extraits publics de la norme ne montrent ni liste d'algorithmes imposée, ni exigence de crypto-agilité : la norme renvoie à des standards externes (NIST et autres). Côté américain, la CISA a publié en octobre 2024 « Post-Quantum Considerations for Operational Technology », qui recommande la crypto-agilité.</p></div>
 
-<h3>Où la PQC touche les exigences</h3>
-<p>Le tableau qui suit relie des exigences connues aux primitives que la PQC remplace. Les exigences viennent de sources secondaires ; le lien avec la PQC est mon inférence.</p>
+<h3>Exigences concernées par la PQC</h3>
+<p>Le tableau qui suit relie des exigences connues aux primitives que la PQC remplace. Les exigences viennent de sources secondaires ; le lien avec la PQC relève de l'inférence.</p>
 <div class="tw"><table style="min-width:640px">
 <thead><tr><th>Exigence</th><th>Intitulé</th><th>Primitives concernées par la PQC (inférence)</th></tr></thead>
 <tbody>
@@ -164,13 +164,13 @@
 <tr><td>SR 3.4</td><td>Intégrité des logiciels et de l'information</td><td>Signatures de firmware et de mises à jour (hash à état, ML-DSA).</td></tr>
 <tr><td>SR 4.3 / CR 4.3</td><td>Utilisation de la cryptographie</td><td>Choix des algorithmes, tailles de clés et gestion de leur cycle de vie.</td></tr>
 </tbody></table></div>
-<div class="lv3 note piege"><div class="nt">Textes à lire, niveau expert</div><p>Il faudrait lire les textes exacts de SR 4.3 et CR 4.3, les exigences de 4-2 sur la mise à jour signée et la gestion des clés, et celles de 4-1 sur la gestion des correctifs de sécurité. Ils conditionnent la façon dont un fournisseur justifierait un passage à la PQC dans son dossier de certification.</p></div>
+<div class="lv3 note piege"><div class="nt">Textes à lire, niveau expert</div><p>Les textes à consulter sont les textes exacts de SR 4.3 et CR 4.3, les exigences de 4-2 sur la mise à jour signée et la gestion des clés, et celles de 4-1 sur la gestion des correctifs de sécurité. Ils conditionnent la façon dont un fournisseur justifierait un passage à la PQC dans son dossier de certification.</p></div>
 </section>
 
 <section>
 <h2 id="affirmations">Les affirmations des vendeurs</h2>
 <div class="tw"><table style="min-width:640px">
-<thead><tr><th>Affirmation</th><th>Verdict</th><th>Pourquoi</th></tr></thead>
+<thead><tr><th>Affirmation</th><th>Verdict</th><th>Justification</th></tr></thead>
 <tbody>
 <tr><td>« L'IEC 62443 intègre la PQC »</td><td><span class="badge b-ver">invérifiable, probablement faux pour les éditions publiées</span></td><td>Aucune mention de PQC dans les titres, parties ou contenus lus ; aucune position officielle d'ISA, ISA99, IEC TC65 ou ISAGCA trouvée. L'absence de preuve n'est pas une preuve d'absence : un travail en cours reste possible.</td></tr>
 <tr><td>« NIS 2 et le CRA imposent la crypto-agilité à partir de 2026, avec transition jusqu'en 2030 »</td><td><span class="badge b-ver">inexact tel quel</span></td><td>L'échéance 2030 vient de la feuille de route de l'UE, une <strong>recommandation adressée aux États membres</strong>. NIS 2, art. 21(2)(h), impose des politiques sur la cryptographie ; le CRA (annexe I) demande le chiffrement de pointe et des mises à jour de sécurité. Le mot « agilité » n'apparaît pas dans le texte français complet de l'un ni de l'autre (0 occurrence).</td></tr>
@@ -183,13 +183,13 @@
 <div class="card"><h4>CRA : calendrier</h4><p>Entré en vigueur le 10/12/2024 ; organismes d'évaluation de la conformité à partir du 11/06/2026 ; obligations de signalement (art. 14) à partir du 11/09/2026 ; application générale le 11/12/2027. <a class="src" href="https://eur-lex.europa.eu/legal-content/FR/TXT/HTML/?uri=CELEX:32024R2847">EUR-Lex</a> <span class="badge b-prim">primaire</span></p></div>
 <div class="card"><h4>Normes harmonisées</h4><p>Un commentaire de juillet 2026 sur la demande de normalisation M/606 indique : série horizontale EN 40000, série verticale prEN 50770 qui s'appuie sur l'IEC 62443 sans que plusieurs de ses parties soient forcément citées au Journal officiel ; aucune norme harmonisée du CRA n'y était citée. Statut de 4-1 et 4-2 vis-à-vis du CRA : <span class="badge b-ver">non trouvé</span> <span class="badge b-sec">site non officiel</span></p></div>
 </div>
-<p class="lv2">La position d'ISAGCA est que toute exigence réglementaire devrait inclure l'ISA/IEC 62443 (<a href="https://gca.isa.org/blog/isagca-release-position-on-cybersecurity-requirements-in-public-policy">ISAGCA</a>). C'est une position de lobbying sectoriel, pas un texte légal.</p>
+<p class="lv2">La position d'ISAGCA est que toute exigence réglementaire devrait inclure l'ISA/IEC 62443 (<a href="https://gca.isa.org/blog/isagca-release-position-on-cybersecurity-requirements-in-public-policy">ISAGCA</a>). Il s'agit d'une position de lobbying sectoriel, et non d'un texte légal.</p>
 </section>
 
 <section>
 <h2 id="acces">Accéder au texte</h2>
 <ul>
-<li>Les normes sont payantes : PDF vendus par l'ISA (avec un lot remisé hors 2-4), par l'IEC et par l'AFNOR. <span class="badge b-prim">ISA</span> Je n'ai pas vérifié les prix ni l'AFNOR.</li>
+<li>Les normes sont payantes : PDF vendus par l'ISA (avec un lot remisé hors 2-4), par l'IEC et par l'AFNOR. <span class="badge b-prim">ISA</span> Les prix et l'offre de l'AFNOR n'ont pas été vérifiés.</li>
 <li>Les membres de l'ISA peuvent consulter la plupart des normes en lecture seule sur Pub Hub, sauf les adoptions IEC identiques.</li>
 <li>L'ISAGCA publie gratuitement un guide de démarrage, un guide des cycles de vie de sécurité et un glossaire.</li>
 </ul>

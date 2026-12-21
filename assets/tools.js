@@ -147,8 +147,8 @@
       $('#ms-z-mark', box).style.left = Math.min(100, z / max * 100) + '%';
       var v = $('#ms-verdict', box);
       if (sum > z) { v.className = 'verdict bad'; v.textContent = 'x + y = ' + sum + ' > z = ' + z + ' : exposé. Des données collectées aujourd’hui seraient encore sensibles quand le déchiffrement deviendrait possible.'; }
-      else if (margin <= 3) { v.className = 'verdict mid'; v.textContent = 'x + y = ' + sum + ' ≤ z = ' + z + ' mais la marge n’est que de ' + margin + ' an' + (margin > 1 ? 's' : '') + ' : tout retard de migration vous fait basculer.'; }
-      else { v.className = 'verdict ok'; v.textContent = 'x + y = ' + sum + ' < z = ' + z + ' : marge de ' + margin + ' ans, sous réserve que votre estimation de z soit juste.'; }
+      else if (margin <= 3) { v.className = 'verdict mid'; v.textContent = 'x + y = ' + sum + ' ≤ z = ' + z + ' mais la marge n’est que de ' + margin + ' an' + (margin > 1 ? 's' : '') + ' : tout retard de migration suffit à basculer dans l’exposition.'; }
+      else { v.className = 'verdict ok'; v.textContent = 'x + y = ' + sum + ' < z = ' + z + ' : marge de ' + margin + ' ans, sous réserve que l’estimation de z soit juste.'; }
     }
     $$('input[type=range]', box).forEach(function (e) { e.addEventListener('input', render); });
     $$('[data-z]', box).forEach(function (b) { b.addEventListener('click', function () { Z.value = b.getAttribute('data-z'); render(); }); });
@@ -405,7 +405,7 @@
       $('#lwe-score', box).textContent = score + ' / ' + n;
       $('#lwe-compat', box).textContent = compat;
       var v = $('#lwe-verdict', box);
-      if (g === secret) { v.className = 'verdict ok'; v.textContent = 'Vous avez trouvé le secret s = ' + secret + '.'; }
+      if (g === secret) { v.className = 'verdict ok'; v.textContent = 'Secret trouvé : s = ' + secret + '.'; }
       else if (compat === 1) { v.className = 'verdict bad'; v.textContent = 'Un seul secret est compatible avec toutes les observations : le bruit ne cache plus rien. Cherchez la valeur qui donne ' + n + ' / ' + n + '.'; }
       else if (compat > 1) { v.className = 'verdict ok'; v.textContent = compat + ' secrets différents expliquent aussi bien les observations : le bruit cache le vrai secret.'; }
       else { v.className = 'verdict mid'; v.textContent = 'Aucun secret ne colle parfaitement : le meilleur score possible est ' + best + ' / ' + n + ' (s = ' + bestG + ').'; }
