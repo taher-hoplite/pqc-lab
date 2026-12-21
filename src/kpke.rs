@@ -15,6 +15,7 @@ use crate::codage::*;
 use crate::keccak::sha3_512;
 use crate::ntt::{self, Poly, ZERO_POLY};
 use crate::params::Params;
+use crate::secret::{Secret, Wipe};
 
 type PolyVec = Vec<Poly>;
 
@@ -48,32 +49,42 @@ fn dot(a: &[Poly], b: &[Poly]) -> Poly {
 }
 
 /// Tire k polynômes de bruit, en incrémentant le compteur N.
-fn noise_vec(p: &Params, eta: usize, seed: &[u8; 32], n: &mut u8) -> PolyVec {
-    (0..p.k)
-        .map(|_| {
-            let f = sample_poly_cbd(&prf(eta, seed, *n), eta);
-            *n += 1;
-            f
-        })
-        .collect()
+fn noise_vec(p: &Params, eta: usize, seed: &[u8; 32], n: &mut u8) -> Secret<PolyVec> {
+    Secret(
+        (0..p.k)
+            .map(|_| {
+                let f = noise(eta, seed, *n);
+                *n += 1;
+                f
+            })
+            .collect(),
+    )
+}
+
+/// Un polynôme de bruit ; la sortie de la PRF est effacée aussitôt.
+fn noise(eta: usize, seed: &[u8; 32], n: u8) -> Poly {
+    let b = Secret(prf(eta, seed, n));
+    sample_poly_cbd(&b, eta)
 }
 
 fn encode_vec12(v: &[Poly], out: &mut [u8]) {
     for (i, f) in v.iter().enumerate() {
-        byte_encode(&to_u16(f), 12, &mut out[384 * i..384 * (i + 1)]);
+        let mut c = Secret(to_u16(f));
+        byte_encode(&c, 12, &mut out[384 * i..384 * (i + 1)]);
+        c.wipe();
     }
 }
 
-fn decode_vec12(p: &Params, b: &[u8]) -> PolyVec {
-    (0..p.k).map(|i| from_u16(&byte_decode(&b[384 * i..384 * (i + 1)], 12))).collect()
+fn decode_vec12(p: &Params, b: &[u8]) -> Secret<PolyVec> {
+    Secret((0..p.k).map(|i| from_u16(&Secret(byte_decode(&b[384 * i..384 * (i + 1)], 12)))).collect())
 }
 
 /// K-PKE.KeyGen (algorithme 13). Renvoie (ek_PKE, dk_PKE).
-pub fn keygen(p: &Params, d: &[u8; 32]) -> (Vec<u8>, Vec<u8>) {
+pub fn keygen(p: &Params, d: &[u8; 32]) -> (Vec<u8>, Secret<Vec<u8>>) {
     // (ρ, σ) = G(d ‖ k) : le paramètre k est ajouté pour séparer les jeux.
-    let g = sha3_512(&[d, &[p.k as u8]]);
+    let g = Secret(sha3_512(&[d, &[p.k as u8]]));
     let rho: [u8; 32] = g[..32].try_into().unwrap();
-    let sigma: [u8; 32] = g[32..].try_into().unwrap();
+    let sigma = Secret::<[u8; 32]>(g[32..].try_into().unwrap());
 
     let a = gen_matrix(p, &rho, false);
     let mut n = 0u8;
@@ -88,7 +99,7 @@ pub fn keygen(p: &Params, d: &[u8; 32]) -> (Vec<u8>, Vec<u8>) {
     let mut ek = vec![0u8; p.ek_len()];
     encode_vec12(&t, &mut ek[..384 * p.k]);
     ek[384 * p.k..].copy_from_slice(&rho);
-    let mut dk = vec![0u8; 384 * p.k];
+    let mut dk = Secret(vec![0u8; 384 * p.k]);
     encode_vec12(&s, &mut dk);
     (ek, dk)
 }
@@ -103,36 +114,35 @@ pub fn encrypt(p: &Params, ek: &[u8], m: &[u8; 32], r: &[u8; 32]) -> Vec<u8> {
     let mut n = 0u8;
     let mut y = noise_vec(p, p.eta1, r, &mut n);
     let e1 = noise_vec(p, p.eta2, r, &mut n);
-    let e2 = sample_poly_cbd(&prf(p.eta2, r, n), p.eta2);
+    let e2 = Secret(noise(p.eta2, r, n));
     y.iter_mut().for_each(ntt::ntt);
 
     // u = NTT⁻¹(Âᵀ ∘ ŷ) + e1
-    let u: PolyVec = (0..p.k)
-        .map(|i| {
-            let mut ui = dot(&at[i], &y);
-            ntt::ntt_inv(&mut ui);
-            ntt::add(&ui, &e1[i])
-        })
-        .collect();
+    let mut u = Secret(PolyVec::with_capacity(p.k));
+    for i in 0..p.k {
+        let mut ui = Secret(dot(&at[i], &y));
+        ntt::ntt_inv(&mut ui);
+        u.push(ntt::add(&ui, &e1[i]));
+    }
 
     // μ : chaque bit de m devient 0 ou ⌈q/2⌋.
-    let mu = decompress_poly(&byte_decode(m, 1), 1);
+    let mu = Secret(decompress_poly(&Secret(byte_decode(m, 1)), 1));
     // v = NTT⁻¹(t̂ᵀ ∘ ŷ) + e2 + μ
-    let mut v = dot(&t, &y);
+    let mut v = Secret(dot(&t, &y));
     ntt::ntt_inv(&mut v);
-    let v = ntt::add(&ntt::add(&v, &e2), &mu);
+    let v = Secret(ntt::add(&Secret(ntt::add(&v, &e2)), &mu));
 
     let mut c = vec![0u8; p.ct_len()];
     let lu = 32 * p.du;
     for (i, ui) in u.iter().enumerate() {
-        byte_encode(&compress_poly(ui, p.du), p.du, &mut c[lu * i..lu * (i + 1)]);
+        byte_encode(&Secret(compress_poly(ui, p.du)), p.du, &mut c[lu * i..lu * (i + 1)]);
     }
-    byte_encode(&compress_poly(&v, p.dv), p.dv, &mut c[lu * p.k..]);
+    byte_encode(&Secret(compress_poly(&v, p.dv)), p.dv, &mut c[lu * p.k..]);
     c
 }
 
 /// K-PKE.Decrypt (algorithme 15).
-pub fn decrypt(p: &Params, dk: &[u8], c: &[u8]) -> [u8; 32] {
+pub fn decrypt(p: &Params, dk: &[u8], c: &[u8]) -> Secret<[u8; 32]> {
     let lu = 32 * p.du;
     let u: PolyVec = (0..p.k)
         .map(|i| {
@@ -145,13 +155,13 @@ pub fn decrypt(p: &Params, dk: &[u8], c: &[u8]) -> [u8; 32] {
     let s = decode_vec12(p, dk);
 
     // w = v − NTT⁻¹(ŝᵀ ∘ NTT(u)) : il reste μ plus un petit bruit.
-    let mut su = dot(&s, &u);
+    let mut su = Secret(dot(&s, &u));
     ntt::ntt_inv(&mut su);
-    let w = ntt::sub(&v, &su);
+    let w = Secret(ntt::sub(&v, &su));
 
     // Chaque coefficient est arrondi à 0 ou 1 selon qu'il est proche de 0 ou de q/2.
-    let mut m = [0u8; 32];
-    byte_encode(&compress_poly(&w, 1), 1, &mut m);
+    let mut m = Secret([0u8; 32]);
+    byte_encode(&Secret(compress_poly(&w, 1)), 1, &mut m[..]);
     m
 }
 
@@ -168,7 +178,7 @@ mod tests {
                 let m = [i.wrapping_mul(31).wrapping_add(7); 32];
                 let c = encrypt(&p, &ek, &m, &[i ^ 0x5A; 32]);
                 assert_eq!(c.len(), p.ct_len());
-                assert_eq!(decrypt(&p, &dk, &c), m, "{} essai {i}", p.name);
+                assert_eq!(*decrypt(&p, &dk, &c), m, "{} essai {i}", p.name);
             }
         }
     }

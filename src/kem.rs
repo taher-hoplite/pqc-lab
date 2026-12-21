@@ -12,6 +12,7 @@ use crate::codage::{byte_decode, byte_encode};
 use crate::keccak::{sha3_256, sha3_512, shake256};
 use crate::kpke;
 use crate::params::Params;
+use crate::secret::{barrier, Secret};
 
 /// Erreurs possibles : uniquement des entrées mal formées.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -55,7 +56,8 @@ fn j(z: &[u8], c: &[u8]) -> [u8; 32] {
 pub fn keygen_internal(p: &Params, d: &[u8; 32], z: &[u8; 32]) -> (Vec<u8>, Vec<u8>) {
     let (ek, dk_pke) = kpke::keygen(p, d);
     // dk = dk_PKE ‖ ek ‖ H(ek) ‖ z
-    let mut dk = dk_pke;
+    let mut dk = Vec::with_capacity(p.dk_len());
+    dk.extend_from_slice(&dk_pke);
     dk.extend_from_slice(&ek);
     dk.extend_from_slice(&h(&ek));
     dk.extend_from_slice(z);
@@ -95,9 +97,9 @@ pub fn check_dk_ct(p: &Params, dk: &[u8], c: &[u8]) -> Result<(), Error> {
 /// Renvoie (clé partagée K, chiffré c).
 pub fn encaps_internal(p: &Params, ek: &[u8], m: &[u8; 32]) -> ([u8; 32], Vec<u8>) {
     // (K, r) = G(m ‖ H(ek))
-    let g = sha3_512(&[m, &h(ek)]);
+    let g = Secret(sha3_512(&[m, &h(ek)]));
     let key: [u8; 32] = g[..32].try_into().unwrap();
-    let r: [u8; 32] = g[32..].try_into().unwrap();
+    let r = Secret::<[u8; 32]>(g[32..].try_into().unwrap());
     let c = kpke::encrypt(p, ek, m, &r);
     (key, c)
 }
@@ -111,15 +113,15 @@ pub fn decaps_internal(p: &Params, dk: &[u8], c: &[u8]) -> [u8; 32] {
     let z = &dk[768 * k + 64..];
 
     let m2 = kpke::decrypt(p, dk_pke, c);
-    let g = sha3_512(&[&m2, hek]);
+    let g = Secret(sha3_512(&[&m2[..], hek]));
     let mut key: [u8; 32] = g[..32].try_into().unwrap();
-    let r2: [u8; 32] = g[32..].try_into().unwrap();
-    let rejet = j(z, c);
-    let c2 = kpke::encrypt(p, ek_pke, &m2, &r2);
+    let r2 = Secret::<[u8; 32]>(g[32..].try_into().unwrap());
+    let rejet = Secret(j(z, c));
+    let c2 = Secret(kpke::encrypt(p, ek_pke, &m2, &r2));
 
     // Si c ≠ c2, on remplace la clé par la clé de rejet. Comparaison et choix
     // sans branchement : le temps ne doit pas révéler si le chiffré était valide.
-    let mask = ct_neq_mask(c, &c2);
+    let mask = barrier(ct_neq_mask(c, &c2));
     for i in 0..32 {
         key[i] ^= mask & (key[i] ^ rejet[i]);
     }
@@ -133,7 +135,7 @@ fn ct_neq_mask(a: &[u8], b: &[u8]) -> u8 {
         diff |= x ^ y;
     }
     // diff ≠ 0  ⇔  (diff | −diff) a son bit de poids fort à 1.
-    let d = diff as i16;
+    let d = barrier(diff) as i16;
     (((d | -d) >> 8) & 0xFF) as u8
 }
 

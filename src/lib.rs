@@ -33,6 +33,7 @@
 //! | [`kpke`] | le chiffrement K-PKE | 5 |
 //! | [`kem`] | ML-KEM et les vérifications d'entrée | 6 et 7 |
 //! | [`rng`] | aléa du système | 3.3 |
+//! | [`secret`] | effacement des secrets, barrières | 3.3 |
 
 pub mod codage;
 pub mod field;
@@ -42,17 +43,13 @@ pub mod kpke;
 pub mod ntt;
 pub mod params;
 pub mod rng;
+pub mod secret;
 
 pub use kem::Error;
 pub use params::{Params, ML_KEM_1024, ML_KEM_512, ML_KEM_768};
 
-/// Efface un tampon de façon que le compilateur ne puisse pas l'omettre.
 fn wipe(b: &mut [u8]) {
-    for x in b.iter_mut() {
-        // SAFETY : x est une référence valide.
-        unsafe { core::ptr::write_volatile(x, 0) };
-    }
-    core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
+    secret::Wipe::wipe(b);
 }
 
 /// Clé d'encapsulation (publique). Se transmet librement.

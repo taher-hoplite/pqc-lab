@@ -60,7 +60,7 @@ impl Fq {
 fn reduce_once(x: u16) -> u16 {
     let y = x.wrapping_sub(Q);
     // mask vaut 0xFFFF si y est « négatif » (bit de poids fort à 1), 0 sinon.
-    let mask = 0u16.wrapping_sub(y >> 15);
+    let mask = crate::secret::barrier(0u16.wrapping_sub(y >> 15));
     y.wrapping_add(Q & mask)
 }
 
