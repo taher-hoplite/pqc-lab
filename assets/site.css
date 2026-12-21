@@ -717,3 +717,42 @@ details.discret[open] summary{margin-bottom:6px}
 /* Textes des infobulles justifiés */
 .tip,.stip .c,.stip .w,.gl-list .card p{text-align:justify;hyphens:auto;-webkit-hyphens:auto}
 .tip b{display:block;text-align:left}
+
+/* Glossaire : présentation dictionnaire */
+.gl-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 18px}
+.gl-q{position:relative;flex:1 1 260px;display:block}
+.gl-q input{width:100%;min-height:42px;padding:0 40px 0 12px;background:var(--bg-elev);border:1px solid var(--line-strong);color:var(--fg);font:400 .9rem var(--mono);border-radius:2px;transition:border-color .2s,box-shadow .2s}
+.gl-q input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.gl-q kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);font:600 .7rem var(--mono);color:var(--fg-3);border:1px solid var(--line-strong);border-radius:3px;padding:1px 6px;transition:opacity .2s;pointer-events:none}
+.gl-q input:focus+kbd,.gl-q input:not(:placeholder-shown)+kbd{opacity:0}
+.gl-count{font:400 .75rem var(--mono);color:var(--fg-3);min-width:72px;font-variant-numeric:tabular-nums}
+.gl-sort{position:relative;display:inline-flex;border:1px solid var(--line-strong);border-radius:2px;padding:2px}
+.gl-sort i{position:absolute;left:2px;top:2px;bottom:2px;background:var(--accent-soft);border-radius:2px;pointer-events:none}
+.gl-sort.ready i{transition:transform .28s cubic-bezier(.3,.7,.2,1),width .28s cubic-bezier(.3,.7,.2,1)}
+.gl-sort button{position:relative;appearance:none;border:0;background:transparent;color:var(--fg-3);font:600 .72rem var(--mono);padding:7px 12px;cursor:pointer;transition:color .2s}
+.gl-sort button[aria-pressed="true"]{color:var(--accent)}
+.gl-all{appearance:none;border:0;background:none;color:var(--fg-3);font:400 .74rem var(--mono);cursor:pointer;padding:6px 2px}
+.gl-all:hover{color:var(--accent)}
+.gl-th{border-bottom:1px solid var(--line)}
+.gl-th:first-child{border-top:1px solid var(--line)}
+.gl-h{display:flex;align-items:center;gap:12px;width:100%;appearance:none;border:0;background:none;color:var(--fg);padding:14px 4px;cursor:pointer;text-align:left;font:700 .9rem var(--mono);transition:color .2s}
+.gl-h:hover,.gl-th.on .gl-h{color:var(--accent)}
+.gl-h span{flex:1}
+.gl-h em{font:400 .72rem var(--mono);color:var(--fg-3);font-style:normal}
+.gl-h svg{width:12px;height:12px;flex:none;transition:transform .3s cubic-bezier(.3,.7,.2,1)}
+.gl-th.on .gl-h svg{transform:rotate(180deg)}
+.gl-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s cubic-bezier(.3,.7,.2,1)}
+.gl-th.on .gl-body{grid-template-rows:1fr}
+.gl-body>div{overflow:hidden}
+.gl-row{display:grid;grid-template-columns:170px 1fr;gap:18px;padding:12px 4px;border-top:1px solid var(--line);animation:glIn .35s ease both}
+.gl-dl .gl-row:first-child{border-top:0}
+.gl-t b{font:700 .86rem var(--mono);color:var(--fg)}
+.gl-t small{display:block;margin-top:4px;font:400 .66rem var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--fg-3)}
+.gl-row p{margin:0;color:var(--fg-2);font-size:.93rem;line-height:1.55;text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+.gl-row mark{background:var(--accent-soft);color:var(--accent);border-radius:2px;padding:0 1px}
+.gl-l{font:700 1.05rem var(--mono);color:var(--accent);margin:24px 0 4px;padding-bottom:6px;border-bottom:1px solid var(--line-strong)}
+.gl-l:first-child{margin-top:0}
+.gl-empty{color:var(--fg-3);font-style:italic}
+@keyframes glIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (max-width:640px){.gl-row{grid-template-columns:1fr;gap:6px}}
+@media (prefers-reduced-motion:reduce){.gl-row{animation:none}.gl-body,.gl-sort i,.gl-h svg{transition:none!important}}

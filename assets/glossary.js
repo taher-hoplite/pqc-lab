@@ -88,3 +88,15 @@ window.PQC_GLOSSARY = {
   fips:["FIPS","Federal Information Processing Standards : normes américaines publiées par le NIST. Les FIPS 203, 204 et 205 sont les premiers standards PQC."],
   anssi:["ANSSI","Agence nationale de la sécurité des systèmes d'information, autorité française de cybersécurité."]
 };
+
+/* Thèmes du glossaire (page Réviser) */
+window.PQC_GLOSS_THEMES = [
+  ['quantique', 'Menace quantique', ['pqc','qkd','shor','grover','hndl','crqc','mosca','hybride','agilite']],
+  ['algos', 'Algorithmes et normes PQC', ['kem','ml-kem','ml-dsa','slh-dsa','fn-dsa','hqc','lwe','lms','xmss','fips']],
+  ['mlkem', 'Fonctionnement de ML-KEM', ['encaps','decaps','chiffre','clepub','clepartagee','aleafixe','determinisme','rejet','kpke','modulo','graine','ntt','sha3','aes','vecteurs','pseudocode']],
+  ['impl', 'Implémentation et sécurité', ['compilation','supply','tempsconstant','dudect','sca','masquage','micrologiciel','wasm','hsm','se','secureboot','cbom']],
+  ['iot', 'Objets connectés', ['mtu','6lowpan','coap','oscore','edhoc','cose','cbor','dtls','lorawan','ble','nbiot']],
+  ['ot', 'Systèmes industriels', ['ot','ics','iacs','plc','rtu','scada','hmi','dcs','purdue','dmz','sis','modbus','opcua','dnp3','goose','iec62351']],
+  ['iec', 'IEC 62443', ['iec62443','zone','conduit','sl','fr','sr','cr','sdl']],
+  ['regl', 'Réglementation et certification', ['nis2','cra','anssi','cspn','fips1403']]
+];

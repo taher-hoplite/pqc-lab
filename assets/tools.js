@@ -336,18 +336,78 @@
     render();
   }
 
-  /* ===== Glossaire avec recherche ===== */
+  /* ===== Glossaire : dictionnaire par thème ou de A à Z, avec recherche ===== */
   function glossary() {
     var box = $('#glossary'); if (!box) return;
-    var G = window.PQC_GLOSSARY || {}, keys = Object.keys(G).sort(function (a, b) { return G[a][0].localeCompare(G[b][0], 'fr'); });
-    var inp = $('input', box), out = $('.gl-list', box), cnt = $('.gl-count', box);
-    function render() {
-      var q = inp.value.trim().toLowerCase();
-      var ks = keys.filter(function (k) { return !q || (G[k][0] + ' ' + G[k][1] + ' ' + k).toLowerCase().indexOf(q) > -1; });
-      cnt.textContent = ks.length + ' terme' + (ks.length > 1 ? 's' : '');
-      out.innerHTML = ks.map(function (k) { return '<div class="card"><h4>' + esc(G[k][0]) + '</h4><p>' + esc(G[k][1]) + '</p></div>'; }).join('') || '<p class="sub">Aucun terme ne correspond.</p>';
+    var G = window.PQC_GLOSSARY || {}, T = (window.PQC_GLOSS_THEMES || []).slice();
+    var CAT = {}, NAME = {};
+    T.forEach(function (t) { NAME[t[0]] = t[1]; t[2].forEach(function (k) { CAT[k] = t[0]; }); });
+    var keys = Object.keys(G).sort(function (a, b) { return G[a][0].localeCompare(G[b][0], 'fr', { sensitivity: 'base' }); });
+    var rest = keys.filter(function (k) { return !CAT[k]; });
+    if (rest.length) { T.push(['autres', 'Autres termes', rest]); NAME.autres = 'Autres termes'; rest.forEach(function (k) { CAT[k] = 'autres'; }); }
+    var mode = 'th', open = {};
+    box.innerHTML =
+      '<div class="gl-bar"><label class="gl-q"><input type="search" placeholder="Rechercher un terme" aria-label="Rechercher dans le glossaire"><kbd>/</kbd></label>' +
+      '<span class="gl-count"></span>' +
+      '<div class="gl-sort" role="group" aria-label="Classement"><i></i><button type="button" data-m="th" aria-pressed="true">Par thème</button><button type="button" data-m="az" aria-pressed="false">A → Z</button></div>' +
+      '<button type="button" class="gl-all">Tout déplier</button></div><div class="gl-out" aria-live="polite"></div>';
+    var inp = $('input', box), out = $('.gl-out', box), cnt = $('.gl-count', box), all = $('.gl-all', box), sort = $('.gl-sort', box), pill = $('i', sort);
+    function norm(x) { return x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+    function letter(k) { var c = norm(G[k][0]).charAt(0).toUpperCase(); return /[A-Z]/.test(c) ? c : '#'; }
+    function hl(txt, q) {
+      if (!q) return esc(txt);
+      var n = norm(txt), qn = norm(q), r = '', p = 0, i;
+      if (n.length !== txt.length) return esc(txt);
+      while ((i = n.indexOf(qn, p)) > -1) { r += esc(txt.slice(p, i)) + '<mark>' + esc(txt.slice(i, i + qn.length)) + '</mark>'; p = i + qn.length; }
+      return r + esc(txt.slice(p));
     }
-    inp.addEventListener('input', render); render();
+    function row(k, q, tag) {
+      return '<div class="gl-row"><div class="gl-t"><b>' + hl(G[k][0], q) + '</b>' + (tag ? '<small>' + NAME[CAT[k]] + '</small>' : '') + '</div><p>' + hl(G[k][1], q) + '</p></div>';
+    }
+    function movePill() { var b = $('[aria-pressed="true"]', sort); pill.style.width = b.offsetWidth + 'px'; pill.style.transform = 'translateX(' + (b.offsetLeft - 2) + 'px)'; }
+    function syncAll() { var ths = $$('.gl-th', out); all.textContent = ths.length && ths.every(function (s) { return s.classList.contains('on'); }) ? 'Tout replier' : 'Tout déplier'; }
+    function render() {
+      var q = inp.value.trim(), qn = norm(q);
+      var ks = keys.filter(function (k) { return !qn || norm(G[k][0] + ' ' + G[k][1] + ' ' + k).indexOf(qn) > -1; });
+      cnt.textContent = ks.length + ' terme' + (ks.length > 1 ? 's' : '');
+      all.hidden = mode !== 'th' || !!qn;
+      if (!ks.length) { out.innerHTML = '<p class="gl-empty">Aucun terme ne correspond à « ' + esc(q) + ' ».</p>'; return; }
+      if (mode === 'az') {
+        var html = '', cur = '';
+        ks.forEach(function (k) { var l = letter(k); if (l !== cur) { html += (cur ? '</div>' : '') + '<div class="gl-l">' + l + '</div><div class="gl-dl">'; cur = l; } html += row(k, q, true); });
+        out.innerHTML = html + '</div>';
+      } else {
+        out.innerHTML = T.map(function (t) {
+          var kk = ks.filter(function (k) { return CAT[k] === t[0]; }); if (!kk.length) return '';
+          var on = qn ? true : !!open[t[0]];
+          return '<section class="gl-th' + (on ? ' on' : '') + '" data-t="' + t[0] + '"><button type="button" class="gl-h" aria-expanded="' + on + '"><span>' + t[1] + '</span><em>' + kk.length + ' terme' + (kk.length > 1 ? 's' : '') + '</em><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>' +
+            '<div class="gl-body"><div><div class="gl-dl">' + kk.map(function (k) { return row(k, q, false); }).join('') + '</div></div></div></section>';
+        }).join('');
+      }
+      $$('.gl-row', out).forEach(function (r, i) { r.style.animationDelay = Math.min(i, 12) * 18 + 'ms'; });
+      syncAll();
+    }
+    out.addEventListener('click', function (e) {
+      var h = e.target.closest('.gl-h'); if (!h) return;
+      var sec = h.parentNode, on = !sec.classList.contains('on');
+      sec.classList.toggle('on', on); h.setAttribute('aria-expanded', on); open[sec.getAttribute('data-t')] = on; syncAll();
+    });
+    all.addEventListener('click', function () {
+      var unfold = all.textContent === 'Tout déplier';
+      $$('.gl-th', out).forEach(function (s) { s.classList.toggle('on', unfold); $('.gl-h', s).setAttribute('aria-expanded', unfold); open[s.getAttribute('data-t')] = unfold; });
+      syncAll();
+    });
+    $$('button', sort).forEach(function (b) {
+      b.addEventListener('click', function () { mode = b.getAttribute('data-m'); $$('button', sort).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); movePill(); render(); });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) { e.preventDefault(); inp.focus(); }
+      else if (e.key === 'Escape' && document.activeElement === inp && inp.value) { inp.value = ''; render(); }
+    });
+    inp.addEventListener('input', render);
+    window.addEventListener('resize', movePill);
+    render(); movePill();
+    requestAnimationFrame(function () { sort.classList.add('ready'); });
   }
 
   /* ===== Programme de l'ECW ===== */
