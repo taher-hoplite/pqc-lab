@@ -160,16 +160,9 @@
         '<a class="brand" href="index.html" aria-label="PQC Lab, accueil">' + LOGO + '<span>PQC<span style="color:var(--accent)">·</span>LAB<span class="cur" aria-hidden="true"></span></span></a>' +
         '<nav class="nav-d" aria-label="Navigation principale">' + links + '</nav>' +
         '<div class="hdr-actions">' +
-        '<button class="ibtn" id="btn-display" type="button" aria-expanded="false" aria-controls="panel-display">' + svg('sliders') + '<span class="lbl">Affichage</span></button>' +
+        '<button class="thm" id="btn-theme" type="button" aria-label="Passer au thème clair"><span class="thm-g" aria-hidden="true">' + new Array(82).join('<i></i>') + '</span></button>' +
         '<button class="ibtn menu-btn" id="btn-menu" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Menu">' + svg('menu') + '</button>' +
-        '</div></div>' +
-        '<div class="panel" id="panel-display" role="dialog" aria-label="Réglages d’affichage">' +
-        '<div class="grp"><h4>Thème</h4><div class="seg" data-seg="theme">' +
-        '<button type="button" data-v="auto">Auto</button><button type="button" data-v="light">Clair</button><button type="button" data-v="dark">Sombre</button></div></div>' +
-
-
-        '<div class="grp"><h4>Hors ligne</h4><p id="offline-state" style="margin-top:0">Vérification…</p></div>' +
-        '</div>';
+        '</div></div>';
     }
     var sh = document.getElementById('site-sheet');
     if (sh) {
@@ -192,7 +185,7 @@
       ft.className = 'ftr';
       ft.innerHTML = '<div class="ftr-in"><div><strong style="color:var(--fg);font-family:var(--mono)">PQC·LAB</strong><p style="margin:8px 0 0;max-width:46ch">' +
         'Documentation technique sur la cryptographie post-quantique, de l’algorithme jusqu’aux objets connectés et aux systèmes industriels. ' +
-        'Site indépendant et non officiel.</p>' +
+        'Site indépendant et non officiel.</p><p id="offline-state" class="ftr-off"></p>' +
         '<a class="vault" href="espace.html" aria-label="Espace privé" rel="nofollow">◇</a></div>' +
         '<div><h5>Univers</h5>' + SECTIONS.slice(1).map(function (x) { return '<a href="' + x.href + '">' + x.label + '</a>'; }).join('') + '</div>' +
         '<div><h5>Aussi</h5><a href="glossaire.html">Glossaire</a><a href="https://github.com/taher-hoplite/pqc-lab">Code source</a></div></div>';
@@ -283,8 +276,39 @@
   function paintControls() {
     document.querySelectorAll('[data-seg="theme"] button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === themeNow())); });
     document.querySelectorAll('[data-seg="level"] button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === levelNow())); });
-    var dark = themeNow() === 'dark' || (themeNow() === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    var dark = isDark();
     var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', dark ? '#060b0e' : '#eef1ea');
+    paintMatrix(dark, false);
+  }
+  function isDark() { return themeNow() === 'dark' || (themeNow() === 'auto' && !!window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); }
+
+  /* ---------- Bouton de thème : matrice 9×9, soleil en clair, croissant en sombre ---------- */
+  function sunDot(x, y) { var ax = Math.abs(x), ay = Math.abs(y); return (ax <= 1 && ay <= 1) || (x === 0 && ay === 3) || (y === 0 && ax === 3) || (ax === 3 && ay === 3); }
+  function moonDot(x, y) { return Math.hypot(x, y) <= 3.8 && Math.hypot(x - 2, y + 1) > 3.2; }
+  function paintMatrix(dark, anim) {
+    var b = document.getElementById('btn-theme'); if (!b) return;
+    b.setAttribute('aria-label', dark ? 'Passer au thème clair' : 'Passer au thème sombre');
+    var ox = dark ? 4 : -4, oy = dark ? -4 : 4;
+    b.querySelectorAll('i').forEach(function (d, i) {
+      var x = i % 9 - 4, y = Math.floor(i / 9) - 4;
+      d.style.transitionDelay = anim ? Math.round(Math.hypot(x - ox, y - oy) * 30) + 'ms' : '0ms';
+      d.classList.toggle('on', dark ? moonDot(x, y) : sunDot(x, y));
+    });
+  }
+  function toggleTheme(btn) {
+    var dark = !isDark();
+    paintMatrix(dark, true);
+    function go() { setTheme(dark ? 'dark' : 'light'); paintMatrix(dark, true); }
+    var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!document.startViewTransition || RM) { go(); return; }
+    var r = btn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    var R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    setTimeout(function () {
+      document.startViewTransition(go).ready.then(function () {
+        root.animate({ clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + R + 'px at ' + x + 'px ' + y + 'px)'] },
+          { duration: 650, easing: 'cubic-bezier(.65,0,.35,1)', pseudoElement: '::view-transition-new(root)' });
+      });
+    }, 220);
   }
 
   function wireChrome() {
@@ -294,6 +318,8 @@
       morphClose(panel, true); if (bd) bd.setAttribute('aria-expanded', 'false');
       morphClose(sheet, false); if (bm) bm.setAttribute('aria-expanded', 'false');
     }
+    var bt = document.getElementById('btn-theme');
+    if (bt) bt.addEventListener('click', function () { closeAll(); toggleTheme(bt); });
     if (bd) bd.addEventListener('click', function (e) { e.stopPropagation(); var o = !panel.classList.contains('open'); closeAll(); if (o) { morphOpen(panel, bd, true); bd.setAttribute('aria-expanded', 'true'); } });
     var more = document.getElementById('tab-more');
     if (more) more.addEventListener('click', function (e) { e.stopPropagation(); var o = !sheet.classList.contains('open'); closeAll(); if (o) { morphOpen(sheet, bm || more, false); if (bm) bm.setAttribute('aria-expanded', 'true'); } });
