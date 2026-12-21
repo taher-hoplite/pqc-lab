@@ -340,6 +340,34 @@
       }, { rootMargin: '-15% 0px -75% 0px' });
       hs.forEach(function (h) { spy.observe(h); });
     }
+    gauges(side, hs);
+  }
+
+  /* Jauge de lecture par section : sous chaque entrée du sommaire, un trait
+     qui se remplit à mesure que la section défile sous la ligne de lecture
+     (30 % de la hauteur de l'écran). */
+  var gaugeOn = false;
+  function gauges(side, hs) {
+    if (!side || !hs.length) return;
+    var art = document.querySelector('article');
+    function update() {
+      var line = window.innerHeight * 0.3, end = art.getBoundingClientRect().bottom;
+      hs.forEach(function (h, i) {
+        var a = side.querySelector('a[href="#' + h.id + '"]'); if (!a) return;
+        var top = h.getBoundingClientRect().top, bottom = i + 1 < hs.length ? hs[i + 1].getBoundingClientRect().top : end;
+        var p = Math.max(0, Math.min(1, (line - top) / Math.max(1, bottom - top)));
+        a.style.setProperty('--p', p.toFixed(3));
+        a.classList.toggle('lu', p >= 1);
+        a.classList.toggle('en-cours', p > 0 && p < 1);
+      });
+    }
+    window.PQC_gauges = update;
+    update();
+    if (gaugeOn) return; gaugeOn = true;
+    var tick = false;
+    function onScroll() { if (tick) return; tick = true; requestAnimationFrame(function () { tick = false; if (window.PQC_gauges) window.PQC_gauges(); }); }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
   }
 
   /* ---------- Info-bulles du glossaire ---------- */
