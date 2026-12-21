@@ -42,9 +42,9 @@
 
 <section>
 <h2 id="acvp">Vecteurs de test ACVP du NIST</h2>
-<p>Le NIST publie ces résultats dans le cadre du <strong>CAVP</strong> (<em>Cryptographic Algorithm Validation Program</em>, programme de validation des algorithmes cryptographiques). Les fichiers sont produits par le serveur ACVP (<em>Automated Cryptographic Validation Protocol</em>), dont le code source et des jeux d'exemple sont publiés sur le dépôt <a href="https://github.com/usnistgov/ACVP-Server" rel="noopener">usnistgov/ACVP-Server</a>.</p>
-<p>Pour ML-KEM, deux dossiers sont concernés : <code>ML-KEM-keyGen-FIPS203</code> pour la génération de clés et <code>ML-KEM-encapDecap-FIPS203</code> pour l'encapsulation et la décapsulation. Chacun contient trois fichiers JSON : les entrées (<code>prompt.json</code>), les résultats attendus (<code>expectedResults.json</code>) et leur réunion (<code>internalProjection.json</code>), seul fichier utilisé par les tests.</p>
-<p>Structure d'un cas de génération de clés (valeurs hexadécimales tronquées) :</p>
+<p>Le NIST publie ces résultats dans le cadre du <strong>CAVP</strong> (<em>Cryptographic Algorithm Validation Program</em>). Les fichiers sont produits par le serveur ACVP (<em>Automated Cryptographic Validation Protocol</em>), dont le code source et des jeux d'exemple sont publiés sur le dépôt <a href="https://github.com/usnistgov/ACVP-Server" rel="noopener">usnistgov/ACVP-Server</a>.</p>
+<p>Pour ML-KEM, deux dossiers sont concernés : <code>ML-KEM-keyGen-FIPS203</code> pour la génération de clés et <code>ML-KEM-encapDecap-FIPS203</code> pour l'encapsulation et la décapsulation. Chacun contient trois fichiers <abbr class="g" data-g="json">JSON</abbr> : les entrées (<code>prompt.json</code>), les résultats attendus (<code>expectedResults.json</code>) et leur réunion (<code>internalProjection.json</code>), seul fichier utilisé par les tests.</p>
+<p>Structure d'un cas de génération de clés (valeurs <abbr class="g" data-g="hexa">hexadécimales</abbr> tronquées) :</p>
 <div class="term" aria-label="Extrait d'un fichier ACVP">
 <div class="term-bar"><i></i><i></i><i></i><span>ML-KEM-keyGen-FIPS203/internalProjection.json</span></div>
 <pre>{
@@ -58,7 +58,7 @@
   }, …]
 }</pre>
 </div>
-<p>L'intérêt de ces fichiers réside dans les graines. ML-KEM est déterministe à aléa fixé : avec les mêmes d et z, toute implémentation conforme produit exactement les mêmes 800 octets de clé publique. La norme définit à cet effet des fonctions internes qui prennent l'aléa en argument ; la librairie les expose en les réservant explicitement aux tests.</p>
+<p>L'intérêt de ces fichiers réside dans les graines. ML-KEM est <abbr class="g" data-g="determinisme">déterministe</abbr> à <abbr class="g" data-g="aleafixe">aléa fixé</abbr> : avec les mêmes d et z, toute implémentation conforme produit exactement les mêmes 800 octets de clé publique. La norme définit à cet effet des fonctions internes qui prennent l'aléa en argument ; la librairie les expose en les réservant explicitement aux tests.</p>
 </section>
 
 <section>
@@ -71,7 +71,7 @@
 <tr><td>Encapsulation</td><td>AFT</td><td>ek, m</td><td>chiffré et clé partagée identiques</td><td class="n">75</td></tr>
 <tr><td>Décapsulation</td><td>VAL</td><td>dk, c</td><td>clé partagée identique, chiffré valide ou modifié</td><td class="n">30</td></tr>
 <tr><td>Contrôle de clé publique</td><td>VAL</td><td>ek</td><td>refus des coefficients ≥ q</td><td class="n">30</td></tr>
-<tr><td>Contrôle de clé secrète</td><td>VAL</td><td>dk</td><td>refus d'une empreinte H(ek) modifiée</td><td class="n">30</td></tr>
+<tr><td>Contrôle de clé privée</td><td>VAL</td><td>dk</td><td>refus d'une <abbr class="g" data-g="empreinte">empreinte</abbr> H(ek) modifiée</td><td class="n">30</td></tr>
 </tbody></table></div>
 <p>Chaque fonction est déclinée sur les trois jeux de paramètres, ML-KEM-512, 768 et 1024. Les tests VAL portent un champ <code>reason</code> qui indique la modification appliquée : « modified ciphertext », « modified H », « noisy linear system values too large ». Ils couvrent un aspect que le test d'aller-retour n'aborde pas : le comportement du code face à une entrée malveillante.</p>
 </section>
@@ -79,7 +79,7 @@
 <section>
 <h2 id="lecture">Interprétation des fichiers</h2>
 <p>La signification des champs n'est pas documentée dans les fichiers eux-mêmes. Une interprétation erronée peut conduire à rejeter un code correct ou, plus grave, à valider un code incorrect.</p>
-<p>Cette situation s'est présentée lors du développement de la librairie. Les cas de décapsulation comportent un champ <code>testPassed</code>, initialement interprété ainsi : « testPassed vaut faux lorsque la clé renvoyée ne doit pas être celle du fichier ». Le test a échoué dès le premier chiffré modifié, alors que la librairie renvoyait exactement la clé attendue. Le champ <code>reason</code> a permis de lever l'ambiguïté : testPassed indique la validité du chiffré. Pour un chiffré modifié, la clé du fichier est la clé de rejet implicite, qu'une implémentation conforme doit renvoyer sans signaler d'erreur.</p>
+<p>Cette situation s'est présentée lors du développement de la librairie. Les cas de décapsulation comportent un champ <code>testPassed</code>, initialement interprété ainsi : « testPassed vaut faux lorsque la clé renvoyée ne doit pas être celle du fichier ». Le test a échoué dès le premier chiffré modifié, alors que la librairie renvoyait exactement la clé attendue. Le champ <code>reason</code> a permis de lever l'ambiguïté : testPassed indique la validité du chiffré. Pour un chiffré modifié, la clé du fichier est la clé de <abbr class="g" data-g="rejet">rejet implicite</abbr>, qu'une implémentation conforme doit renvoyer sans signaler d'erreur.</p>
 <div class="note retenir"><div class="nt">À retenir</div><p>Lorsqu'un vecteur officiel échoue, l'erreur peut provenir du code, de l'interprétation du fichier ou du test lui-même. Toute modification de l'implémentation doit être précédée d'une analyse exacte de ce que le cas spécifie.</p></div>
 <p>Un script Python convertit les fichiers JSON en un fichier texte d'une ligne par cas, que le test Rust lit sans recourir à une bibliothèque d'analyse JSON :</p>
 <div class="term" aria-label="Format converti">
@@ -102,19 +102,19 @@ vecteurs du NIST : 75 génération, 75 encapsulation, 30 décapsulation,
 60 vérifications de clé, tous corrects
 test vecteurs_nist ... <span class="g">ok</span></pre>
 </div>
-<p>Les vecteurs convertis sont versionnés dans le dépôt de la librairie et réexécutés automatiquement avec l'ensemble des tests à chaque modification du code. Toute régression, même d'un seul bit, est ainsi détectée immédiatement.</p>
+<p>Les vecteurs convertis sont versionnés dans le dépôt de la librairie et réexécutés automatiquement avec l'ensemble des tests à chaque modification du code. Toute <abbr class="g" data-g="regression">régression</abbr>, même d'un seul bit, est ainsi détectée immédiatement.</p>
 </section>
 
 <section>
 <h2 id="limites">Portée et limites des vecteurs de test</h2>
 <p>La réussite des vecteurs du NIST établit uniquement que, pour ces entrées, les sorties sont conformes à la norme. Elle n'indique rien sur la manière dont elles sont calculées.</p>
 <ul>
-<li><strong>Canaux auxiliaires.</strong> Un code qui effectue une division ou un branchement dépendant d'un secret produit des résultats corrects, mais laisse fuir la clé par le temps d'exécution. Les vecteurs ne mesurent pas le temps.</li>
+<li><strong>Canaux auxiliaires.</strong> Un code qui effectue une division ou un <abbr class="g" data-g="branchement">branchement</abbr> dépendant d'un secret produit des résultats corrects, mais laisse fuir la clé par le temps d'exécution. Les vecteurs ne mesurent pas le temps.</li>
 <li><strong>Génération d'aléa.</strong> Les tests fixent l'aléa ; un générateur défaillant en conditions réelles ne serait pas détecté.</li>
 <li><strong>Gestion de la mémoire.</strong> Aucun test ne vérifie l'effacement des secrets après usage.</li>
 <li><strong>Entrées non prévues.</strong> Les 240 cas couvrent les chemins d'exécution principaux, mais pas l'ensemble des tailles ou combinaisons anormales qu'un attaquant peut soumettre.</li>
 </ul>
-<p>Pour cette raison, une validation CAVP officielle, obtenue en passant ces mêmes tests par l'intermédiaire d'un laboratoire accrédité, ne constitue qu'une étape. Une certification de sécurité, telle que la CSPN (Certification de sécurité de premier niveau) de l'ANSSI ou FIPS 140-3 pour un module cryptographique complet, évalue en outre le code, les fuites par canaux auxiliaires et les conditions d'emploi. Une librairie qui passe les vecteurs est fonctionnellement conforme ; sa sécurité reste à démontrer.</p>
+<p>Pour cette raison, une validation CAVP officielle, obtenue en passant ces mêmes tests par l'intermédiaire d'un laboratoire accrédité, ne constitue qu'une étape. Une certification de sécurité, telle que la CSPN (Certification de sécurité de premier niveau) de l'ANSSI ou <abbr class="g" data-g="fips1403">FIPS 140-3</abbr> pour un module cryptographique complet, évalue en outre le code, les fuites par canaux auxiliaires et les conditions d'emploi. Une librairie qui passe les vecteurs est fonctionnellement conforme ; sa sécurité reste à démontrer.</p>
 </section>
 
 </article>

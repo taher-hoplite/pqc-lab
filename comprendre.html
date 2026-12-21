@@ -39,17 +39,17 @@
 <div class="tw"><table style="min-width:600px">
 <thead><tr><th>Algorithme</th><th>Problème ciblé</th><th>Impact</th></tr></thead>
 <tbody>
-<tr><td><abbr class="g" data-g="shor">Shor</abbr> (1994)</td><td>Factorisation, logarithme discret : RSA, Diffie-Hellman, courbes elliptiques</td><td>Résolution en temps polynomial : aucune taille de clé réaliste ne préserve la sécurité.</td></tr>
-<tr><td><abbr class="g" data-g="grover">Grover</abbr> (1996)</td><td>Recherche exhaustive : clés symétriques (AES), préimages de fonctions de hachage</td><td>Accélération quadratique : le nombre d'évaluations nécessaires est ramené à environ sa racine carrée. Le doublement de la taille de clé compense ce gain.</td></tr>
+<tr><td><abbr class="g" data-g="shor">Shor</abbr> (1994)</td><td>Factorisation, <abbr class="g" data-g="logdiscret">logarithme discret</abbr> : RSA, Diffie-Hellman, courbes elliptiques</td><td>Résolution en <abbr class="g" data-g="polynomial">temps polynomial</abbr> : aucune taille de clé réaliste ne préserve la sécurité.</td></tr>
+<tr><td><abbr class="g" data-g="grover">Grover</abbr> (1996)</td><td>Recherche exhaustive : clés symétriques (AES), <abbr class="g" data-g="preimage">préimages</abbr> de fonctions de hachage</td><td>Accélération quadratique : le nombre d'évaluations nécessaires est ramené à environ sa racine carrée. Le doublement de la taille de clé compense ce gain.</td></tr>
 </tbody></table></div>
-<div class="note retenir"><div class="nt">À retenir</div><p>Les algorithmes asymétriques actuels doivent être <strong>remplacés</strong> ; les algorithmes symétriques sont conservés avec des clés <strong>allongées</strong> (passage d'AES-128 à AES-256). La PQC (<em>Post-Quantum Cryptography</em>, cryptographie post-quantique) concerne donc l'établissement de clé et la signature, et non le chiffrement symétrique des données.</p></div>
+<div class="note retenir"><div class="nt">À retenir</div><p>Les algorithmes asymétriques actuels doivent être <strong>remplacés</strong> ; les algorithmes symétriques sont conservés avec des clés <strong>allongées</strong> (passage d'AES-128 à AES-256). La cryptographie post-quantique (PQC, <em>Post-Quantum Cryptography</em>) concerne donc l'établissement de clé et la signature, et non le chiffrement symétrique des données.</p></div>
 <div class="lv2">
 <h3>Catégories de sécurité du NIST</h3>
 <p>Le NIST classe les jeux de paramètres post-quantiques en catégories de sécurité, chacune définie par le coût d'une attaque de référence : la catégorie 1 correspond à une recherche exhaustive de clé AES-128, la catégorie 3 à une recherche de clé AES-192 et la catégorie 5 à une recherche de clé AES-256.</p>
 <div class="tw"><table style="min-width:520px"><thead><tr><th>Standard</th><th class="n">Paramètre</th><th class="n">Catégorie</th></tr></thead><tbody>
 <tr><td>ML-KEM (FIPS 203)</td><td class="n">512 / 768 / 1024</td><td class="n">1 / 3 / 5</td></tr>
 <tr><td>ML-DSA (FIPS 204)</td><td class="n">44 / 65 / 87</td><td class="n">2 / 3 / 5</td></tr>
-</tbody><caption>Valeurs des FIPS 203 et 204 ; à recouper avec les documents du NIST.</caption></table></div>
+</tbody><caption>Valeurs des FIPS 203 et 204.</caption></table></div>
 </div>
 <div class="lv3 note piege"><div class="nt">Piège</div><p>Le gain de Grover est une <abbr class="g" data-g="borne">borne théorique</abbr> : le circuit à exécuter est de très grande <abbr class="g" data-g="profondeur">profondeur</abbr>, ce qui réduit l'avantage pratique. La division par deux du nombre de <abbr class="g" data-g="bitssecu">bits de sécurité</abbr> constitue une <abbr class="g" data-g="conservatrice">estimation conservatrice</abbr>, et non une mesure.</p></div>
 <div class="lv2">
@@ -64,7 +64,7 @@
 
 <section>
 <h2 id="lwe">Difficulté du problème LWE</h2>
-<p>ML-KEM et ML-DSA reposent sur le problème <abbr class="g" data-g="lwe">LWE</abbr> (<em>Learning With Errors</em>, apprentissage avec erreurs). Ce problème consiste à retrouver un secret à partir d'équations publiées <em>presque</em> exactes, chacune entachée d'une erreur de faible amplitude. Sans le terme d'erreur, le système se résout par élimination de Gauss ; avec l'erreur, les meilleures attaques connues ont un coût exponentiel en la dimension.</p>
+<p>ML-KEM et ML-DSA reposent sur le problème <abbr class="g" data-g="lwe">LWE</abbr> (<em>Learning With Errors</em>). Ce problème consiste à retrouver un secret à partir d'équations publiées <em>presque</em> exactes, chacune entachée d'une erreur de faible amplitude. Sans le terme d'erreur, le système se résout par <abbr class="g" data-g="gauss">élimination de Gauss</abbr> ; avec l'erreur, les meilleures attaques connues ont un coût exponentiel en la dimension.</p>
 <p>La démonstration ci-dessous utilise un <strong>modèle simplifié à une seule dimension</strong> : pour chaque valeur publique a, la valeur publiée est b = a·s + e (modulo 97), où s est le secret et e une erreur de faible amplitude. Chaque point représente un couple (a, b). Le curseur fixe une valeur candidate pour s ; les points verts sont ceux qui vérifient l'équation pour cette valeur, à l'erreur près.</p>
 
 <div class="tool" id="tool-lwe">
@@ -85,8 +85,8 @@
 <div class="lv2">
 <h3>Paramètres réels de ML-KEM</h3>
 <ul>
-<li>ML-KEM opère modulo <strong>q = 3329</strong>, sur des polynômes de 256 coefficients, regroupés par vecteurs de longueur k = 2, 3 ou 4. Le secret de ML-KEM-768 compte donc 3 × 256 = <strong>768 coefficients</strong>, soit deux ordres de grandeur de plus que le modèle ci-dessus. <span class="badge b-prim">FIPS 203</span> <span class="badge b-ver">à recouper</span></li>
-<li>À cette dimension, la recherche exhaustive est hors de portée ; les meilleures attaques connues reposent sur des algorithmes de réduction de réseaux euclidiens.</li>
+<li>ML-KEM opère modulo <strong>q = 3329</strong>, sur des polynômes de 256 coefficients, regroupés par vecteurs de longueur k = 2, 3 ou 4. Le secret de ML-KEM-768 compte donc 3 × 256 = <strong>768 coefficients</strong>, soit deux ordres de grandeur de plus que le modèle ci-dessus. <span class="badge b-prim">FIPS 203</span></li>
+<li>À cette dimension, la recherche exhaustive est hors de portée ; les meilleures attaques connues reposent sur des algorithmes de réduction de <abbr class="g" data-g="reseaux">réseaux euclidiens</abbr>.</li>
 <li>La dimension détermine également la <strong>taille des clés</strong> : une clé publique contient des vecteurs de plusieurs centaines de coefficients bruités (voir la page <a href="iot.html#tailles">objets contraints</a>).</li>
 </ul>
 </div>
@@ -108,7 +108,7 @@
 </div>
 <div class="verdict mid" id="hy-verdict"></div>
 </div>
-<p class="lv2">Le coût de l'hybridation se mesure en <strong>octets</strong>. Dans TLS, la part d'échange de clés hybride X25519 + ML-KEM-768 occupe <a class="s" href="https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/" data-t="Post-quantum hybrid ECDHE-MLKEM Key Agreement for TLSv1.3" data-w="IETF, projet de norme" data-c="La part d'échange de clés X25519MLKEM768 occupe 1 216 octets côté client et 1 120 côté serveur.">1 216 octets côté client et 1 120 côté serveur</a>, contre 32 pour X25519 seul.</p>
+<p class="lv2">Le coût de l'hybridation se mesure en <strong>octets</strong>. Dans <abbr class="g" data-g="tls">TLS</abbr>, la part d'échange de clés hybride X25519 + ML-KEM-768 occupe <a class="s" href="https://www.rfc-editor.org/rfc/rfc10024.html" data-t="RFC 10024 : Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3" data-w="IETF, août 2026" data-c="La part d'échange de clés X25519MLKEM768 occupe 1 216 octets côté client et 1 120 côté serveur.">1 216 octets côté client et 1 120 côté serveur</a>, contre 32 pour X25519 seul.</p>
 <div class="note retenir"><div class="nt">À retenir</div><p>L'ANSSI recommande fortement l'hybridation, sans obligation réglementaire à ce jour, et ne la recommande pas systématiquement pour les signatures à base de fonctions de hachage. <span class="badge b-sec">FAQ ANSSI, via résumé</span> <span class="badge b-ver">à vérifier sur cyber.gouv.fr</span></p></div>
 </section>
 

@@ -57,6 +57,20 @@ window.PQC_GLOSSARY = {
   domainentt:["Domaine NTT","Représentation d'un polynôme après application de la NTT : ses coefficients sont remplacés par leurs valeurs transformées, dans lesquelles la multiplication est rapide. Une même donnée n'a pas les mêmes octets dans ce domaine et hors de lui."],
   vectoriel:["Instructions vectorielles","Instructions du processeur qui appliquent une même opération à plusieurs nombres à la fois ; AVX2, sur les processeurs x86 récents, traite 256 bits d'un coup. Elles accélèrent fortement les calculs sur les polynômes."],
   bornes:["Contrôle de bornes","Vérification, faite par Rust à chaque accès à un tableau, que l'indice ne dépasse pas sa taille. Elle évite les accès hors limites mais coûte du temps ; un parcours par blocs la rend inutile sans perdre la garantie."],
+  polynomial:["Temps polynomial","Temps de calcul qui croît comme une puissance de la taille du problème (n², n³…), et non de façon exponentielle (2ⁿ). Un problème résoluble en temps polynomial est considéré comme facile, même pour de grandes clés."],
+  logdiscret:["Logarithme discret","Problème qui consiste à retrouver x connaissant gˣ modulo un grand nombre premier, ou son équivalent sur une courbe elliptique. Sa difficulté protège Diffie-Hellman et les courbes elliptiques ; l'algorithme de Shor le résout."],
+  preimage:["Préimage","Pour une fonction de hachage, message qui produit une empreinte donnée. Une fonction sûre rend sa recherche impossible en pratique ; Grover ne fait que réduire cet effort à sa racine carrée."],
+  gauss:["Élimination de Gauss","Méthode de résolution d'un système d'équations linéaires par combinaisons successives des lignes. Elle résout instantanément un système exact, mais échoue dès qu'une petite erreur entache chaque équation."],
+  reseaux:["Réseau euclidien","Ensemble des points obtenus par combinaisons entières de quelques vecteurs : une grille régulière, en grande dimension. Retrouver le point du réseau le plus proche d'un point donné est difficile ; ML-KEM repose sur ce type de problème."],
+  x25519:["X25519","Échange de clés Diffie-Hellman sur la courbe elliptique Curve25519, très répandu (TLS, SSH, Signal). Rapide et compact, avec des clés de 32 octets, mais cassé par l'algorithme de Shor."],
+  tls:["TLS","Transport Layer Security : protocole qui chiffre les connexions sur Internet, notamment les sites en https. La version 1.3 est la plus récente."],
+  ietf:["IETF","Internet Engineering Task Force : organisme qui normalise les protocoles d'Internet (TLS, SSH…) sous forme de documents appelés RFC."],
+  categorie:["Catégorie de sécurité du NIST","Niveau de sécurité défini par comparaison avec AES : la catégorie 1 est aussi difficile à attaquer qu'une clé AES-128, la catégorie 3 qu'une clé AES-192, la catégorie 5 qu'une clé AES-256."],
+  fo:["Transformation de Fujisaki-Okamoto","Construction qui rend sûr face à un attaquant actif un chiffrement qui ne l'est que face à un attaquant passif : le destinataire rechiffre le message obtenu et vérifie qu'il retrouve exactement le chiffré reçu."],
+  empreinte:["Empreinte","Résultat d'une fonction de hachage appliquée à des données : une valeur courte, de taille fixe, qui change complètement si un seul bit des données change. Elle sert à détecter toute modification."],
+  json:["JSON","Format de fichier texte courant pour échanger des données structurées, sous forme de champs nommés et de valeurs."],
+  regression:["Régression","Erreur réintroduite dans un code qui fonctionnait, à l'occasion d'une modification ultérieure. Relancer tous les tests après chaque changement permet de la détecter."],
+  hexa:["Hexadécimal","Écriture des nombres en base 16, avec les chiffres 0 à 9 et les lettres a à f. Chaque octet s'écrit avec deux caractères : 255 devient ff."],
   aleafixe:["Aléa fixé","ML-KEM a besoin d'octets tirés au hasard : 64 pour générer une paire de clés, 32 pour encapsuler. La librairie les demande normalement au système d'exploitation, et chaque exécution donne alors un résultat différent. Pour les tests, ces octets sont imposés : chaque cas du NIST fournit les octets à utiliser et le résultat qu'ils doivent produire."],
   determinisme:["Déterminisme","Avec les mêmes entrées, on obtient toujours exactement le même résultat, comme une fonction en mathématiques."],
   hybride:["Hybridation","Combiner un algorithme classique et un algorithme post-quantique pour que la sécurité tienne si l'un des deux est cassé."],
@@ -111,12 +125,12 @@ window.PQC_GLOSSARY = {
 
 /* Thèmes du glossaire (page Réviser) */
 window.PQC_GLOSS_THEMES = [
-  ['quantique', 'Menace quantique', ['pqc','qkd','shor','grover','borne','profondeur','bitssecu','conservatrice','hndl','crqc','mosca','hybride','agilite']],
-  ['algos', 'Algorithmes et normes PQC', ['kem','ml-kem','ml-dsa','slh-dsa','fn-dsa','hqc','lwe','lms','xmss','fips']],
-  ['mlkem', 'Fonctionnement de ML-KEM', ['encaps','domainentt','binomiale','poids','complexite','bitsinverses','racine','separation','keccak','inverse','decaps','chiffre','clepub','clepartagee','aleafixe','determinisme','rejet','kpke','modulo','graine','ntt','sha3','aes','vecteurs','pseudocode']],
-  ['impl', 'Implémentation et sécurité', ['compilation','bornes','vectoriel','welch','passif','masque','branchement','barrett','supply','tempsconstant','dudect','sca','masquage','micrologiciel','wasm','hsm','se','secureboot','cbom']],
+  ['quantique', 'Menace quantique', ['pqc','preimage','logdiscret','polynomial','qkd','shor','grover','borne','profondeur','bitssecu','conservatrice','hndl','crqc','mosca','hybride','agilite']],
+  ['algos', 'Algorithmes et normes PQC', ['kem','categorie','tls','x25519','reseaux','ml-kem','ml-dsa','slh-dsa','fn-dsa','hqc','lwe','lms','xmss','fips']],
+  ['mlkem', 'Fonctionnement de ML-KEM', ['encaps','empreinte','fo','gauss','domainentt','binomiale','poids','complexite','bitsinverses','racine','separation','keccak','inverse','decaps','chiffre','clepub','clepartagee','aleafixe','determinisme','rejet','kpke','modulo','graine','ntt','sha3','aes','vecteurs','pseudocode']],
+  ['impl', 'Implémentation et sécurité', ['compilation','hexa','regression','json','bornes','vectoriel','welch','passif','masque','branchement','barrett','supply','tempsconstant','dudect','sca','masquage','micrologiciel','wasm','hsm','se','secureboot','cbom']],
   ['iot', 'Objets connectés', ['mtu','6lowpan','coap','oscore','edhoc','cose','cbor','dtls','lorawan','ble','nbiot']],
   ['ot', 'Systèmes industriels', ['ot','ics','iacs','plc','rtu','scada','hmi','dcs','purdue','dmz','sis','modbus','opcua','dnp3','goose','iec62351']],
   ['iec', 'IEC 62443', ['iec62443','zone','conduit','sl','fr','sr','cr','sdl']],
-  ['regl', 'Réglementation et certification', ['nis2','cra','anssi','cspn','fips1403']]
+  ['regl', 'Réglementation et certification', ['nis2','ietf','cra','anssi','cspn','fips1403']]
 ];

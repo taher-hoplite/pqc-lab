@@ -56,7 +56,7 @@
 
 <section>
 <h2 id="probleme" style="margin-top:28px">Établissement de clé et chiffrement symétrique</h2>
-<p>Le chiffrement des données repose sur un algorithme symétrique tel qu'AES. Cet algorithme suppose que les deux parties partagent la même clé ; l'établissement de cette clé sur un canal public relève de la cryptographie asymétrique.</p>
+<p>Le chiffrement des données repose sur un algorithme symétrique tel qu'<abbr class="g" data-g="aes">AES</abbr>. Cet algorithme suppose que les deux parties partagent la même clé ; l'établissement de cette clé sur un canal public relève de la cryptographie asymétrique.</p>
 <p>ML-KEM répond à ce problème. Il s'agit d'un <abbr class="g" data-g="kem">KEM</abbr> (<em>Key Encapsulation Mechanism</em>), mécanisme qui établit une clé secrète partagée à partir de la clé publique de l'une des deux parties. Il est spécifié dans la norme <a class="s" href="https://csrc.nist.gov/pubs/fips/203/final" data-t="FIPS 203 : Module-Lattice-Based Key-Encapsulation Mechanism Standard" data-w="NIST, août 2024" data-c="Norme du NIST qui spécifie ML-KEM.">FIPS 203</a> du NIST.</p>
 <div class="note retenir"><div class="nt">À retenir</div><p>ML-KEM ne chiffre pas les données (il établit une clé, utilisée ensuite par un algorithme symétrique comme AES). Il ne produit pas non plus de signature, fonction assurée par un autre algorithme présenté en fin de page.</p></div>
 <div class="lv2">
@@ -82,13 +82,13 @@
   <div class="mid"><strong>même secret</strong><span>des deux côtés</span></div>
   <div class="box">Alice et Bob dérivent de ce secret une clé <strong>AES</strong> destinée à chiffrer la suite de l'échange.</div>
 </div>
-<p>Un attaquant passif obtient la clé publique et le chiffré. Retrouver le secret partagé à partir de ces éléments revient à résoudre le problème Module-LWE, présenté dans la section suivante et considéré comme difficile y compris pour un ordinateur quantique.</p>
+<p>Un <abbr class="g" data-g="passif">attaquant passif</abbr> obtient la clé publique et le chiffré. Retrouver le secret partagé à partir de ces éléments revient à résoudre le problème Module-LWE, présenté dans la section suivante et considéré comme difficile y compris pour un ordinateur quantique.</p>
 </section>
 
 <section>
 <h2 id="bruit">Fondement de sécurité : le problème Module-LWE</h2>
 <p>Le problème <abbr class="g" data-g="lwe">LWE</abbr> (<em>Learning With Errors</em>) consiste à retrouver un vecteur secret s à partir d'une matrice publique aléatoire A et du vecteur t = A·s + e, où e est un vecteur d'erreurs de faible amplitude. ML-KEM en utilise une variante structurée, Module-LWE, dans laquelle les coefficients sont des polynômes.</p>
-<p>Sans le terme d'erreur, s se calcule par élimination de Gauss. Avec l'erreur, les meilleures attaques connues, fondées sur la réduction de réseaux euclidiens, ont un coût exponentiel en la dimension, y compris sur un ordinateur quantique. Cette hypothèse est étudiée depuis plus de quinze ans ; elle n'est pas démontrée, et la confiance qui lui est accordée repose sur l'état de l'art de la cryptanalyse.</p>
+<p>Sans le terme d'erreur, s se calcule par <abbr class="g" data-g="gauss">élimination de Gauss</abbr>. Avec l'erreur, les meilleures attaques connues, fondées sur la réduction de <abbr class="g" data-g="reseaux">réseaux euclidiens</abbr>, ont un coût exponentiel en la dimension, y compris sur un ordinateur quantique. Cette hypothèse est étudiée depuis plus de quinze ans ; elle n'est pas démontrée, et la confiance qui lui est accordée repose sur l'état de l'art de la cryptanalyse.</p>
 <ul>
 <li>La clé privée est le vecteur s.</li>
 <li>La clé publique est le couple (A, t).</li>
@@ -131,20 +131,20 @@
 <li>Les entiers sont remplacés par des polynômes de 256 coefficients modulo q = 3329 (anneau Z<sub>q</sub>[X]/(X<sup>256</sup> + 1)). Un chiffré transporte ainsi 256 bits.</li>
 <li>Ces polynômes forment des vecteurs de longueur k (2, 3 ou 4), qui fixe le niveau de sécurité : la clé privée d'ML-KEM-768 compte 3 × 256 = 768 coefficients.</li>
 <li>Le message n'est pas choisi par l'utilisateur : l'encapsulation tire une valeur aléatoire, dont dérive le secret partagé.</li>
-<li>La décapsulation vérifie le chiffré par rechiffrement (transformation de Fujisaki-Okamoto, détaillée plus bas), ce qui protège contre les chiffrés forgés.</li>
+<li>La décapsulation vérifie le chiffré par rechiffrement (<abbr class="g" data-g="fo">transformation de Fujisaki-Okamoto</abbr>, détaillée plus bas), ce qui protège contre les chiffrés forgés.</li>
 </ul>
 
 <div class="lv2">
 <h3>Jeux de paramètres</h3>
 <p>La norme définit trois jeux de paramètres ; plus la catégorie est élevée, plus les clés sont volumineuses.</p>
 <div class="tw"><table style="min-width:560px">
-<thead><tr><th>Variante</th><th class="n">Clé publique</th><th class="n">Clé privée</th><th class="n">Chiffré</th><th class="n">Catégorie NIST</th></tr></thead>
+<thead><tr><th>Variante</th><th class="n">Clé publique</th><th class="n">Clé privée</th><th class="n">Chiffré</th><th class="n"><abbr class="g" data-g="categorie">Catégorie NIST</abbr></th></tr></thead>
 <tbody>
 <tr><td>ML-KEM-512</td><td class="n">800</td><td class="n">1 632</td><td class="n">768</td><td class="n">1</td></tr>
 <tr><td>ML-KEM-768</td><td class="n">1 184</td><td class="n">2 400</td><td class="n">1 088</td><td class="n">3</td></tr>
 <tr><td>ML-KEM-1024</td><td class="n">1 568</td><td class="n">3 168</td><td class="n">1 568</td><td class="n">5</td></tr>
 </tbody><caption>Tailles en octets (FIPS 203). Le secret partagé fait toujours 32 octets.</caption></table></div>
-<p>À titre de comparaison, une clé publique X25519 fait 32 octets. Ce surcoût affecte surtout les liaisons radio et les objets contraints ; l'<a href="iot.html#outil-tailles">explorateur de tailles</a> calcule le nombre de trames nécessaires.</p>
+<p>À titre de comparaison, une clé publique <abbr class="g" data-g="x25519">X25519</abbr> fait 32 octets. Ce surcoût affecte surtout les liaisons radio et les objets contraints ; l'<a href="iot.html#outil-tailles">explorateur de tailles</a> calcule le nombre de trames nécessaires.</p>
 </div>
 
 <div class="lv3">
@@ -157,19 +157,19 @@
 <tr><td>ML-KEM-1024</td><td class="n">4</td><td class="n">2</td><td class="n">2</td><td class="n">11</td><td class="n">5</td></tr>
 </tbody><caption>k : longueur des vecteurs ; η : taille du bruit (coefficients entre −η et +η) ; d<sub>u</sub>, d<sub>v</sub> : nombre de bits conservés à la compression du chiffré. Valeurs de FIPS 203.</caption></table></div>
 <ul>
-<li>La <abbr class="g" data-g="ntt">NTT</abbr> (<em>Number Theoretic Transform</em>) réduit le coût de la multiplication de polynômes de O(n²) à O(n log n).</li>
+<li>La <abbr class="g" data-g="ntt">NTT</abbr> (<em>Number Theoretic Transform</em>) réduit le coût de la multiplication de polynômes de O(n²) à <abbr class="g" data-g="complexite">O(n log n)</abbr>.</li>
 <li>La compression des coefficients du chiffré réduit sa taille, au prix d'un peu de bruit supplémentaire que les paramètres absorbent.</li>
-<li>Les fonctions de la famille SHA-3 (SHA3-256, SHA3-512, SHAKE128, SHAKE256) génèrent la matrice A et le bruit à partir de graines, et dérivent le secret partagé.</li>
+<li>Les fonctions de la famille SHA-3 (SHA3-256, SHA3-512, SHAKE128, SHAKE256) génèrent la matrice A et le bruit à partir de <abbr class="g" data-g="graine">graines</abbr>, et dérivent le secret partagé.</li>
 <li>Enfin, la transformation de Fujisaki-Okamoto : à la décapsulation, Alice <em>rechiffre</em> le secret obtenu et compare le résultat avec le chiffré reçu. En cas de différence, elle ne renvoie pas d'erreur mais une valeur pseudo-aléatoire dérivée d'un secret de sa clé privée (rejet implicite), ce qui ne fournit aucune information à un attaquant qui soumet des chiffrés modifiés.</li>
 </ul>
-<div class="note piege"><div class="nt">Piège</div><p>Cette comparaison doit s'effectuer en temps constant ; à défaut, le temps de calcul révèle une information (voir la démonstration de <a href="comprendre.html#temps">fuite par le temps</a>). Des implémentations de Kyber, l'ancien nom d'ML-KEM, ont été vulnérables à des attaques de ce type. Exemple : KyberSlash (fin 2023), une fuite par la durée d'une division dans plusieurs implémentations de Kyber.</p></div>
+<div class="note piege"><div class="nt">Piège</div><p>Cette comparaison doit s'effectuer en <abbr class="g" data-g="tempsconstant">temps constant</abbr> ; à défaut, le temps de calcul révèle une information (voir la démonstration de <a href="comprendre.html#temps">fuite par le temps</a>). Des implémentations de Kyber, l'ancien nom d'ML-KEM, ont été vulnérables à des attaques de ce type. Exemple : KyberSlash (fin 2023), une fuite par la durée d'une division dans plusieurs implémentations de Kyber.</p></div>
 </div>
 </section>
 
 <section>
 <h2 id="usages">Déploiements</h2>
 <p>ML-KEM est déjà déployé, le plus souvent en mode hybride avec X25519, afin que la clé reste protégée si l'un des deux algorithmes est un jour cassé. La page <a href="comprendre.html#hybride">Comprendre la PQC</a> en présente les raisons, avec les tailles réelles dans TLS.</p>
-<p>En TLS 1.3, le groupe hybride <a class="s" href="https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/" data-t="Post-quantum hybrid ECDHE-MLKEM Key Agreement for TLSv1.3" data-w="IETF, projet de norme" data-c="Définit le groupe X25519MLKEM768 pour TLS 1.3.">X25519MLKEM768</a> est en cours de normalisation à l'IETF. OpenSSH en a fait <a class="s" href="https://www.openssh.org/pq.html" data-t="Post-Quantum Cryptography" data-w="OpenSSH" data-c="mlkem768x25519-sha256 ajouté en 9.9, échange par défaut depuis OpenSSH 10.0 (avril 2025).">son échange de clés par défaut</a> depuis la version 10.0.</p>
+<p>En <abbr class="g" data-g="tls">TLS 1.3</abbr>, le groupe hybride X25519MLKEM768 est normalisé par la <a class="s" href="https://www.rfc-editor.org/rfc/rfc10024.html" data-t="RFC 10024 : Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3" data-w="IETF, août 2026" data-c="Définit les groupes X25519MLKEM768, SecP256r1MLKEM768 et SecP384r1MLKEM1024 pour TLS 1.3.">RFC 10024</a> de l'<abbr class="g" data-g="ietf">IETF</abbr> (août 2026). OpenSSH en a fait <a class="s" href="https://www.openssh.org/pq.html" data-t="Post-Quantum Cryptography" data-w="OpenSSH" data-c="mlkem768x25519-sha256 ajouté en 9.9, échange par défaut depuis OpenSSH 10.0 (avril 2025).">son échange de clés par défaut</a> depuis la version 10.0.</p>
 <p>Côté navigateurs, <a class="s" href="https://security.googleblog.com/2024/09/a-new-path-for-kyber-on-web.html" data-t="A new path for Kyber on the web" data-w="Google Security Blog, septembre 2024" data-c="Chrome passe de Kyber à ML-KEM pour l’échange hybride TLS à partir de la version 131.">Chrome l'utilise depuis la version 131</a>, et <a class="s" href="https://blog.cloudflare.com/pq-2024/" data-t="The state of the post-quantum Internet" data-w="Cloudflare, 2024" data-c="État des lieux du déploiement post-quantique sur Internet et sur le réseau Cloudflare.">Cloudflare l'accepte sur son réseau</a>. Les messageries <a class="s" href="https://signal.org/docs/specifications/pqxdh/" data-t="The PQXDH Key Agreement Protocol" data-w="Signal, 2023" data-c="Ajout d’un KEM post-quantique (Kyber) à l’établissement de session.">Signal</a> et <a class="s" href="https://security.apple.com/blog/imessage-pq3/" data-t="iMessage with PQ3" data-w="Apple Security Research, 2024" data-c="Protocole PQ3, fondé sur Kyber, déployé dans iMessage.">iMessage</a> emploient Kyber, version antérieure à la normalisation.</p>
 <p>Il est disponible dans <a class="s" href="https://github.com/openssl/openssl/blob/master/NEWS.md" data-t="OpenSSL 3.5.0, notes de version" data-w="OpenSSL, avril 2025" data-c="Prise en charge de ML-KEM, ML-DSA et SLH-DSA.">OpenSSL 3.5</a>, le <a class="s" href="https://openjdk.org/jeps/496" data-t="JEP 496 : Quantum-Resistant Module-Lattice-Based Key Encapsulation Mechanism" data-w="OpenJDK" data-c="ML-KEM intégré au JDK 24.">JDK 24</a>, la bibliothèque standard de <a class="s" href="https://pkg.go.dev/crypto/mlkem" data-t="Package crypto/mlkem" data-w="Go" data-c="Implémentation de ML-KEM dans la bibliothèque standard.">Go</a>, ainsi que dans <a class="s" href="https://github.com/aws/aws-lc" data-t="AWS-LC" data-w="AWS, dépôt GitHub" data-c="Bibliothèque cryptographique d’AWS, incluant ML-KEM.">AWS-LC</a>, <a class="s" href="https://github.com/microsoft/SymCrypt" data-t="SymCrypt" data-w="Microsoft, dépôt GitHub" data-c="Bibliothèque cryptographique de Windows, incluant ML-KEM.">SymCrypt</a>, <a class="s" href="https://github.com/open-quantum-safe/liboqs" data-t="liboqs" data-w="Open Quantum Safe, dépôt GitHub" data-c="Bibliothèque de recherche regroupant les algorithmes post-quantiques.">liboqs</a>, <a class="s" href="https://www.bouncycastle.org/" data-t="Bouncy Castle" data-w="Legion of the Bouncy Castle" data-c="Bibliothèque cryptographique pour Java et C#.">Bouncy Castle</a> et <a class="s" href="https://github.com/rustls/rustls" data-t="rustls" data-w="Dépôt GitHub" data-c="Pile TLS écrite en Rust.">rustls</a>.</p>
 </section>
