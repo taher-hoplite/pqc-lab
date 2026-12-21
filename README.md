@@ -27,7 +27,7 @@ Le dépôt réunit deux éléments :
 
 | | |
 |---|---|
-| **Le site** | Pages statiques sur la cryptographie post-quantique : pourquoi elle est nécessaire, fonctionnement de ML-KEM et implémentation. Chaque chiffre cité est sourcé. |
+| **Le site** | Pages statiques sur la cryptographie post-quantique : pourquoi elle est nécessaire, fonctionnement de ML-KEM et implémentation. |
 | **[ml-kem-rs](ml-kem-rs/)** | Implémentation complète de ML-KEM (FIPS 203) en Rust, écrite à partir de la norme, sans aucune dépendance externe, validée sur les 240 cas de test officiels du NIST. |
 
 ## Le site
