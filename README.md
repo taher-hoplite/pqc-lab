@@ -49,6 +49,8 @@ Tailles, en octets :
 ```
 cargo test --release                                   # tous les tests
 cargo run --release --example echange                  # échange Alice/Bob et temps
+cargo run --release --example temps_constant           # mesure statistique des fuites
+cargo run --release --example profil                   # temps de chaque brique
 cargo run --release --example controle | python outils/reference.py
 cargo doc --open                                       # documentation
 ```
@@ -67,6 +69,7 @@ Chaque fichier correspond à une partie de FIPS 203. Ordre conseillé :
 | `src/kpke.rs` | le chiffrement K-PKE | 5 |
 | `src/kem.rs` | ML-KEM, vérifications, rejet implicite | 6 et 7 |
 | `src/rng.rs` | aléa du système | 3.3 |
+| `src/secret.rs` | effacement des secrets, barrières | 3.3 |
 | `src/lib.rs` | l'API publique | 7 |
 
 ## Comment c'est vérifié
@@ -84,6 +87,15 @@ Chaque fichier correspond à une partie de FIPS 203. Ordre conseillé :
    75 générations de clés, 75 encapsulations, 30 décapsulations (dont des
    chiffrés trafiqués, donc le rejet implicite) et 60 vérifications de clés
    (clés publiques mal formées, clés secrètes à l'empreinte modifiée).
+4. **Robustesse** (`tests/robustesse.rs`) : tailles fausses, clés publiques
+   et chiffrés aléatoires, bits inversés, clés secrètes altérées, 1 000
+   échanges complets. Aucune panique, aucun échec de déchiffrement.
+5. **Temps constant** (`examples/temps_constant.rs`) : test statistique sur le
+   principe de dudect (test t de Welch, seuil |t| = 4,5, 20 000 mesures).
+   Décapsulation d'un chiffré valide contre un chiffré trafiqué, et
+   encapsulation à aléa fixe contre aléa variable : aucune fuite détectée sur
+   les trois jeux (|t| < 3,5). Une comparaison naïve, utilisée comme témoin,
+   est détectée (|t| > 2 000).
 
 ### Mettre à jour les vecteurs du NIST
 
@@ -103,13 +115,16 @@ Les vecteurs convertis sont dans `tests/vecteurs/nist.txt`. Pour les refaire :
   justes, pas que le code résiste aux attaques.
 - **Temps constant** : les calculs sur les secrets n'utilisent ni branchement
   ni division (réduction de Barrett, compression sans division, comparaison
-  et choix final sans `if`). Ce n'est vérifié que par lecture du code, pas
-  par un outil de mesure (dudect, ctgrind), et le compilateur peut en
-  théorie réintroduire des branchements.
-- **Effacement mémoire** : clés secrètes, clés partagées et états SHAKE sont
-  effacés ; les valeurs intermédiaires (polynômes secrets pendant le calcul)
-  ne le sont pas toutes.
-- **Performance** : environ 0,1 ms par opération pour ML-KEM-768, sans
-  optimisation (pas d'AVX2, pas de réduction de Montgomery). Les
-  bibliothèques optimisées sont nettement plus rapides.
+  et choix final sans `if`, masques protégés par une barrière contre
+  l'optimiseur). La mesure statistique ne détecte pas de fuite sur une
+  machine x86-64 ; elle ne couvre ni les autres processeurs ni les fuites
+  par le cache ou la consommation électrique.
+- **Effacement mémoire** : clés secrètes, clés partagées, états SHAKE et
+  valeurs intermédiaires secrètes (bruit, message, aléa) sont effacés. Les
+  copies faites par le compilateur lors des déplacements de valeurs ne sont
+  pas toutes maîtrisées.
+- **Performance** : de 0,04 à 0,14 ms par opération selon le jeu
+  (ML-KEM-768 : 0,06 ms en génération, 0,07 en encapsulation, 0,09 en
+  décapsulation), sans instructions vectorielles (AVX2). Les bibliothèques
+  qui les utilisent sont plus rapides.
 - Pas de `no_std` : la librairie utilise `Vec`.
