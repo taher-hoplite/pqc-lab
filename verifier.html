@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vérifier avec les vecteurs du NIST | PQC Lab</title>
+<meta name="description" content="Comment vérifier qu'une implémentation de ML-KEM calcule exactement ce que demande FIPS 203 : les vecteurs de test ACVP du NIST, leur contenu, leur lecture, et ce qu'ils ne prouvent pas.">
+<meta name="theme-color" content="#060b0e">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<script>(function(){var d=document.documentElement,t='dark';try{t=localStorage.getItem('pqc-theme')||'dark';}catch(e){}if(t==='light'||t==='dark')d.setAttribute('data-theme',t);})();</script>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="verif">
+<a class="skip" href="#main">Aller au contenu</a>
+<div id="site-header"></div>
+<div id="site-sheet"></div>
+
+<main id="main">
+<div class="wrap">
+  <header class="pagehead">
+    <div class="crumbs"><a href="index.html">Accueil</a> / <a href="crypto.html">Cryptographie</a> / Vérifier avec les vecteurs du NIST</div>
+    <h1>Vérifier avec les vecteurs du NIST</h1>
+    <p class="lead">Une implémentation de ML-KEM peut fonctionner parfaitement avec elle-même et rester incompatible avec toutes les autres. Pour savoir si elle calcule exactement ce que demande la norme, il faut la confronter aux résultats officiels, octet par octet.</p>
+    <div class="meta"><span class="rt" title="Temps de lecture"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.6V8l2.3 1.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>15 min</span></div>
+  </header>
+</div>
+
+<div class="wrap page has-toc">
+<aside class="toc" id="toc" aria-label="Sommaire"></aside>
+<article>
+<div id="toc-m"></div>
+
+<section>
+<h2 id="pourquoi" style="margin-top:28px">Pourquoi ses propres tests ne suffisent pas</h2>
+<p>Quand on écrit ML-KEM, le premier test qui vient à l'esprit est l'aller-retour : générer une paire de clés, encapsuler, décapsuler, et vérifier que les deux côtés obtiennent la même clé. Ce test est indispensable, mais il ne prouve presque rien sur la conformité.</p>
+<p>Prenons une erreur réaliste : inverser l'ordre de deux octets au moment de tirer la matrice publique. La génération de clés et l'encapsulation utilisent la même fonction fautive, les deux côtés calculent donc la même matrice, et l'aller-retour réussit. Le code est pourtant faux : ses clés publiques ne seront comprises par aucune autre implémentation, ni par un navigateur, ni par OpenSSL.</p>
+<p>Comparer avec une seconde implémentation, écrite par la même personne, ne règle pas tout non plus : une même erreur de lecture de la norme se retrouve dans les deux. La seule référence extérieure, c'est un jeu de résultats produits par quelqu'un d'autre à partir des mêmes entrées.</p>
+</section>
+
+<section>
+<h2 id="acvp">Les vecteurs ACVP</h2>
+<p>Le NIST publie ces résultats dans le cadre de son programme de validation des algorithmes, le <strong>CAVP</strong>. Les fichiers sont produits par le serveur ACVP (<em>Automated Cryptographic Validation Protocol</em>), dont le code et des jeux d'exemple sont publics sur le dépôt <a href="https://github.com/usnistgov/ACVP-Server" rel="noopener">usnistgov/ACVP-Server</a>.</p>
+<p>Pour ML-KEM, deux dossiers comptent : <code>ML-KEM-keyGen-FIPS203</code> pour la génération de clés et <code>ML-KEM-encapDecap-FIPS203</code> pour l'encapsulation et la décapsulation. Chacun contient trois fichiers JSON : les questions (<code>prompt.json</code>), les réponses attendues (<code>expectedResults.json</code>) et les deux réunis (<code>internalProjection.json</code>). C'est ce dernier qu'on utilise pour tester soi-même.</p>
+<p>Un cas de génération de clés ressemble à ceci, les valeurs hexadécimales étant raccourcies :</p>
+<div class="term" aria-label="Extrait d'un fichier ACVP">
+<div class="term-bar"><i></i><i></i><i></i><span>ML-KEM-keyGen-FIPS203/internalProjection.json</span></div>
+<pre>{
+  "tgId": 1, "testType": "AFT", "parameterSet": "ML-KEM-512",
+  "tests": [{
+    "tcId": 1,
+    "d":  "65C47C5081A78804…",   <span class="d">// graine de 32 octets</span>
+    "z":  "F79E9F443EA5C7A8…",   <span class="d">// graine de rejet, 32 octets</span>
+    "ek": "4D950824EA67CEF0…",   <span class="d">// clé publique attendue, 800 octets</span>
+    "dk": "DB4A3719106D2547…"    <span class="d">// clé secrète attendue, 1 632 octets</span>
+  }, …]
+}</pre>
+</div>
+<p>Tout l'intérêt tient dans les graines. ML-KEM est déterministe une fois l'aléa fixé : avec les mêmes d et z, toute implémentation correcte produit exactement les mêmes 800 octets de clé publique. C'est pourquoi la norme décrit des fonctions « internes » qui prennent l'aléa en argument, et c'est pourquoi la librairie les expose, en précisant qu'elles servent aux tests.</p>
+</section>
+
+<section>
+<h2 id="contenu">Ce que contiennent les fichiers</h2>
+<p>Les cas se rangent en deux familles. Les tests <strong>AFT</strong> (<em>Algorithm Functional Test</em>) donnent des entrées et le résultat attendu : on calcule, on compare. Les tests <strong>VAL</strong> (<em>Validation</em>) donnent un objet, parfois volontairement abîmé, et disent s'il doit être accepté.</p>
+<div class="tw"><table style="min-width:600px">
+<thead><tr><th>Fonction</th><th>Type</th><th>Entrées</th><th>Ce qu'on vérifie</th><th class="n">Cas</th></tr></thead>
+<tbody>
+<tr><td>Génération de clés</td><td>AFT</td><td>d, z</td><td>ek et dk identiques</td><td class="n">75</td></tr>
+<tr><td>Encapsulation</td><td>AFT</td><td>ek, m</td><td>chiffré et clé partagée identiques</td><td class="n">75</td></tr>
+<tr><td>Décapsulation</td><td>VAL</td><td>dk, c</td><td>clé partagée identique, chiffré valide ou trafiqué</td><td class="n">30</td></tr>
+<tr><td>Contrôle de clé publique</td><td>VAL</td><td>ek</td><td>refus des coefficients ≥ q</td><td class="n">30</td></tr>
+<tr><td>Contrôle de clé secrète</td><td>VAL</td><td>dk</td><td>refus d'une empreinte H(ek) modifiée</td><td class="n">30</td></tr>
+</tbody></table></div>
+<p>Chaque fonction est déclinée sur les trois jeux de paramètres, ML-KEM-512, 768 et 1024. Les tests VAL portent un champ <code>reason</code> qui dit ce qui a été modifié : « modified ciphertext », « modified H », « noisy linear system values too large ». Ils testent ce que l'aller-retour ne voit jamais, la réaction du code à une entrée hostile.</p>
+</section>
+
+<section>
+<h2 id="lecture">Lire les fichiers sans se tromper</h2>
+<p>Le format n'est pas documenté champ par champ dans les fichiers eux-mêmes, et une mauvaise lecture peut faire échouer un code juste, ou pire, réussir un code faux.</p>
+<p>Le cas s'est présenté ici. Les cas de décapsulation portent un champ <code>testPassed</code>. La première lecture, naturelle, était : « testPassed vaut faux quand la clé renvoyée ne doit pas être celle du fichier ». Le test a échoué dès le premier chiffré trafiqué, alors que la librairie renvoyait exactement la clé attendue. En lisant le champ <code>reason</code>, le sens est devenu clair : testPassed dit si le chiffré est valide. Pour un chiffré trafiqué, la clé du fichier est la clé de rejet implicite, et une implémentation correcte doit la renvoyer, sans erreur.</p>
+<div class="note retenir"><div class="nt">À retenir</div><p>Quand un vecteur officiel échoue, la faute peut être dans le code, dans la lecture du fichier ou dans le test lui-même. Avant de modifier l'implémentation, il faut comprendre exactement ce que le cas affirme.</p></div>
+<p>Pour garder le test simple, un petit script Python convertit les fichiers JSON en un texte d'une ligne par cas, que le test Rust lit sans bibliothèque d'analyse JSON :</p>
+<div class="term" aria-label="Format converti">
+<div class="term-bar"><i></i><i></i><i></i><span>tests/vecteurs/nist.txt</span></div>
+<pre><span class="d">keygen  &lt;jeu&gt; &lt;d&gt; &lt;z&gt; &lt;ek&gt; &lt;dk&gt;</span>
+<span class="d">encaps  &lt;jeu&gt; &lt;ek&gt; &lt;m&gt; &lt;c&gt; &lt;k&gt;</span>
+<span class="d">decaps  &lt;jeu&gt; &lt;valide&gt; &lt;dk&gt; &lt;c&gt; &lt;k&gt;</span>
+<span class="d">ekcheck &lt;jeu&gt; &lt;accepter&gt; &lt;ek&gt;</span>
+<span class="d">dkcheck &lt;jeu&gt; &lt;accepter&gt; &lt;dk&gt;</span></pre>
+</div>
+</section>
+
+<section>
+<h2 id="resultat">Le résultat</h2>
+<p>La librairie ml-kem-rs passe les 240 cas : les 75 générations de clés et les 75 encapsulations donnent les mêmes octets que le NIST, les 30 décapsulations renvoient la bonne clé, chiffrés trafiqués compris, et les 60 contrôles de clés acceptent et refusent exactement ce qu'il faut.</p>
+<div class="term" aria-label="Sortie du test">
+<div class="term-bar"><i></i><i></i><i></i><span>cargo test --release --test vecteurs_nist</span></div>
+<pre><span class="p">$</span> <span class="g">cargo test --release --test vecteurs_nist -- --nocapture</span>
+vecteurs du NIST : 75 génération, 75 encapsulation, 30 décapsulation,
+60 vérifications de clé, tous corrects
+test vecteurs_nist ... <span class="g">ok</span></pre>
+</div>
+<p>Les vecteurs convertis sont rangés dans le dépôt de la librairie : chaque modification du code les rejoue automatiquement avec le reste des tests. Une régression, même d'un seul bit, est visible tout de suite.</p>
+</section>
+
+<section>
+<h2 id="limites">Ce que les vecteurs ne prouvent pas</h2>
+<p>Passer les vecteurs du NIST prouve une chose précise : pour ces entrées, les sorties sont celles de la norme. Cela ne dit rien de la manière dont elles ont été obtenues.</p>
+<ul>
+<li><strong>Les fuites par canaux auxiliaires.</strong> Un code qui divise par un secret ou qui branche sur une comparaison donne les bons résultats, et laisse pourtant fuir la clé par le temps de calcul. Les vecteurs ne mesurent pas le temps.</li>
+<li><strong>L'aléa.</strong> Les tests fixent l'aléa. Un générateur défaillant en usage réel passerait inaperçu.</li>
+<li><strong>La gestion de la mémoire.</strong> Rien ne vérifie que les secrets sont effacés après usage.</li>
+<li><strong>Les entrées non prévues.</strong> 240 cas couvrent les chemins principaux, pas toutes les tailles ou combinaisons anormales qu'un attaquant peut essayer.</li>
+</ul>
+<p>C'est pour cela qu'une validation CAVP officielle, obtenue en passant ces mêmes tests par l'intermédiaire d'un laboratoire accrédité, n'est qu'une étape. Une certification de sécurité, comme la CSPN de l'ANSSI ou FIPS 140-3 pour un module complet, examine en plus le code, les fuites et l'usage. Une librairie qui passe les vecteurs est juste ; il reste à montrer qu'elle est sûre.</p>
+</section>
+
+</article>
+</div>
+</main>
+
+<div id="site-footer"></div>
+<nav id="site-tabbar"></nav>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -128,7 +128,7 @@ for i in 0..32 {
 <p>La vérification s'est faite en trois couches.</p>
 <p>D'abord, chaque brique est testée seule : l'arithmétique modulo q sur toutes les valeurs possibles, SHA-3 contre les valeurs publiées, la NTT contre la multiplication à la main, la compression contre sa définition exacte.</p>
 <p>Ensuite, une seconde implémentation, en Python, recopiée ligne à ligne des algorithmes de la norme et utilisant le SHA-3 de la bibliothèque standard, doit produire exactement les mêmes clés, chiffrés et clés partagées. Ce contrôle a une limite : les deux versions ont le même auteur, et une même erreur de lecture de la norme passerait dans les deux.</p>
-<p>Enfin, les <strong>vecteurs de test officiels du NIST</strong> lèvent ce doute. Ce sont 240 cas publiés par le programme de validation ACVP : graines d'entrée et résultats attendus, octet par octet. La librairie les passe tous, sur les trois jeux de paramètres, y compris les chiffrés trafiqués et les clés mal formées.</p>
+<p>Enfin, les <a href="verifier.html">vecteurs de test officiels du NIST</a> lèvent ce doute. Ce sont 240 cas publiés par le programme de validation ACVP : graines d'entrée et résultats attendus, octet par octet. La librairie les passe tous, sur les trois jeux de paramètres, y compris les chiffrés trafiqués et les clés mal formées.</p>
 <div class="tw"><table style="min-width:520px">
 <thead><tr><th>Jeu</th><th class="n">Clé publique</th><th class="n">Chiffré</th><th class="n">Génération</th><th class="n">Encapsulation</th><th class="n">Décapsulation</th></tr></thead>
 <tbody>

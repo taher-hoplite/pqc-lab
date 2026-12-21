@@ -14,6 +14,7 @@
     { id: 'comp',   sec: 'crypto', href: 'comprendre.html',    label: 'Comprendre la PQC', sub: 'LWE, hybride, temps de calcul, chronologie' },
     { id: 'mlkem',  sec: 'crypto', href: 'ml-kem.html',        label: 'ML-KEM expliqué', sub: 'L’échange de clés, étape par étape' },
     { id: 'impl',   sec: 'crypto', href: 'implementer.html',   label: 'Implémenter ML-KEM', sub: 'La norme FIPS 203 traduite en Rust' },
+    { id: 'verif',  sec: 'crypto', href: 'verifier.html',      label: 'Vérifier avec les vecteurs du NIST', sub: 'Les 240 cas ACVP de FIPS 203' },
     { id: 'otspec', sec: 'ot',     href: 'specialite-ot.html', label: 'Spécialité OT', sub: 'Entrée de la spécialité OT et IoT' },
     { id: 'iot',    sec: 'ot',     href: 'iot.html',           label: 'Objets contraints', sub: 'Objets contraints : tailles, radio, énergie' },
     { id: 'ot',     sec: 'ot',     href: 'ot-it.html',         label: 'OT vs IT',       sub: 'Durée de vie, protocoles, Purdue' },
@@ -200,7 +201,7 @@
 
   /* Barre secondaire : les pages de l'univers courant (uniquement s'il en a plusieurs). */
   /* ---------- Colonne latérale : arbre du site, « vous êtes ici » ---------- */
-  var SOON = [['Vérifier avec les vecteurs du NIST']];
+  var SOON = [];
   function buildRail() {
     if (!curPage || curSec === 'home') return;
     var pg = document.querySelector('.page'); if (!pg) return;
