@@ -5,23 +5,35 @@
 //!
 //! Pourquoi 3329 ?
 //! - c'est un nombre premier : chaque nombre non nul a un inverse ;
-//! - 3329 = 13 × 256 + 1 : c'est ce qui permettra plus tard la multiplication
-//!   rapide des polynômes (la NTT).
+//! - 3329 = 13 × 256 + 1 : c'est ce qui permet la multiplication rapide des
+//!   polynômes (la NTT, voir `ntt.rs`).
 //!
-//! Version simple : la multiplication utilise `%`. Une étape suivante la
-//! remplacera par un calcul en temps constant.
+//! Aucune opération ici ne contient de `if` ni de division dépendant des
+//! valeurs : le temps de calcul ne dépend pas des nombres manipulés.
 
 /// Le module de ML-KEM.
 pub const Q: u16 = 3329;
 
+/// floor(2^32 / q), pour la réduction de Barrett.
+const BARRETT: u64 = (1u64 << 32) / Q as u64;
+
 /// Un élément de Z_q, toujours rangé entre 0 et 3328.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub struct Fq(u16);
 
 impl Fq {
-    /// Construit un élément à partir de n'importe quel entier positif.
+    pub const ZERO: Fq = Fq(0);
+
+    /// Construit un élément à partir d'un entier x < q² (cas de tous les
+    /// appels de la librairie). En temps constant.
     pub fn new(x: u32) -> Self {
-        Fq((x % Q as u32) as u16)
+        debug_assert!(x < (Q as u32) * (Q as u32));
+        Fq(barrett(x))
+    }
+
+    /// Construit un élément à partir d'une valeur déjà réduite (< q).
+    pub(crate) const fn from_reduced(x: u16) -> Self {
+        Fq(x)
     }
 
     /// La valeur, entre 0 et 3328.
@@ -29,27 +41,37 @@ impl Fq {
         self.0
     }
 
-    /// Ramène x de [0, 2q[ vers [0, q[ sans `if` : on retire q, et si le
-    /// résultat est passé sous zéro, on rajoute q à l'aide d'un masque.
-    fn reduce_once(x: u16) -> u16 {
-        let y = x.wrapping_sub(Q);
-        // mask vaut 0xFFFF si y est « négatif » (bit de poids fort à 1), 0 sinon.
-        let mask = 0u16.wrapping_sub(y >> 15);
-        y.wrapping_add(Q & mask)
-    }
-
     pub fn add(self, other: Fq) -> Fq {
-        Fq(Self::reduce_once(self.0 + other.0))
+        Fq(reduce_once(self.0 + other.0))
     }
 
     pub fn sub(self, other: Fq) -> Fq {
         // a - b + q est dans [1, 2q[ : jamais négatif.
-        Fq(Self::reduce_once(self.0 + Q - other.0))
+        Fq(reduce_once(self.0 + Q - other.0))
     }
 
     pub fn mul(self, other: Fq) -> Fq {
-        Fq::new(self.0 as u32 * other.0 as u32)
+        Fq(barrett(self.0 as u32 * other.0 as u32))
     }
+}
+
+/// Ramène x de [0, 2q[ vers [0, q[ sans `if` : on retire q, et si le
+/// résultat est passé sous zéro, on rajoute q à l'aide d'un masque.
+fn reduce_once(x: u16) -> u16 {
+    let y = x.wrapping_sub(Q);
+    // mask vaut 0xFFFF si y est « négatif » (bit de poids fort à 1), 0 sinon.
+    let mask = 0u16.wrapping_sub(y >> 15);
+    y.wrapping_add(Q & mask)
+}
+
+/// Réduction de Barrett : calcule x mod q pour x < q² sans division.
+///
+/// Idée : x / q ≈ x × (2^32 / q) / 2^32. On précalcule 2^32 / q une fois pour
+/// toutes ; il ne reste qu'une multiplication et un décalage. L'estimation du
+/// quotient peut être trop petite de 1, d'où le `reduce_once` final.
+fn barrett(x: u32) -> u16 {
+    let t = ((x as u64 * BARRETT) >> 32) as u32;
+    reduce_once((x - t * Q as u32) as u16)
 }
 
 #[cfg(test)]
@@ -65,7 +87,15 @@ mod tests {
         assert_eq!(Fq::new(2).mul(Fq::new(1665)).value(), 1); // 1665 est l'inverse de 2
     }
 
-    /// Compare add et sub au calcul direct, pour toutes les paires (11 millions).
+    /// Barrett donne exactement x mod q pour tout x < q² (11 millions de cas).
+    #[test]
+    fn barrett_exhaustif() {
+        for x in 0..(Q as u32) * (Q as u32) {
+            assert_eq!(barrett(x) as u32, x % Q as u32, "x = {x}");
+        }
+    }
+
+    /// Compare add et sub au calcul direct, pour toutes les paires.
     #[test]
     fn add_sub_exhaustif() {
         let q = Q as i32;
