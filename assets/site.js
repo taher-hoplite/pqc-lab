@@ -1,4 +1,4 @@
-/* PQC Lab : comportement partagé (en-tête, thème, niveaux de lecture, sommaire, glossaire, onglets). */
+/* PQC Lab : comportement partagé (en-tête, thème, sommaire, glossaire, onglets). */
 (function () {
   'use strict';
   var root = document.documentElement;
@@ -82,7 +82,7 @@
   function levelNow() { return body.getAttribute('data-level') || '2'; }
   function setLevel(l) { body.setAttribute('data-level', l); save('pqc-level', l); paintControls(); buildToc(); }
   var savedLevel = load('pqc-level');
-  body.setAttribute('data-level', savedLevel === '1' || savedLevel === '3' ? savedLevel : '2');
+  body.setAttribute('data-level', '3'); /* tout le contenu est affiché */
 
   /* ---------- Mouvement : menus qui naissent de leur bouton, repère qui glisse ---------- */
   var EASE = 'cubic-bezier(.2,.7,.2,1)';
@@ -165,9 +165,8 @@
         '<div class="panel" id="panel-display" role="dialog" aria-label="Réglages d’affichage">' +
         '<div class="grp"><h4>Thème</h4><div class="seg" data-seg="theme">' +
         '<button type="button" data-v="auto">Auto</button><button type="button" data-v="light">Clair</button><button type="button" data-v="dark">Sombre</button></div></div>' +
-        '<div class="grp"><h4>Niveau de lecture</h4><div class="seg" data-seg="level">' +
-        '<button type="button" data-v="1">Essentiel</button><button type="button" data-v="2">Approfondi</button><button type="button" data-v="3">Expert</button></div>' +
-        '<p>Essentiel : l’idée et les chiffres clés. Approfondi : le mécanisme. Expert : détails d’implémentation et limites des sources.</p></div>' +
+
+
         '<div class="grp"><h4>Hors ligne</h4><p id="offline-state" style="margin-top:0">Vérification…</p></div>' +
         '</div>';
     }
@@ -192,7 +191,7 @@
       ft.className = 'ftr';
       ft.innerHTML = '<div class="ftr-in"><div><strong style="color:var(--fg);font-family:var(--mono)">PQC·LAB</strong><p style="margin:8px 0 0;max-width:46ch">' +
         'Documentation technique sur la cryptographie post-quantique, de l’algorithme jusqu’aux objets connectés et aux systèmes industriels. ' +
-        'Site indépendant et non officiel ; chaque chiffre cité est sourcé.</p>' +
+        'Site indépendant et non officiel.</p>' +
         '<a class="vault" href="espace.html" aria-label="Espace privé" rel="nofollow">◇</a></div>' +
         '<div><h5>Univers</h5>' + SECTIONS.slice(1).map(function (x) { return '<a href="' + x.href + '">' + x.label + '</a>'; }).join('') + '</div>' +
         '<div><h5>Aussi</h5><a href="glossaire.html">Glossaire</a><a href="https://github.com/taher-hoplite/pqc-lab">Code source</a></div></div>';
