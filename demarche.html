@@ -113,7 +113,7 @@ let cle_alice = dk.decapsulate(&amp;chiffre)?;</pre>
 <tr><td>Décapsulation</td><td>Clé privée et chiffré, parfois modifié</td><td>Clé partagée identique, y compris la clé de rejet</td><td class="n">30</td></tr>
 <tr><td>Contrôle des clés</td><td>Clés publiques et privées, parfois altérées</td><td>Acceptation ou refus conforme</td><td class="n">60</td></tr>
 </tbody></table></div>
-<p>Le principe repose sur le <abbr class="g" data-g="determinisme">déterminisme</abbr> : une fois l'aléa fixé, ML-KEM produit toujours le même résultat. Une implémentation correcte doit donc retrouver exactement les 800 à 1 568 octets de chaque clé publique attendue. Un seul bit différent suffit à faire échouer le cas. La librairie passe les 240 cas.</p>
+<p>Le principe repose sur le <abbr class="g" data-g="determinisme">déterminisme</abbr> : une fois <abbr class="g" data-g="aleafixe">l'aléa fixé</abbr>, ML-KEM produit toujours le même résultat. Une implémentation correcte doit donc retrouver exactement les 800 à 1 568 octets de chaque clé publique attendue. Un seul bit différent suffit à faire échouer le cas. La librairie passe les 240 cas.</p>
 <p>La lecture et l'interprétation de ces fichiers sont détaillées dans la page <a href="verifier.html">Vérifier avec les vecteurs du NIST</a>.</p>
 <h3>Au-delà de la conformité</h3>
 <p>Les vecteurs prouvent que les résultats sont justes, pas que le code est sûr. Deux vérifications complémentaires ont été menées. Des tests de robustesse soumettent la librairie à des entrées invalides ou aléatoires, qu'elle doit refuser sans erreur fatale. Une mesure statistique du temps d'exécution, sur le principe de l'outil dudect, vérifie que la durée des calculs ne dépend pas des secrets.</p>

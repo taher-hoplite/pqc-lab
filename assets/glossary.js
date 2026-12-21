@@ -16,6 +16,7 @@ window.PQC_GLOSSARY = {
   lwe:["Learning With Errors","Problème difficile sur lequel reposent ML-KEM et ML-DSA : retrouver un secret à partir d'équations linéaires bruitées."],
   lms:["LMS / HSS","Signatures à base de hash avec état, standardisées par le NIST (SP 800-208). Utilisées pour la signature de firmware."],
   xmss:["XMSS","Signature à base de hash avec état (RFC 8391, SP 800-208). Chaque clé à usage unique ne doit jamais être réutilisée."],
+  aleafixe:["Aléa fixé","ML-KEM a besoin d'octets tirés au hasard : 64 pour générer une paire de clés, 32 pour encapsuler. La librairie les demande normalement au système d'exploitation, et chaque exécution donne alors un résultat différent. Pour les tests, ces octets sont imposés : chaque cas du NIST fournit les octets à utiliser et le résultat qu'ils doivent produire."],
   determinisme:["Déterminisme","Avec les mêmes entrées, on obtient toujours exactement le même résultat, comme une fonction en mathématiques."],
   hybride:["Hybridation","Combiner un algorithme classique et un algorithme post-quantique pour que la sécurité tienne si l'un des deux est cassé."],
   cbom:["Cryptographic Bill of Materials","Inventaire structuré des actifs cryptographiques d'un système (algorithmes, clés, certificats, bibliothèques)."],
