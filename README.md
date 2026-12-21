@@ -6,7 +6,7 @@
 
 <p align="center">
   Documentation technique sur la cryptographie post-quantique,<br>
-  de la norme du NIST à son implémentation, avec un regard sur les systèmes industriels.
+  de la norme du NIST à son implémentation.
 </p>
 
 <p align="center">
@@ -28,12 +28,10 @@ Le dépôt réunit deux éléments :
 
 | | |
 |---|---|
-| **Le site** | Pages statiques sur la menace quantique, le fonctionnement de ML-KEM, sa mise en œuvre et les contraintes propres aux objets connectés et aux systèmes industriels. Chaque chiffre cité est sourcé. |
+| **Le site** | Pages statiques sur la menace quantique, le fonctionnement de ML-KEM et sa mise en œuvre. Chaque chiffre cité est sourcé. |
 | **[ml-kem-rs](ml-kem-rs/)** | Implémentation complète de ML-KEM (FIPS 203) en Rust, écrite à partir de la norme, sans aucune dépendance externe, validée sur les 240 vecteurs officiels du NIST. |
 
 ## Le site
-
-**Cryptographie**
 
 | Page | Sujet |
 |---|---|
@@ -43,18 +41,6 @@ Le dépôt réunit deux éléments :
 | [Implémenter ML-KEM](implementer.html) | La norme FIPS 203 traduite en Rust, étape par étape |
 | [Vérifier avec les vecteurs du NIST](verifier.html) | Les 240 cas ACVP et leur interprétation |
 | [Glossaire](glossaire.html) | Les termes techniques du site, par thème ou de A à Z |
-
-**Spécialité OT et IoT**
-
-| Page | Sujet |
-|---|---|
-| [Objets contraints](iot.html) | Tailles des clés, liens radio, performances sur Cortex-M4, protocoles légers |
-| [OT vs IT](ot-it.html) | Modèle de Purdue, protocoles industriels, inégalité de Mosca |
-| [IEC 62443](iec62443.html) | La série de normes, partie par partie |
-| [Inventaire cryptographique](inventaire.html) | Recenser les usages cryptographiques (CBOM) |
-| [Firmware](firmware.html) | Démarrage sécurisé, signatures à état, mise à jour |
-
-**Autres** : [ECW 2026](ecw.html) (programme du workshop post-quantique de l'European Cyber Week) et [Réviser](reviser.html) (fiches mémo et valeurs de référence).
 
 ## La librairie ml-kem-rs
 
