@@ -698,11 +698,9 @@ a.s:hover,a.s:focus-visible,a.s.on{background-size:100% 100%;text-decoration-sty
 .stip.above .cr{bottom:-5px;border-right-width:1px;border-bottom-width:1px}
 @media (prefers-reduced-motion:reduce){a.s,.stip{transition:none!important}}
 
-/* Jauge de lecture par section, dans le sommaire */
-.toc a{position:relative}
-.toc a::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:2px;border-radius:1px;opacity:0;
-  background:linear-gradient(var(--accent),var(--accent)) 0 0/calc(var(--p,0) * 100%) 100% no-repeat,var(--line);
-  transition:opacity .25s}
-.rl .toc a::after{left:8px;right:8px}
-.toc a.en-cours::after{opacity:1}
-.toc a.lu::after{opacity:.45}
+/* Barre de lecture segmentée, une section par segment */
+.pseg{position:fixed;left:0;right:0;top:0;z-index:49;display:flex;gap:4px;height:3px;pointer-events:none}
+.pseg span{flex:1;background:linear-gradient(var(--accent),var(--accent)) 0 0/calc(var(--p,0) * 100%) 100% no-repeat,color-mix(in srgb,var(--fg) 14%,transparent);border-radius:2px}
+.pseg span.on{box-shadow:var(--glow)}
+body.has-pseg .progress{display:none}
+@media print{.pseg{display:none}}

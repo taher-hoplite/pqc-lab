@@ -343,22 +343,26 @@
     gauges(side, hs);
   }
 
-  /* Jauge de lecture par section : sous chaque entrée du sommaire, un trait
-     qui se remplit à mesure que la section défile sous la ligne de lecture
-     (30 % de la hauteur de l'écran). */
+  /* Barre de lecture segmentée : en haut de l'écran, un segment par section,
+     rempli à mesure que la section défile sous la ligne de lecture (30 %). */
   var gaugeOn = false;
   function gauges(side, hs) {
-    if (!side || !hs.length) return;
-    var art = document.querySelector('article');
+    var old = document.querySelector('.pseg'); if (old) old.remove();
+    document.body.classList.remove('has-pseg');
+    if (hs.length < 2) { window.PQC_gauges = null; return; }
+    var art = document.querySelector('article'), bar = document.createElement('div');
+    bar.className = 'pseg'; bar.setAttribute('aria-hidden', 'true');
+    var segs = hs.map(function () { var sp = document.createElement('span'); bar.appendChild(sp); return sp; });
+    document.body.appendChild(bar); document.body.classList.add('has-pseg');
     function update() {
+      var hd = document.querySelector('.hdr'); bar.style.top = (hd && getComputedStyle(hd).display !== 'none' ? Math.max(0, hd.getBoundingClientRect().bottom) : 0) + 'px';
       var line = window.innerHeight * 0.3, end = art.getBoundingClientRect().bottom;
+      var atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
       hs.forEach(function (h, i) {
-        var a = side.querySelector('a[href="#' + h.id + '"]'); if (!a) return;
         var top = h.getBoundingClientRect().top, bottom = i + 1 < hs.length ? hs[i + 1].getBoundingClientRect().top : end;
-        var p = Math.max(0, Math.min(1, (line - top) / Math.max(1, bottom - top)));
-        a.style.setProperty('--p', p.toFixed(3));
-        a.classList.toggle('lu', p >= 1);
-        a.classList.toggle('en-cours', p > 0 && p < 1);
+        var p = atEnd ? 1 : Math.max(0, Math.min(1, (line - top) / Math.max(1, bottom - top)));
+        segs[i].style.setProperty('--p', p.toFixed(3));
+        segs[i].classList.toggle('on', p > 0 && p < 1);
       });
     }
     window.PQC_gauges = update;
