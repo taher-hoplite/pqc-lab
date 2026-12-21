@@ -104,9 +104,9 @@ let cle_alice = dk.decapsulate(&amp;chiffre)?;</pre>
 <h3>Seconde implémentation</h3>
 <p>Une seconde version de ML-KEM a été écrite en Python, de la façon la plus littérale possible, puis comparée à la librairie sur 24 cas : les deux produisent les mêmes octets. Ce contrôle a une limite : une même erreur de lecture de la norme se retrouverait dans les deux versions.</p>
 <h3>Vecteurs officiels du NIST : les 240 cas</h3>
-<p>Le dernier niveau lève cette limite, car les résultats attendus ont été produits par le NIST et non par l'auteur du code. Les fichiers proviennent du programme de validation des algorithmes du NIST (ACVP, <em>Automated Cryptographic Validation Protocol</em>). Ils contiennent 240 cas, répartis sur les trois niveaux de sécurité :</p>
+<p>Le dernier niveau lève cette limite, car les résultats attendus ont été produits par le NIST et non par l'auteur du code. Les fichiers proviennent du programme de validation des algorithmes du NIST (ACVP, <em>Automated Cryptographic Validation Protocol</em>). Ils contiennent 240 cas, répartis en quatre types d'opérations. Chaque type est testé sur les trois niveaux de sécurité (ML-KEM-512, 768 et 1024) ; le nombre de cas indiqué est le total des trois niveaux :</p>
 <div class="tw"><table style="min-width:560px">
-<thead><tr><th>Opération testée</th><th>Ce que fournit le cas</th><th>Ce qui est vérifié</th><th class="n">Cas</th></tr></thead>
+<thead><tr><th>Opération testée</th><th>Ce que fournit le cas</th><th>Ce qui est vérifié</th><th class="n">Cas (3 niveaux)</th></tr></thead>
 <tbody>
 <tr><td>Génération de clés</td><td>Graines aléatoires fixées</td><td>Clés publique et privée identiques au NIST, octet par octet</td><td class="n">75</td></tr>
 <tr><td>Encapsulation</td><td>Clé publique et aléa fixés</td><td>Chiffré et clé partagée identiques</td><td class="n">75</td></tr>
