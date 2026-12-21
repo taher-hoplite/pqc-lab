@@ -1,14 +1,4 @@
-pub fn add(left: u64, right: u64) -> u64 {
-    left + right
-}
+//! ML-KEM (FIPS 203), écrit pas à pas pour apprendre.
+//! Code d'apprentissage : ne pas utiliser pour protéger de vraies données.
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn it_works() {
-        let result = add(2, 2);
-        assert_eq!(result, 4);
-    }
-}
+pub mod field;
