@@ -28,28 +28,30 @@ Le dépôt réunit deux éléments :
 | | |
 |---|---|
 | **Le site** | Pages statiques sur la menace quantique, le fonctionnement de ML-KEM et sa mise en œuvre. Chaque chiffre cité est sourcé. |
-| **[ml-kem-rs](ml-kem-rs/)** | Implémentation complète de ML-KEM (FIPS 203) en Rust, écrite à partir de la norme, sans aucune dépendance externe, validée sur les 240 vecteurs officiels du NIST. |
+| **[ml-kem-rs](ml-kem-rs/)** | Implémentation complète de ML-KEM (FIPS 203) en Rust, écrite à partir de la norme, sans aucune dépendance externe, validée sur les 240 cas de test officiels du NIST. |
 
 ## Le site
 
 | Page | Sujet |
 |---|---|
-| [Comprendre la PQC](comprendre.html) | Algorithmes de Shor et Grover, problème LWE, hybridation, calendrier des standards |
-| [ML-KEM expliqué](ml-kem.html) | Fonctionnement d'un KEM, problème Module-LWE, démonstration, déploiements actuels |
-| [De la norme à la librairie](demarche.html) | Démarche suivie pour développer ml-kem-rs, choix de conception, domaine d'emploi |
-| [Implémenter ML-KEM](implementer.html) | La norme FIPS 203 traduite en Rust, étape par étape |
-| [Vérifier avec les vecteurs du NIST](verifier.html) | Les 240 cas ACVP et leur interprétation |
-| [Glossaire](glossaire.html) | Les termes techniques du site, par thème ou de A à Z |
+| [Comprendre la cryptographie post-quantique](https://taher-hoplite.github.io/pqc-lab/comprendre.html) | Menace de l'ordinateur quantique (algorithmes de Shor et Grover), nouveaux problèmes mathématiques, calendrier des standards |
+| [ML-KEM expliqué](https://taher-hoplite.github.io/pqc-lab/ml-kem.html) | Fonctionnement de l'échange de clés, problème mathématique sous-jacent, déploiements actuels |
+| [De la norme à la librairie](https://taher-hoplite.github.io/pqc-lab/demarche.html) | Démarche suivie pour développer ml-kem-rs, choix de conception, domaine d'emploi |
+| [Implémenter ML-KEM](https://taher-hoplite.github.io/pqc-lab/implementer.html) | La norme FIPS 203 traduite en Rust, étape par étape |
+| [Vérifier avec les vecteurs du NIST](https://taher-hoplite.github.io/pqc-lab/verifier.html) | Les 240 cas de test officiels et leur interprétation |
+| [Glossaire](https://taher-hoplite.github.io/pqc-lab/glossaire.html) | Les termes techniques du site, par thème ou de A à Z |
 
 ## La librairie ml-kem-rs
 
 ```rust
 use ml_kem_rs::{generate, ML_KEM_768};
 
-let (ek, dk) = generate(ML_KEM_768);          // Alice : paire de clés
-let (cle_bob, chiffre) = ek.encapsulate();     // Bob : clé partagée + chiffré
-let cle_alice = dk.decapsulate(&chiffre)?;     // Alice : même clé partagée
+let (ek, dk) = generate(ML_KEM_768);          // Alice crée sa clé publique ek et sa clé privée dk
+let (cle_bob, chiffre) = ek.encapsulate();     // Bob tire une clé secrète et l'envoie, protégée, à Alice
+let cle_alice = dk.decapsulate(&chiffre)?;     // Alice retrouve la même clé avec dk
 ```
+
+Temps moyen par opération (compilation optimisée) :
 
 | | ML-KEM-512 | ML-KEM-768 | ML-KEM-1024 |
 |---|---|---|---|
@@ -57,7 +59,14 @@ let cle_alice = dk.decapsulate(&chiffre)?;     // Alice : même clé partagée
 | Encapsulation | 0,05 ms | 0,07 ms | 0,10 ms |
 | Décapsulation | 0,06 ms | 0,09 ms | 0,14 ms |
 
-Conformité vérifiée sur les vecteurs ACVP du NIST, absence de fuite temporelle mesurée par test statistique (méthode dudect), effacement des secrets en mémoire. Non auditée : usage réservé aux prototypes, tests d'interopérabilité et à la formation. Détails dans le [README de la librairie](ml-kem-rs/README.md).
+- Conformité vérifiée sur les 240 cas de test officiels du NIST.
+- Temps de calcul indépendant des secrets, contrôlé par mesure statistique.
+- Effacement des secrets en mémoire après usage.
+- Non auditée : réservée aux prototypes, aux tests d'interopérabilité et à la formation.
+
+Détails dans le [README de la librairie](ml-kem-rs/README.md).
+
+Pour lancer les tests :
 
 ```sh
 cd ml-kem-rs
@@ -67,8 +76,7 @@ cargo test --release
 ## Conception du site
 
 - HTML, CSS et JavaScript, sans framework ni dépendance externe.
-- Utilisable hors ligne après une première visite, installable sur l'écran d'accueil (`sw.js`, `manifest.webmanifest`).
-- Thèmes clair et sombre, trois niveaux de lecture, sources consultables au survol.
+- Thèmes clair et sombre, trois niveaux de lecture, sources et définitions affichées au survol.
 - Publication : GitHub Pages, branche `main`, dossier racine.
 
 Pour le consulter en local :
