@@ -44,7 +44,7 @@
 <section>
 <h2 id="librairie">Librairie et programme</h2>
 <p>Le résultat du travail est une <strong>librairie</strong>, et non un programme. Un programme se lance et produit un résultat ; une librairie est un ensemble de fonctions destinées à être appelées par d'autres programmes : un serveur, un client VPN, le micrologiciel d'un équipement industriel. ML-KEM n'a pas d'usage isolé : il fournit une clé partagée à un protocole qui l'utilise ensuite.</p>
-<p>La librairie ml-kem-rs expose trois opérations, déclinées pour les trois niveaux de sécurité de la norme (ML-KEM-512, 768 et 1024) :</p>
+<p>La librairie ml-kem-rs expose trois opérations, déclinées pour les trois niveaux de sécurité de la norme (ML-KEM-512, 768 et 1024). L'exemple suivant montre comment un programme les appelle pour qu'Alice et Bob, deux machines qui communiquent sur un réseau public, obtiennent la même clé secrète :</p>
 <div class="term" aria-label="Exemple d'utilisation de la librairie">
 <div class="term-bar"><i></i><i></i><i></i><span>exemple d'utilisation</span></div>
 <pre><span class="d">// Alice génère une paire de clés et publie la clé publique ek.</span>
@@ -54,6 +54,14 @@ let (cle_bob, chiffre) = ek.encapsulate();
 <span class="d">// Alice retrouve la même clé partagée avec sa clé privée dk.</span>
 let cle_alice = dk.decapsulate(&amp;chiffre)?;</pre>
 </div>
+<div class="tw"><table style="min-width:600px">
+<thead><tr><th>Ligne</th><th>Qui</th><th>Ce qui se passe</th><th>Transmis</th></tr></thead>
+<tbody>
+<tr><td style="white-space:nowrap"><code>generate</code></td><td style="white-space:nowrap">Alice</td><td>Création d'une paire de clés : la clé publique <code>ek</code> (<em>encapsulation key</em>) et la clé privée <code>dk</code> (<em>decapsulation key</em>), qu'Alice garde secrète.</td><td style="white-space:nowrap"><code>ek</code>, 1 184 octets</td></tr>
+<tr><td style="white-space:nowrap"><code>encapsulate</code></td><td style="white-space:nowrap">Bob</td><td>À partir de <code>ek</code>, Bob tire au hasard une clé secrète de 32 octets (<code>cle_bob</code>) et produit un chiffré qui la contient sous forme protégée.</td><td style="white-space:nowrap"><code>chiffre</code>, 1 088 octets</td></tr>
+<tr><td style="white-space:nowrap"><code>decapsulate</code></td><td style="white-space:nowrap">Alice</td><td>Avec sa clé privée <code>dk</code>, Alice extrait du chiffré la même clé de 32 octets (<code>cle_alice</code>). Le <code>?</code> final transmet une erreur au programme si le chiffré ne correspond pas au niveau de sécurité de la clé (un chiffré modifié, lui, ne provoque pas d'erreur : il est traité par le rejet implicite).</td><td>Rien</td></tr>
+</tbody><caption>Tailles pour ML-KEM-768.</caption></table></div>
+<p>À l'issue de l'échange, <code>cle_alice</code> et <code>cle_bob</code> sont identiques, alors que la clé elle-même n'a jamais circulé. Un attaquant qui a observé <code>ek</code> et le chiffré ne peut pas la reconstituer sans <code>dk</code>. Les deux machines utilisent ensuite cette clé commune pour chiffrer leurs échanges, par exemple avec AES.</p>
 <p>Autour de ces trois opérations, la librairie assure ce que la norme impose sans le détailler en pseudo-code : contrôle des clés reçues (une clé publique mal formée est refusée), rejet implicite des chiffrés modifiés, obtention de l'aléa auprès du système d'exploitation et effacement des secrets en mémoire après usage.</p>
 </section>
 
@@ -110,11 +118,39 @@ let cle_alice = dk.decapsulate(&amp;chiffre)?;</pre>
 </section>
 
 <section>
-<h2 id="limites">Limites et suites possibles</h2>
-<p>La librairie réalise l'intégralité de ce que décrit FIPS 203 et en démontre la conformité. Elle n'a toutefois fait l'objet d'aucun audit externe ni d'aucune certification (CSPN de l'ANSSI, FIPS 140-3), démarches qui supposent l'intervention d'un laboratoire agréé. Elle ne doit pas, en l'état, protéger des données réelles.</p>
-<p>Plusieurs évolutions la rapprocheraient d'un usage en production :</p>
+<h2 id="emploi">Domaine d'emploi</h2>
+<p>Une librairie cryptographique doit indiquer explicitement dans quels contextes elle peut être utilisée. Trois critères le déterminent : son statut de sécurité, les plateformes prises en charge et les langages qui peuvent l'appeler.</p>
+<div class="tw"><table style="min-width:600px">
+<thead><tr><th>Critère</th><th>Situation de ml-kem-rs</th></tr></thead>
+<tbody>
+<tr><td>Statut de sécurité</td><td>Conforme à FIPS 203 (240 vecteurs du NIST), non audité, non certifié.</td></tr>
+<tr><td>Plateformes</td><td>Windows, Linux et macOS : un système d'exploitation est nécessaire pour la mémoire et pour l'aléa.</td></tr>
+<tr><td>Langages</td><td>Rust uniquement ; aucune interface d'appel pour le C, Python ou Java.</td></tr>
+<tr><td>Fonction</td><td>Établissement de clé seul ; le chiffrement des échanges relève d'un protocole (TLS, VPN) qui intègre ML-KEM.</td></tr>
+</tbody></table></div>
+<h3>Usages possibles</h3>
 <ul>
-<li><strong>Fonctionnement sans système d'exploitation</strong> (<em>no_std</em>), pour un usage sur microcontrôleur.</li>
+<li>Prototypes, démonstrations et preuves de concept.</li>
+<li>Tests d'interopérabilité : vérification qu'un équipement ou un logiciel tiers produit des résultats ML-KEM conformes.</li>
+<li>Référence pour l'évaluation ou l'audit d'autres implémentations.</li>
+<li>Formation, recherche et mesures de performances.</li>
+</ul>
+<h3>Usages exclus</h3>
+<ul>
+<li>Protection de données réelles, en l'absence d'audit.</li>
+<li>Marchés soumis à certification (administration, défense, secteurs bancaire et de santé), qui exigent une qualification CSPN ou une validation FIPS 140-3.</li>
+<li>Microcontrôleurs et automates sans système d'exploitation.</li>
+<li>Applications web exécutées dans le navigateur (WebAssembly), faute de source d'aléa prise en charge.</li>
+<li>Applications écrites dans un autre langage que Rust, faute d'interface d'appel.</li>
+</ul>
+</section>
+
+<section>
+<h2 id="limites">Limites et suites possibles</h2>
+<p>L'audit externe et la certification (CSPN de l'ANSSI, FIPS 140-3) supposent l'intervention d'un laboratoire agréé. Plusieurs évolutions techniques élargiraient en revanche le domaine d'emploi :</p>
+<ul>
+<li><strong>Fonctionnement sans système d'exploitation</strong> (<em>no_std</em>), pour un usage sur microcontrôleur et automate.</li>
+<li><strong>Interface d'appel en C</strong>, qui ouvrirait la librairie aux autres langages.</li>
 <li><strong>Fuzzing</strong> : soumission de millions d'entrées aléatoires pendant de longues durées.</li>
 <li><strong>Stockage de la clé privée sous forme de graine</strong> de 64 octets, format désormais recommandé, au lieu des 2 400 octets actuels pour ML-KEM-768.</li>
 <li><strong>Intégration continue</strong> : exécution automatique de l'ensemble des tests à chaque modification du code.</li>

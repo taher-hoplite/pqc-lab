@@ -109,6 +109,24 @@ Les vecteurs convertis sont dans `tests/vecteurs/nist.txt`. Pour les refaire :
    `python outils/acvp_vers_txt.py keygen.json encapdecap.json > tests/vecteurs/nist.txt`
 3. Lancer : `cargo test --release --test vecteurs_nist -- --nocapture`
 
+## Domaine d'emploi
+
+| Critère | Situation |
+|---|---|
+| Statut de sécurité | Conforme à FIPS 203 (240 vecteurs du NIST), non audité, non certifié |
+| Plateformes | Windows, Linux, macOS (système d'exploitation requis) |
+| Langages | Rust uniquement, pas d'interface C |
+| Fonction | Établissement de clé seul, à intégrer dans un protocole (TLS, VPN) |
+
+**Usages possibles** : prototypes et démonstrations, tests d'interopérabilité,
+référence pour évaluer ou auditer d'autres implémentations, formation,
+recherche, mesures de performances.
+
+**Usages exclus** : protection de données réelles ; marchés soumis à
+certification (CSPN, FIPS 140-3) ; microcontrôleurs et automates sans système
+d'exploitation ; navigateur (WebAssembly) ; applications dans un autre langage
+que Rust.
+
 ## Limites connues
 
 - **Non audité.** Passer les vecteurs du NIST prouve que les calculs sont
