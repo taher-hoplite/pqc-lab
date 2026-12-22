@@ -60,6 +60,8 @@ cargo run --release --example echange                  # échange Alice/Bob et t
 cargo run --release --example temps_constant           # mesure statistique du temps
 cargo run --release --example profil                   # temps de chaque brique
 cargo run --release --example controle | python outils/reference.py   # comparaison à la version Python
+cargo run --release --example interop_openssl          # comparaison à OpenSSL 3.5
+cargo run -q --release --example mlkem -- encaps public.der chiffre.bin   # outil manuel
 cargo doc --open                                       # documentation
 ```
 
