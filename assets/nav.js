@@ -2,6 +2,9 @@
    Sans prise en charge par le navigateur, la page change normalement. */
 (function () {
   var H = document.documentElement, KEY = 'pqc-carte';
+  /* Page voisine préparée pour le balayage : ni en-tête, ni déchiffrement du titre */
+  if (window.name === 'voisine') { H.classList.add('apercu'); window.PQC_titre = true; return; }
+  try { if (sessionStorage.getItem('pqc-direct')) { window.PQC_titre = true; sessionStorage.removeItem('pqc-direct'); } } catch (e) {}
   function path(u) { return new URL(u, location.href).pathname.replace(/\.html$/, '').replace(/\/index$/, '/'); }
   function clean() {
     H.classList.remove('vt');
@@ -26,7 +29,9 @@
     if (!card && arrive) window.PQC_titre = true; /* le titre bouge déjà : pas de déchiffrement */
   }
   addEventListener('pageswap', function (e) {
-    if (e.viewTransition) mark(e.activation && e.activation.entry && e.activation.entry.url);
+    if (!e.viewTransition) return;
+    if (window.PQC_direct) { e.viewTransition.ready.catch(function () {}); e.viewTransition.skipTransition(); return; } /* le balayage a déjà amené la page */
+    mark(e.activation && e.activation.entry && e.activation.entry.url);
   });
   addEventListener('pagereveal', function (e) {
     clean();

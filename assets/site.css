@@ -841,3 +841,19 @@ details.discret[open] summary{margin-bottom:6px}
 .gl-big{display:none;position:absolute;right:calc(100% + 26px);width:64px;height:64px;margin-top:-32px;place-items:center;background:var(--bg-elev);border:1px solid var(--accent);color:var(--accent);font:700 2rem/1 var(--mono);pointer-events:none}
 .gl-big.on{display:grid}
 @media print{.gl-az{display:none}}
+
+/* ---------- Balayage au doigt ---------- */
+.voisine{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:40;visibility:hidden;pointer-events:none;background:var(--bg)}
+.apercu .hdr,.apercu .tabbar{visibility:hidden}
+.apercu .totop,.bal-on .totop{display:none!important}
+.jours{position:relative;overflow-x:clip}
+.bal-rep{position:absolute;top:0;left:0;height:2px;background:var(--accent);display:none}
+.tabbar a.vers{color:var(--accent)}
+@media (max-width:1019px){
+  .bal main,.jours{touch-action:pan-y pinch-zoom}
+  .bal-on,.bal-on body{overflow-x:clip}
+  .bal-on *{user-select:none;-webkit-user-select:none}
+  .bal-on .bal-rep{display:block}
+  .bal-on .tabbar a[aria-current="page"]{border-top-color:transparent}
+}
+@media print{.voisine{display:none}}
