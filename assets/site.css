@@ -793,3 +793,35 @@ details.discret[open] summary{margin-bottom:6px}
 .stp .dots i.on{background:var(--accent)}
 .stp .nav .btn{min-height:38px;padding:0 14px}
 .stp.fig .cap{min-height:0;font-size:.9rem;color:var(--fg-3)}
+
+/* ---------- Navigation ---------- */
+/* Page à page : l'en-tête et la colonne restent, le contenu fond */
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+.vt .hdr{view-transition-name:entete}
+.vt .tabbar{view-transition-name:barre}
+.vt .rail{view-transition-name:colonne}
+.vt::view-transition{background:var(--bg)}
+.vt::view-transition-old(root){animation:vtSortie .11s ease-in both}
+.vt::view-transition-new(root){animation:vtEntree .24s ease-out .11s both}
+@keyframes vtSortie{to{opacity:0}}
+@keyframes vtEntree{from{opacity:0}}
+::view-transition-old(colonne),::view-transition-new(colonne){height:auto;width:auto}
+/* Titre de carte vers titre de page */
+.vt .vt-titre{view-transition-name:titre;width:fit-content;max-width:100%}
+::view-transition-group(titre){z-index:5;animation-duration:.45s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+::view-transition-old(titre),::view-transition-new(titre){height:100%;width:auto}
+/* Recherche du glossaire */
+@media (min-width:760px){
+  .gl-q{flex:0 1 190px;transition:flex-grow .4s cubic-bezier(.2,.7,.2,1)}
+  .gl-q:focus-within,.gl-q:has(input:not(:placeholder-shown)){flex-grow:1}
+  .gl-sort{margin-left:auto}
+}
+.gl-row{animation:none}
+/* Menu mobile : liens un par un */
+.sheet.open>*{animation:lien .34s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(90ms + var(--i,0)*32ms)}
+@keyframes lien{from{opacity:0;transform:translateX(-18px)}}
+/* Sommaire : le repère glisse d'une section à l'autre */
+#toc{position:relative!important;top:0!important}
+#toc a{position:relative;z-index:1;transition:color .25s}
+.toc-rep{display:none}
+.toc-rep.on{display:block;position:absolute;left:8px;right:0;top:0;height:0;background:var(--accent-soft);border-radius:2px;pointer-events:none;transition:transform .35s cubic-bezier(.2,.7,.2,1),height .35s cubic-bezier(.2,.7,.2,1)}

@@ -348,7 +348,70 @@
       if (!h.querySelector('.anchor')) { var a = document.createElement('a'); a.className = 'anchor'; a.href = '#' + h.id; a.setAttribute('aria-label', 'Lien vers cette section'); a.textContent = '#'; h.insertBefore(a, h.firstChild); }
     });
   }
-  var spy;
+  /* Section courante : dernier titre passé au-dessus de la ligne de lecture (30 %). Un repère glisse derrière son lien. */
+  var rep = document.createElement('span'); rep.className = 'toc-rep';
+  function placeRep(anim) {
+    var a = rep.parentNode && rep.parentNode.querySelector('a[aria-current="true"]');
+    if (!a || !a.offsetHeight) { rep.classList.remove('on'); return; }
+    var fixe = !anim || !rep.classList.contains('on');
+    rep.classList.add('on');
+    if (fixe) rep.style.transition = 'none';
+    rep.style.height = a.offsetHeight + 'px'; rep.style.transform = 'translateY(' + a.offsetTop + 'px)';
+    if (fixe) { rep.getBoundingClientRect(); rep.style.transition = ''; }
+  }
+  function courant() {
+    var side = document.getElementById('toc'); if (!side) return;
+    var cur = null, prev = side.querySelector('a[aria-current="true"]');
+    side.querySelectorAll('a[href^="#"]').forEach(function (a) {
+      var h = document.getElementById(a.getAttribute('href').slice(1));
+      if (h && h.getBoundingClientRect().top <= innerHeight * .3) cur = a;
+    });
+    if (cur === prev) return;
+    if (prev) prev.removeAttribute('aria-current');
+    if (cur) cur.setAttribute('aria-current', 'true');
+    placeRep(true);
+  }
+  function watchToc() {
+    var side = document.getElementById('toc'); if (!side) return;
+    addEventListener('scroll', courant, { passive: true });
+    if (window.ResizeObserver) new ResizeObserver(function () { placeRep(false); }).observe(side);
+  }
+
+  /* ---------- Glossaire : les termes gardés rejoignent leur nouvelle place ---------- */
+  function glossMove() {
+    var box = document.getElementById('glossary');
+    if (!box || !box.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var old = null;
+    var snap = function () {
+      var m = { s: {}, r: {} };
+      box.querySelectorAll('.gl-th').forEach(function (s) { m.s[s.dataset.t] = s.getBoundingClientRect().top; });
+      box.querySelectorAll('.gl-row').forEach(function (r) {
+        var s = r.closest('.gl-th'); if (s && !s.classList.contains('on')) return;
+        m.r[r.querySelector('b').textContent] = r.getBoundingClientRect().top;
+      });
+      return m;
+    };
+    var hit = function (e) { return e.type === 'input' ? e.target.matches('.gl-q input') : !!e.target.closest('.gl-sort button'); };
+    var before = function (e) { if (hit(e)) old = snap(); };
+    var after = function () {
+      if (!old) return;
+      var o = old, n = snap(), sd = {}; old = null;
+      function seen(a, b) { return (a > -100 && a < innerHeight + 100) || (b > -100 && b < innerHeight + 100); }
+      box.querySelectorAll('.gl-th').forEach(function (s) {
+        var t = s.dataset.t, d = o.s[t] == null ? 0 : o.s[t] - n.s[t]; sd[t] = d;
+        if (d && seen(o.s[t], n.s[t])) s.animate([{ transform: 'translateY(' + d + 'px)' }, { transform: 'none' }], { duration: 320, easing: EASE });
+      });
+      box.querySelectorAll('.gl-row').forEach(function (r) {
+        var k = r.querySelector('b').textContent, s = r.closest('.gl-th'), y = n.r[k];
+        if (y == null) return;
+        if (o.r[k] == null) { if (seen(y, y)) r.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' }); return; }
+        var d = o.r[k] - y - (s ? sd[s.dataset.t] : 0);
+        if (d && seen(o.r[k], y)) r.animate([{ transform: 'translateY(' + d + 'px)' }, { transform: 'none' }], { duration: 320, easing: EASE });
+      });
+    };
+    ['input', 'click'].forEach(function (t) { document.addEventListener(t, before, true); document.addEventListener(t, after); });
+  }
+
   function visible(el) { return !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length); }
   function buildToc() {
     var side = document.getElementById('toc'), mob = document.getElementById('toc-m');
@@ -357,16 +420,7 @@
     var html = hs.map(function (h) { return '<a href="#' + h.id + '">' + h.textContent.replace(/^#/, '').replace(/^\/\/\s*/, '') + '</a>'; }).join('');
     if (side) side.innerHTML = '<h4>Sur cette page</h4>' + html;
     if (mob) mob.innerHTML = '<details class="toc-m"><summary>Sur cette page</summary>' + html + '</details>';
-    if (spy) spy.disconnect();
-    if ('IntersectionObserver' in window && side) {
-      spy = new IntersectionObserver(function (es) {
-        es.forEach(function (en) {
-          if (en.isIntersecting) { side.querySelectorAll('a').forEach(function (a) { a.removeAttribute('aria-current'); });
-            var a = side.querySelector('a[href="#' + en.target.id + '"]'); if (a) a.setAttribute('aria-current', 'true'); }
-        });
-      }, { rootMargin: '-15% 0px -75% 0px' });
-      hs.forEach(function (h) { spy.observe(h); });
-    }
+    if (side) { side.appendChild(rep); courant(); placeRep(false); }
     gauges(side, hs);
   }
 
@@ -491,6 +545,7 @@
     var final = el.textContent, chars = '01<>/\\|#$%&*+=?', n = final.length, t0 = performance.now(), dur = 620;
     el.setAttribute('aria-label', final);
     function frame(t) {
+      if (window.PQC_titre) { el.textContent = final; return; }
       var p = Math.min(1, (t - t0) / dur), k = Math.floor(p * n), out = '';
       for (var i = 0; i < n; i++) { var c = final.charAt(i); out += (i < k || c === ' ') ? c : chars.charAt(Math.floor(Math.random() * chars.length)); }
       el.textContent = p < 1 ? out : final;
@@ -565,7 +620,8 @@
     window.addEventListener('scroll', function () { if (cur) place(cur, false); }, { passive: true });
   }
 
-  buildChrome(); buildSubnav(); buildRail(); badgeTips(); newTabLinks(); wireChrome(); glideWatch(); motion(); anchors(); buildToc(); tooltips(); sourceTips(); tabs(); offline();
+  buildChrome(); buildSubnav(); buildRail(); badgeTips(); newTabLinks(); wireChrome(); glideWatch(); motion(); anchors(); buildToc(); watchToc(); glossMove(); tooltips(); sourceTips(); tabs(); offline();
+  document.querySelectorAll('.sheet>*').forEach(function (e, i) { e.style.setProperty('--i', i); });
   decode(document.querySelector('.hero h1, .pagehead h1'));
   window.PQC = {
     load: load, save: save, levelNow: levelNow, rebuildToc: buildToc,

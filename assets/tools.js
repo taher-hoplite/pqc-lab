@@ -384,7 +384,6 @@
             '<div class="gl-body"><div><div class="gl-dl">' + kk.map(function (k) { return row(k, q, false); }).join('') + '</div></div></div></section>';
         }).join('');
       }
-      $$('.gl-row', out).forEach(function (r, i) { r.style.animationDelay = Math.min(i, 12) * 18 + 'ms'; });
       syncAll();
     }
     out.addEventListener('click', function (e) {
