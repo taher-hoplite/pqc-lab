@@ -518,18 +518,19 @@
     });
   }
 
-  /* ---------- Ouverture de l'app installée : grille de points ou logo, réglable dans le menu ---------- */
+  /* ---------- Ouverture de l'app installée : animation et vitesse réglables dans le menu ---------- */
   function ouverture() {
     var installee = navigator.standalone === true || (!!window.matchMedia && matchMedia('(display-mode: standalone)').matches);
     if (!installee || window.name === 'voisine' || !root.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var STYLES = [['grille', 'Grille'], ['logo', 'Logo'], ['non', 'Aucune']], TEMPS = [['700', 'Rapide'], ['900', 'Normale'], ['1100', 'Lente']];
+    var STYLES = [['vague', 'Vague'], ['colonnes', 'Colonnes'], ['chiffre', 'Chiffré'], ['logo', 'Logo'], ['non', 'Aucune']], TEMPS = [['rapide', 'Rapide'], ['normale', 'Normale'], ['lente', 'Lente']];
+    var DUREE = { vague: 900, colonnes: 950, chiffre: 1100, logo: 740 }, FACTEUR = { rapide: .78, normale: 1, lente: 1.25 };
     function lu(k, l, d) { var v = load(k); return l.some(function (x) { return x[0] === v; }) ? v : d; }
-    function style() { return lu('pqc-ouv', STYLES, 'grille'); }
-    function temps() { return lu('pqc-ouv-t', TEMPS, '900'); }
+    function style() { return lu('pqc-ouv', STYLES, 'vague'); }
+    function temps() { return lu('pqc-ouv-t', TEMPS, 'normale'); }
 
     function joue() {
-      if (style() === 'non' || document.querySelector('.ouv')) return;
-      var D = style() === 'logo' ? 740 : +temps(), W = innerWidth, Hh = innerHeight, L = 132, cx = W / 2, cy = Hh / 2, FOND = '6,11,14', marque = document.querySelector('.brand svg');
+      var quoi = style(); if (quoi === 'non' || document.querySelector('.ouv')) return;
+      var D = DUREE[quoi] * FACTEUR[temps()], W = innerWidth, Hh = innerHeight, L = 132, cx = W / 2, cy = Hh / 2, FOND = '6,11,14', VERT = '#3ddc97', marque = document.querySelector('.brand svg');
       var o = document.createElement('div'); o.className = 'ouv'; o.setAttribute('aria-hidden', 'true'); o.innerHTML = '<canvas></canvas><div class="ouv-l">' + LOGO + '</div>'; body.appendChild(o);
       var cv = o.firstChild, lg = o.lastChild, g = cv.getContext('2d'), R = Math.min(2, window.devicePixelRatio || 1), fini = false;
       cv.width = W * R; cv.height = Hh * R; g.scale(R, R); g.fillStyle = 'rgb(' + FOND + ')'; g.fillRect(0, 0, W, Hh);
@@ -538,21 +539,63 @@
       function fin() { if (fini) return; fini = true; marque.style.visibility = ''; o.remove(); }
       o.addEventListener('click', function (e) { e.stopPropagation(); fin(); }); setTimeout(fin, D + 1500);
 
-      /* Une vague de points part du logo, la page apparaît en fondu derrière elle */
-      function grille() {
-        var M = Math.hypot(cx, cy), F = .34, PAS = 15, t0 = performance.now();
-        lg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: D * .3, fill: 'both' });
+      function borne(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+      function entre(p, a, z) { return borne((p - a) / (z - a)); }
+      function film(image) {
+        var t0 = performance.now();
         (function trace(n) {
-          var p = Math.min(1, Math.max(0, (n - t0) / D)); if (fini) return; if (p === 1) { fin(); return; }
+          if (fini) return; var p = borne((n - t0) / D); if (p === 1) { fin(); return; }
+          g.clearRect(0, 0, W, Hh); image(p, n - t0); g.globalAlpha = 1; requestAnimationFrame(trace);
+        })(t0);
+      }
+      function fondLogo(a) { lg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: D * a, fill: 'both' }); }
+
+      /* Une vague de points part du logo, la page apparaît en fondu derrière elle */
+      function vague() {
+        var M = Math.hypot(cx, cy), F = .34, PAS = 15; fondLogo(.3);
+        film(function (p) {
           var r = (1 - Math.pow(1 - p, 1.6)) * (1 + F) * M, v = g.createRadialGradient(cx, cy, Math.max(0, r - F * M), cx, cy, Math.max(1, r));
           v.addColorStop(0, 'rgba(' + FOND + ',0)'); v.addColorStop(1, 'rgb(' + FOND + ')');
-          g.clearRect(0, 0, W, Hh); g.fillStyle = v; g.fillRect(0, 0, W, Hh); g.fillStyle = '#3ddc97';
+          g.fillStyle = v; g.fillRect(0, 0, W, Hh); g.fillStyle = VERT;
           for (var y = PAS / 2; y < Hh; y += PAS) for (var x = (W % PAS) / 2; x < W; x += PAS) {
             var q = (r - Math.hypot(x - cx, y - cy)) / (F * M); if (q <= 0 || q >= 1) continue;
             var h = Math.sin(Math.PI * q), c = 5 * h; g.globalAlpha = h * .85; g.fillRect(x - c / 2, y - c / 2, c, c);
           }
-          g.globalAlpha = 1; requestAnimationFrame(trace);
-        })(t0);
+        });
+      }
+      /* L'écran se découpe en colonnes de points, une vers le haut, une vers le bas, des bords vers le centre */
+      function colonnes() {
+        var n = 2 * Math.floor(W / 60) + 1, C = W / n, m = (n - 1) / 2, u = L / 32; lg.style.visibility = 'hidden';
+        function rond(x, y, r) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+        film(function (p) {
+          for (var i = 0; i < n; i++) {
+            var d = 1 - Math.abs(i - m) / m, q = entre(p, .1 + d * .22, .72 + d * .28); q = q < .5 ? 4 * q * q * q : 1 - Math.pow(2 - 2 * q, 3) / 2; if (q === 1) continue;
+            var dy = (i % 2 ? 1 : -1) * q * (Hh + 30), x = i * C, a = 1 - entre(p, .3, .7);
+            g.save(); g.beginPath(); g.rect(x, dy, C + .5, Hh); g.clip(); g.translate(0, dy); g.globalAlpha = 1; g.fillStyle = 'rgb(' + FOND + ')'; g.fillRect(x, 0, C + .5, Hh);
+            g.fillStyle = g.strokeStyle = VERT; g.globalAlpha = entre(p, 0, .16) * .5;
+            for (var y = 15; y < Hh; y += 30) if (Math.abs(y - cy) > L / 2 + 4 || Math.abs(x + C / 2 - cx) > L / 2 + 4) rond(x + C / 2, y, 2.4);
+            if (a && Math.abs(x + C / 2 - cx) < L / 2 + C) {
+              g.globalAlpha = a; g.lineWidth = 1.5 * u; g.strokeRect(cx - 15.25 * u, cy - 15.25 * u, 30.5 * u, 30.5 * u);
+              [[9, 9], [16, 9], [23, 9], [9, 16], [17.4, 14.8], [23, 16], [9, 23], [16, 23], [23, 23]].forEach(function (o, k) { rond(cx + (o[0] - 16) * u, cy + (o[1] - 16) * u, (k === 4 ? 2.7 : 1.7) * u); });
+            }
+            g.restore(); if (q) { g.globalAlpha = .8; g.fillStyle = VERT; g.fillRect(x, dy > 0 ? dy - 2 : dy + Hh, C, 2); }
+          }
+        });
+      }
+      /* L'écran se couvre de texte chiffré, qui se déchiffre du centre vers les bords */
+      function chiffre() {
+        var X = 15, Y = 20, S = '0123456789abcdef+/=<>', M = Math.hypot(cx, cy); fondLogo(.3);
+        function hasard(i) { var h = Math.sin(i * 127.1 + 11.7) * 43758.5453; return h - Math.floor(h); }
+        g.font = '600 14px ' + getComputedStyle(root).getPropertyValue('--mono'); g.textAlign = 'center'; g.textBaseline = 'middle';
+        film(function (p, ms) {
+          var t = Math.floor(ms / 55), n = 0;
+          for (var y = 0; y < Hh; y += Y) for (var x = 0; x < W; x += X) {
+            n++; var d = Math.hypot(x + X / 2 - cx, y + Y / 2 - cy) / M, z = .34 + d * .42 + hasard(n) * .1, ote = entre(p, z, z + .14), vu = entre(p, d * .3, d * .3 + .08);
+            if (ote === 1) continue;
+            g.globalAlpha = 1 - ote; g.fillStyle = 'rgb(' + FOND + ')'; g.fillRect(x, y, X, Y); if (!vu) continue;
+            g.globalAlpha = vu * (1 - ote) * (ote ? 1 : .22 + .5 * hasard(n + t)); g.fillStyle = VERT; g.fillText(S[Math.floor(hasard(n * 3 + t * 7) * S.length)], x + X / 2, y + Y / 2);
+          }
+        });
       }
       /* Le point central bouge, puis le logo rejoint sa place dans l'en-tête */
       function logo() {
@@ -561,20 +604,20 @@
         cv.animate([{ opacity: 1 }, { opacity: 0 }], { duration: d2 * .75, delay: d1 + d2 * .2, fill: 'both' });
         lg.animate([{ transform: depart }, { transform: pose(b.left, b.top, b.width / L) }], { duration: d2, delay: d1, easing: EASE, fill: 'both' }).onfinish = fin;
       }
-      requestAnimationFrame(function () { requestAnimationFrame(function () { if (!fini) (style() === 'logo' ? logo : grille)(); }); });
+      requestAnimationFrame(function () { requestAnimationFrame(function () { if (!fini) ({ vague: vague, colonnes: colonnes, chiffre: chiffre, logo: logo })[quoi](); }); });
     }
 
     /* Au lancement seulement, pas d'une page à l'autre */
     try { if (!sessionStorage.getItem('pqc-ouvert')) { sessionStorage.setItem('pqc-ouvert', '1'); if (style() !== 'non') { window.PQC_titre = true; joue(); } } } catch (e) {}
 
     var sh = document.getElementById('sheet'); if (!sh) return;
-    function choix(nom, titre, l) { return '<div class="ouv-r" data-r="' + nom + '"><span id="ouv-' + nom + '">' + titre + '</span><div class="seg" role="group" aria-labelledby="ouv-' + nom + '">' + l.map(function (x) { return '<button type="button" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div></div>'; }
+    function choix(nom, titre, l) { return '<div class="ouv-r" data-r="' + nom + '"><span id="ouv-' + nom + '">' + titre + '</span><div class="' + (nom === 'style' ? 'ouv-c' : 'seg') + '" role="group" aria-labelledby="ouv-' + nom + '">' + l.map(function (x) { return '<button type="button" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div></div>'; }
     var z = document.createElement('div'); z.className = 'ouv-p';
     z.innerHTML = '<h5>Ouverture de l’app</h5>' + choix('style', 'Animation', STYLES) + choix('temps', 'Vitesse', TEMPS) + '<button type="button" class="btn sec ouv-e">Revoir l’animation</button>';
     sh.appendChild(z);
     function peint() {
       z.querySelectorAll('[data-r] button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === (b.closest('[data-r]').getAttribute('data-r') === 'style' ? style() : temps()))); });
-      z.querySelector('[data-r="temps"]').hidden = style() !== 'grille'; z.querySelector('.ouv-e').hidden = style() === 'non';
+      z.querySelector('[data-r="temps"]').hidden = z.querySelector('.ouv-e').hidden = style() === 'non';
     }
     z.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
