@@ -350,7 +350,7 @@
       '<div class="gl-bar"><label class="gl-q"><input type="search" placeholder="Rechercher un terme" aria-label="Rechercher dans le glossaire"><kbd>/</kbd></label>' +
       '<span class="gl-count"></span>' +
       '<div class="gl-sort" role="group" aria-label="Classement"><i></i><button type="button" data-m="th" aria-pressed="true">Par thème</button><button type="button" data-m="az" aria-pressed="false">A → Z</button></div>' +
-      '<button type="button" class="gl-all">Tout déplier</button></div><div class="gl-out" aria-live="polite"></div>';
+      '<button type="button" class="gl-all">Tout déplier</button></div><nav class="gl-az" aria-label="Aller à une lettre"><div></div></nav><div class="gl-out" aria-live="polite"></div>';
     var inp = $('input', box), out = $('.gl-out', box), cnt = $('.gl-count', box), all = $('.gl-all', box), sort = $('.gl-sort', box), pill = $('i', sort);
     function norm(x) { return x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
     function letter(k) { var c = norm(G[k][0]).charAt(0).toUpperCase(); return /[A-Z]/.test(c) ? c : '#'; }
@@ -366,15 +366,79 @@
     }
     function movePill() { var b = $('[aria-pressed="true"]', sort); pill.style.width = b.offsetWidth + 'px'; pill.style.transform = 'translateX(' + (b.offsetLeft - 2) + 'px)'; }
     function syncAll() { var ths = $$('.gl-th', out); all.textContent = ths.length && ths.every(function (s) { return s.classList.contains('on'); }) ? 'Tout replier' : 'Tout déplier'; }
+    function setMode(m) { mode = m; $$('button', sort).forEach(function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-m') === m); }); movePill(); render(); }
+    var rep = repertoire();
+    /* Répertoire : colonne de lettres à droite, un appui ou un glissement mène à la lettre */
+    function repertoire() {
+      var root = document.documentElement, nav = $('.gl-az', box), col = nav.firstChild, RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var noms = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''); if (keys.some(function (k) { return letter(k) === '#'; })) noms.unshift('#');
+      col.innerHTML = noms.map(function (l) { return '<button type="button" data-l="' + l + '" aria-label="' + (l === '#' ? 'Chiffres et symboles' : 'Lettre ' + l) + '"><span>' + l + '</span></button>'; }).join('') + '<b class="gl-big" aria-hidden="true"></b>';
+      var bs = $$('button', col), big = $('.gl-big', col), pas = 23, bas = 0, cur = '', verrou = null, appui = false, larg = 0;
+      /* La colonne garde la même place à l'écran du haut de la page à la dernière lettre */
+      function pose() {
+        var sous = $('.subnav'), hd = $('.hdr'), h = hd ? hd.offsetHeight : 56, tete = h + 18;
+        if (sous && sous.offsetHeight) tete = Math.max(tete, sous.getBoundingClientRect().bottom + scrollY + 12);
+        var haut = Math.min(noms.length * 23, innerHeight - tete - (innerWidth < 1200 ? 160 : 60));
+        var dehors = root.clientWidth - box.getBoundingClientRect().right >= 60;
+        pas = haut / noms.length; nav.hidden = pas < 13; larg = innerWidth; bas = haut + tete - h + 6;
+        root.style.setProperty('--gl-dans', nav.hidden || dehors ? '0px' : '34px');
+        nav.style.right = dehors ? '-52px' : '0px';
+        col.style.height = haut + 'px'; col.style.top = tete + 'px';
+        box.style.minHeight = nav.hidden ? '' : haut + 40 + 'px';
+        nav.style.top = tete - (box.getBoundingClientRect().top + scrollY) + 'px';
+      }
+      /* Place sous la dernière lettre pour qu'elle puisse monter en haut de l'écran */
+      function fond() {
+        out.style.paddingBottom = ''; if (nav.hidden || mode !== 'az') return;
+        var L = $$('.gl-l', out), d = L[L.length - 1];
+        if (d) out.style.paddingBottom = Math.max(0, bas - (out.getBoundingClientRect().bottom - d.getBoundingClientRect().top)) + 'px';
+      }
+      function marque(l) { cur = l; bs.forEach(function (b) { if (b.getAttribute('data-l') === l) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); }
+      function suivre() {
+        if (verrou !== null && Math.abs(scrollY - verrou) < 3) return; verrou = null;
+        var l = ''; if (mode === 'az') $$('.gl-l', out).forEach(function (t) { if (t.getBoundingClientRect().top <= 150) l = t.getAttribute('data-l'); });
+        if (l !== cur) marque(l);
+      }
+      function neuf() { verrou = null; cur = null; pose(); fond(); suivre(); }
+      function aller(b) {
+        if (!b || b.disabled) return; var l = b.getAttribute('data-l');
+        if (mode !== 'az') setMode('az');
+        var t = $('.gl-l[data-l="' + l + '"]', out); if (!t) return;
+        t.scrollIntoView({ block: 'start', behavior: 'instant' }); verrou = scrollY; marque(l);
+      }
+      function loupe(y) {
+        bs.forEach(function (b, i) { b.style.setProperty('--z', y === null || RM ? 1 : (1 + .6 * Math.max(0, 1 - Math.abs(y - (i + .5) * pas) / pas / 2.8)).toFixed(3)); });
+      }
+      function haut(e) { return e.clientY - col.getBoundingClientRect().top; }
+      function fin() { appui = false; big.classList.remove('on'); loupe(null); }
+      function vise(e) {
+        var y = haut(e), n = Math.max(0, Math.min(bs.length - 1, Math.floor(y / pas))), b = bs[n]; loupe(y); if (b.disabled) return;
+        /* Le doigt cache la colonne : la lettre visée s'affiche en grand à côté */
+        if (e.pointerType !== 'mouse') { big.textContent = b.getAttribute('data-l'); big.style.top = (n + .5) * pas + 'px'; big.classList.add('on'); }
+        if (b.getAttribute('data-l') !== cur || mode !== 'az') aller(b);
+      }
+      col.addEventListener('pointerdown', function (e) { if (e.button) return; appui = true; col.setPointerCapture(e.pointerId); cur = null; vise(e); });
+      col.addEventListener('pointermove', function (e) { if (appui) vise(e); else if (e.pointerType === 'mouse') loupe(haut(e)); });
+      col.addEventListener('pointerup', fin); col.addEventListener('pointercancel', fin);
+      col.addEventListener('pointerleave', function () { if (!appui) loupe(null); });
+      /* Clavier et lecteurs d'écran : clic sans pointeur */
+      col.addEventListener('click', function (e) { if (e.detail === 0) aller(e.target.closest('button')); });
+      window.addEventListener('scroll', suivre, { passive: true });
+      /* Sur mobile, la barre d'adresse change la hauteur au défilement : on ne recalcule qu'au changement de largeur */
+      window.addEventListener('resize', function () { if (innerWidth !== larg || innerWidth >= 1200) { pose(); fond(); } });
+      window.addEventListener('load', function () { pose(); fond(); });
+      return { neuf: neuf, lettres: function (ls) { bs.forEach(function (b) { b.disabled = ls.indexOf(b.getAttribute('data-l')) < 0; }); } };
+    }
     function render() {
       var q = inp.value.trim(), qn = norm(q);
       var ks = keys.filter(function (k) { return !qn || norm(G[k][0] + ' ' + G[k][1] + ' ' + k).indexOf(qn) > -1; });
       cnt.textContent = ks.length + ' terme' + (ks.length > 1 ? 's' : '');
       all.hidden = mode !== 'th' || !!qn;
-      if (!ks.length) { out.innerHTML = '<p class="gl-empty">Aucun terme ne correspond à « ' + esc(q) + ' ».</p>'; return; }
+      rep.lettres(ks.map(letter));
+      if (!ks.length) { out.innerHTML = '<p class="gl-empty">Aucun terme ne correspond à « ' + esc(q) + ' ».</p>'; rep.neuf(); return; }
       if (mode === 'az') {
         var html = '', cur = '';
-        ks.forEach(function (k) { var l = letter(k); if (l !== cur) { html += (cur ? '</div>' : '') + '<div class="gl-l">' + l + '</div><div class="gl-dl">'; cur = l; } html += row(k, q, true); });
+        ks.forEach(function (k) { var l = letter(k); if (l !== cur) { html += (cur ? '</div>' : '') + '<div class="gl-l" data-l="' + l + '">' + l + '</div><div class="gl-dl">'; cur = l; } html += row(k, q, true); });
         out.innerHTML = html + '</div>';
       } else {
         out.innerHTML = T.map(function (t) {
@@ -384,7 +448,7 @@
             '<div class="gl-body"><div><div class="gl-dl">' + kk.map(function (k) { return row(k, q, false); }).join('') + '</div></div></div></section>';
         }).join('');
       }
-      syncAll();
+      syncAll(); rep.neuf();
     }
     out.addEventListener('click', function (e) {
       var h = e.target.closest('.gl-h'); if (!h) return;
@@ -397,7 +461,7 @@
       syncAll();
     });
     $$('button', sort).forEach(function (b) {
-      b.addEventListener('click', function () { mode = b.getAttribute('data-m'); $$('button', sort).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); movePill(); render(); });
+      b.addEventListener('click', function () { setMode(b.getAttribute('data-m')); });
     });
     document.addEventListener('keydown', function (e) {
       if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) { e.preventDefault(); inp.focus(); }

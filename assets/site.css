@@ -825,3 +825,19 @@ details.discret[open] summary{margin-bottom:6px}
 #toc a{position:relative;z-index:1;transition:color .25s}
 .toc-rep{display:none}
 .toc-rep.on{display:block;position:absolute;left:8px;right:0;top:0;height:0;background:var(--accent-soft);border-radius:2px;pointer-events:none;transition:transform .35s cubic-bezier(.2,.7,.2,1),height .35s cubic-bezier(.2,.7,.2,1)}
+
+/* Glossaire : répertoire de lettres */
+#glossary{position:relative;padding-right:var(--gl-dans,0)}
+[data-page="gloss"] #main .pagehead{padding-right:var(--gl-dans,0)}
+.gl-az{position:absolute;bottom:0;width:28px;z-index:6;pointer-events:none}
+.gl-az[hidden]{display:none}
+.gl-az>div{position:sticky;display:flex;flex-direction:column;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-left:1px solid var(--line-strong)}
+.gl-az button{position:relative;flex:1 1 0;min-height:0;appearance:none;border:0;background:none;padding:0;cursor:pointer;color:var(--fg-2);font:700 .74rem/1 var(--mono)}
+.gl-az span{display:block;transform:translateX(calc((var(--z,1) - 1)*-26px)) scale(var(--z,1));transition:transform .14s ease-out;text-shadow:0 0 4px var(--bg),0 0 4px var(--bg)}
+.gl-az button:hover,.gl-az [aria-current="true"]{color:var(--accent)}
+.gl-az [aria-current="true"]::before{content:"";position:absolute;left:-2px;top:2px;bottom:2px;width:3px;background:var(--accent)}
+.gl-az button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.gl-az button:disabled{cursor:default;color:var(--fg-3);opacity:.4}
+.gl-big{display:none;position:absolute;right:calc(100% + 26px);width:64px;height:64px;margin-top:-32px;place-items:center;background:var(--bg-elev);border:1px solid var(--accent);color:var(--accent);font:700 2rem/1 var(--mono);pointer-events:none}
+.gl-big.on{display:grid}
+@media print{.gl-az{display:none}}
