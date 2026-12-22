@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tester la librairie | PQC Lab</title>
+<meta name="description" content="Vérification humaine de la librairie ml-kem-rs, partie par partie : tailles, échange, vecteurs du NIST, comparaison avec OpenSSL et limites.">
+<meta name="theme-color" content="#060b0e">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<script>(function(){var d=document.documentElement,t='dark';try{t=localStorage.getItem('pqc-theme')||'dark';}catch(e){}if(t==='light'||t==='dark')d.setAttribute('data-theme',t);})();</script>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="expect" href="#fin" blocking="render">
+<script src="assets/nav.js"></script>
+<style>
+textarea.notes{width:100%;box-sizing:border-box;background:var(--bg-sunk);color:var(--fg);border:1px solid var(--line-strong);font:400 .92rem/1.5 var(--mono);padding:8px}
+pre.code{overflow-x:auto;background:var(--bg-sunk);border:1px solid var(--line);padding:12px;font:400 .82rem/1.5 var(--mono)}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:10px 0;text-align:justify;hyphens:auto;cursor:pointer}
+.chk input{margin-top:5px;width:18px;height:18px;flex:none;accent-color:var(--accent)}
+.chk.on span{color:var(--fg-3)}
+.chk .d{font:400 .78rem var(--mono);color:var(--accent);margin-left:6px}
+.saisie input{width:100%;min-width:70px;box-sizing:border-box;min-height:34px;background:var(--bg-sunk);color:var(--fg);border:1px solid var(--line-strong);font:400 .9rem var(--mono);padding:0 8px}
+.saisie td.ok{color:var(--accent)}
+.saisie td.ko{color:var(--red)}
+.etat td.f{color:var(--accent)}
+.etat td.c{color:var(--amber)}
+.saisie td:first-child{white-space:nowrap}
+</style>
+</head>
+<body data-page="tester">
+<a class="skip" href="#main">Aller au contenu</a>
+<div id="site-header"></div>
+<div id="site-sheet"></div>
+
+<main id="main">
+<div class="wrap">
+  <header class="pagehead">
+    <div class="crumbs"><a href="index.html">Accueil</a> / <a href="crypto.html">Cryptographie</a> / Tester la librairie</div>
+    <h1>Tester la librairie</h1>
+    <p class="lead">La librairie ml-kem-rs et ses tests automatiques ont été écrits avec une IA. Un test automatique réussi n'établit pas qu'une personne a contrôlé le travail. Cette page découpe la vérification humaine en parties et en sous-étapes, chacune reproductible avec ses commandes et ses sources.</p>
+    <div class="meta"><span class="rt" title="Temps de lecture"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.6V8l2.3 1.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>40 min</span></div>
+  </header>
+</div>
+
+<div class="wrap page has-toc">
+<aside class="toc" id="toc" aria-label="Sommaire"></aside>
+<article>
+<div id="toc-m"></div>
+
+<section>
+<h2 id="etat" style="margin-top:28px">Programme et état des vérifications</h2>
+<p>Le programme couvre une semaine de travail, à raison de cinq heures environ par jour. Chaque partie se compose de sous-étapes courtes ; chacune précise le but, la commande exacte et le résultat attendu, vérifié au préalable. Un résultat différent de celui annoncé ne doit pas être corrigé ni ignoré : il est à noter dans les notes de la partie, puis à analyser.</p>
+<div class="tw"><table style="min-width:520px">
+<thead><tr><th>Jour</th><th>Parties</th><th class="n">Durée</th></tr></thead>
+<tbody>
+<tr><td>Jour 1</td><td><a href="#tailles">1. Tailles</a>, <a href="#echange">2. Échange</a></td><td class="n">5 h</td></tr>
+<tr><td>Jour 2</td><td><a href="#nist">3. Vecteurs du NIST</a></td><td class="n">5 h</td></tr>
+<tr><td>Jour 3</td><td><a href="#openssl">4. OpenSSL</a></td><td class="n">5 h</td></tr>
+<tr><td>Jour 4</td><td><a href="#mutation">5. Test des tests</a>, <a href="#temps">6. Temps et performance</a></td><td class="n">5 h</td></tr>
+<tr><td>Jour 5</td><td><a href="#code">7. Lecture du code</a>, <a href="#limites">8. Limites et compte rendu</a></td><td class="n">6 h</td></tr>
+</tbody><caption>Répartition indicative ; l'ordre des jours compte, chaque partie s'appuie sur les précédentes.</caption></table></div>
+<p>La colonne « vérification humaine » se met à jour avec les cases cochées. Les cases, les valeurs et les notes sont enregistrées dans ce navigateur uniquement.</p>
+<div class="tw"><table class="etat" style="min-width:520px">
+<thead><tr><th>Partie</th><th>Vérification automatique</th><th>Vérification humaine</th></tr></thead>
+<tbody>
+<tr><td><a href="#tailles">1. Tailles</a></td><td>test <code>params::tailles</code></td><td data-etat="p1">à faire</td></tr>
+<tr><td><a href="#echange">2. Échange</a></td><td>test <code>echange_complet</code></td><td data-etat="p2">à faire</td></tr>
+<tr><td><a href="#nist">3. Vecteurs du NIST</a></td><td>240 cas ACVP</td><td data-etat="p3">à faire</td></tr>
+<tr><td><a href="#openssl">4. OpenSSL</a></td><td>exemple <code>interop_openssl</code></td><td data-etat="p4">à faire</td></tr>
+<tr><td><a href="#mutation">5. Test des tests</a></td><td>sans objet</td><td data-etat="p5">à faire</td></tr>
+<tr><td><a href="#temps">6. Temps et performance</a></td><td>exemple <code>temps_constant</code></td><td data-etat="p6">à faire</td></tr>
+<tr><td><a href="#code">7. Lecture du code</a></td><td>sans objet</td><td data-etat="p7">à faire</td></tr>
+<tr><td><a href="#limites">8. Limites et compte rendu</a></td><td>sans objet</td><td data-etat="p8">à faire</td></tr>
+</tbody></table></div>
+<p><button type="button" class="btn sec" id="raz" style="min-height:36px;padding:0 14px">Effacer les cases, les valeurs et les notes</button></p>
+</section>
+
+<section>
+<h2 id="tailles">Partie 1 : les tailles</h2>
+<p>La partie vérifie que la clé publique, la clé privée, le chiffré et le secret produits par la librairie ont exactement les tailles fixées par FIPS 203. Trois sources indépendantes sont comparées : la norme, les formules du code et une mesure par un programme écrit à part.</p>
+
+<h3>1.1 Lire les tailles dans la norme</h3>
+<p>FIPS 203 est la norme publiée par le NIST en août 2024 ; elle définit ML-KEM et constitue la seule référence pour les tailles. Le document est rédigé en anglais. Durée estimée : 10 minutes.</p>
+<ol>
+<li>Ouvrir <a class="s" href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.203.pdf" data-t="FIPS 203 : Module-Lattice-Based Key-Encapsulation Mechanism Standard" data-w="NIST, août 2024, source primaire" data-c="Section 8, page 39 : tableau 2 (paramètres) et tableau 3 (tailles des clés et des chiffrés).">FIPS 203</a> (PDF de 1,2 Mo, consultable dans le navigateur).</li>
+<li>Aller à la section 8, <em>Parameter Sets</em> : page 39 dans la numérotation du document, page 48 dans la numérotation du lecteur PDF. La recherche du texte « Table 3 » (Ctrl + F) y mène directement.</li>
+<li>Repérer le tableau intitulé <em>Table 3. Sizes (in bytes) of keys and ciphertexts of ML-KEM</em>. Il comporte une ligne par variante et quatre colonnes, toutes en octets (<em>bytes</em>).</li>
+<li>Faire correspondre les colonnes aux termes employés sur ce site, à l'aide du tableau ci-dessous.</li>
+<li>Recopier les douze valeurs dans le tableau de saisie.</li>
+</ol>
+<div class="tw"><table style="min-width:520px">
+<thead><tr><th>Colonne de FIPS 203</th><th>Terme sur ce site</th><th>Nom dans le code</th></tr></thead>
+<tbody>
+<tr><td><em>encapsulation key</em></td><td>clé publique</td><td><code>ek</code></td></tr>
+<tr><td><em>decapsulation key</em></td><td>clé privée</td><td><code>dk</code></td></tr>
+<tr><td><em>ciphertext</em></td><td>chiffré</td><td><code>c</code></td></tr>
+<tr><td><em>shared secret key</em></td><td>secret partagé</td><td><code>K</code></td></tr>
+</tbody><caption>Correspondance des termes.</caption></table></div>
+<div class="note piege"><div class="nt">Piège</div><p>Le tableau 2, situé juste au-dessus, donne les paramètres (n, q, k, η<sub>1</sub>, η<sub>2</sub>, d<sub>u</sub>, d<sub>v</sub>) et non des tailles. Il sert à la sous-étape 1.2 ; seules les valeurs du tableau 3 sont à recopier ici.</p></div>
+<div class="tw"><table class="saisie" style="min-width:520px">
+<thead><tr><th>Variante</th><th>Clé publique</th><th>Clé privée</th><th>Chiffré</th><th>Secret</th></tr></thead>
+<tbody>
+<tr><td>ML-KEM-512</td><td><input data-v="n512ek" inputmode="numeric" aria-label="Clé publique ML-KEM-512"></td><td><input data-v="n512dk" inputmode="numeric" aria-label="Clé privée ML-KEM-512"></td><td><input data-v="n512ct" inputmode="numeric" aria-label="Chiffré ML-KEM-512"></td><td><input data-v="n512k" inputmode="numeric" aria-label="Secret ML-KEM-512"></td></tr>
+<tr><td>ML-KEM-768</td><td><input data-v="n768ek" inputmode="numeric" aria-label="Clé publique ML-KEM-768"></td><td><input data-v="n768dk" inputmode="numeric" aria-label="Clé privée ML-KEM-768"></td><td><input data-v="n768ct" inputmode="numeric" aria-label="Chiffré ML-KEM-768"></td><td><input data-v="n768k" inputmode="numeric" aria-label="Secret ML-KEM-768"></td></tr>
+<tr><td>ML-KEM-1024</td><td><input data-v="n1024ek" inputmode="numeric" aria-label="Clé publique ML-KEM-1024"></td><td><input data-v="n1024dk" inputmode="numeric" aria-label="Clé privée ML-KEM-1024"></td><td><input data-v="n1024ct" inputmode="numeric" aria-label="Chiffré ML-KEM-1024"></td><td><input data-v="n1024k" inputmode="numeric" aria-label="Secret ML-KEM-1024"></td></tr>
+</tbody><caption>Valeurs lues dans FIPS 203, tableau 3.</caption></table></div>
+<label class="chk" data-p="p1"><input type="checkbox" data-k="p1-1"><span>Valeurs du tableau 3 recopiées.</span></label>
+
+<h3>1.2 Retrouver les tailles à partir des formules du code</h3>
+<p>La librairie ne stocke pas les tailles en dur : elle les calcule à partir des paramètres. La sous-étape vérifie que ces formules redonnent les valeurs de la norme. Durée estimée : 15 minutes.</p>
+<ol>
+<li>Ouvrir le fichier <code>pqc-lab/ml-kem-rs/src/params.rs</code> avec un éditeur de texte (Bloc-notes ou VS Code).</li>
+<li>Vers la ligne 20, repérer les trois fonctions et leur formule, rappelée en commentaire au-dessus de chacune :
+<ul>
+<li><code>ek_len</code> : <code>384 * self.k + 32</code> ;</li>
+<li><code>dk_len</code> : <code>768 * self.k + 96</code> ;</li>
+<li><code>ct_len</code> : <code>32 * (self.du * self.k + self.dv)</code>.</li>
+</ul></li>
+<li>Plus bas, sur la ligne qui commence par <code>pub const ML_KEM_768</code>, relever les valeurs de <code>k</code>, <code>du</code> et <code>dv</code>.</li>
+<li>Vérifier que ces trois valeurs sont celles de la ligne ML-KEM-768 du tableau 2 de FIPS 203.</li>
+<li>Calculer les trois tailles à la main et les saisir ci-dessous ; la page les compare aux valeurs relevées en 1.1.</li>
+</ol>
+<div class="tw"><table class="saisie" style="min-width:520px">
+<thead><tr><th>ML-KEM-768</th><th>Clé publique</th><th>Clé privée</th><th>Chiffré</th></tr></thead>
+<tbody>
+<tr><td>Calculé</td><td><input data-v="c768ek" inputmode="numeric" aria-label="Clé publique calculée"></td><td><input data-v="c768dk" inputmode="numeric" aria-label="Clé privée calculée"></td><td><input data-v="c768ct" inputmode="numeric" aria-label="Chiffré calculé"></td></tr>
+<tr id="cmpc768"><td>Comparaison à la norme</td><td></td><td></td><td></td></tr>
+</tbody><caption>Résultat des formules de <code>params.rs</code> pour ML-KEM-768.</caption></table></div>
+<details><summary>Origine des nombres 384, 32, 768 et 96</summary>
+<ul>
+<li><strong>384</strong> : un polynôme compte 256 coefficients de 12 bits, soit 256 × 12 / 8 = 384 octets.</li>
+<li><strong>Clé publique</strong> : k polynômes (le vecteur t) et une graine de 32 octets, à partir de laquelle la matrice A est régénérée.</li>
+<li><strong>Clé privée</strong> : le secret s (384 × k), une copie de la clé publique (384 × k + 32), son empreinte (32) et une valeur aléatoire z pour le rejet implicite (32), soit 768 × k + 96.</li>
+<li><strong>Chiffré</strong> : k polynômes compressés sur d<sub>u</sub> bits et un polynôme compressé sur d<sub>v</sub> bits ; 256 coefficients de d bits occupent 32 × d octets.</li>
+</ul>
+<p>Ces décompositions correspondent aux algorithmes 13 (K-PKE.KeyGen), 14 (K-PKE.Encrypt) et 16 (ML-KEM.KeyGen_internal) de FIPS 203 ; leur vérification détaillée relève d'une étape ultérieure.</p>
+</details>
+<label class="chk" data-p="p1"><input type="checkbox" data-k="p1-2"><span>Paramètres de ML-KEM-768 identiques au tableau 2 ; les trois tailles calculées sont égales aux valeurs du tableau 3.</span></label>
+
+<h3>1.3 Mesurer les tailles avec un programme indépendant</h3>
+<p>Les deux sous-étapes précédentes portent sur des textes ; celle-ci mesure ce que la librairie produit réellement. Le programme est écrit hors de la librairie, sans réutiliser ses tests. Durée estimée : 30 minutes.</p>
+<ol>
+<li>Ouvrir un terminal PowerShell et créer le projet. La commande <code>cargo new</code> crée un dossier <code>mon-essai</code> qui contient un programme minimal.</li>
+</ol>
+<div class="term" aria-label="Création du projet">
+<div class="term-bar"><i></i><i></i><i></i><span>PowerShell</span></div>
+<pre><span class="p">&gt;</span> <span class="g">cd "C:\Users\Taher Karimdjee\Documents\Projets\Cryptography-tools"</span>
+<span class="p">&gt;</span> <span class="g">cargo new mon-essai</span>
+<span class="p">&gt;</span> <span class="g">cd mon-essai</span>
+<span class="p">&gt;</span> <span class="g">cargo run</span></pre>
+</div>
+<ol start="2">
+<li>Vérifier que <code>cargo run</code> affiche <code>Hello, world!</code> : le projet fonctionne avant tout ajout.</li>
+<li>Ouvrir <code>mon-essai/Cargo.toml</code> et ajouter, sous la ligne <code>[dependencies]</code>, la ligne <code>ml-kem-rs = { path = "../pqc-lab/ml-kem-rs" }</code>. Elle indique au compilateur où trouver la librairie.</li>
+<li>Ouvrir <code>mon-essai/src/main.rs</code> et écrire un programme qui :
+<ul>
+<li>importe la librairie (<code>use ml_kem_rs::*;</code> en première ligne) ;</li>
+<li>génère une paire de clés ML-KEM-768 ;</li>
+<li>encapsule avec la clé publique pour obtenir un secret et un chiffré ;</li>
+<li>affiche la taille de chacun des quatre éléments avec <code>println!</code> et <code>.as_bytes().len()</code>.</li>
+</ul></li>
+<li>Relancer <code>cargo run</code> et saisir les quatre valeurs affichées.</li>
+</ol>
+<div class="tw"><table style="min-width:520px">
+<thead><tr><th>Fonction</th><th>Renvoie</th></tr></thead>
+<tbody>
+<tr><td><code>generate(ML_KEM_768)</code></td><td>la clé publique et la clé privée</td></tr>
+<tr><td><code>cle_publique.encapsulate()</code></td><td>le secret et le chiffré</td></tr>
+<tr><td><code>cle_privee.decapsulate(&amp;chiffre)</code></td><td>le secret, à extraire par <code>.unwrap()</code></td></tr>
+</tbody><caption>Les trois fonctions de la librairie.</caption></table></div>
+<div class="tw"><table style="min-width:520px">
+<thead><tr><th>Message d'erreur</th><th>Cause probable</th></tr></thead>
+<tbody>
+<tr><td><code>cargo</code> n'est pas reconnu</td><td>Terminal ouvert avant l'installation de Rust : le fermer et le rouvrir.</td></tr>
+<tr><td><code>failed to load manifest</code>, <code>No such file</code></td><td>Chemin de la ligne ajoutée à <code>Cargo.toml</code> incorrect.</td></tr>
+<tr><td><code>unresolved import</code></td><td>Nom de la librairie écrit avec un tiret dans le code : il s'écrit <code>ml_kem_rs</code>, avec des tirets bas.</td></tr>
+<tr><td><code>cannot find function</code></td><td>Ligne <code>use ml_kem_rs::*;</code> absente.</td></tr>
+</tbody><caption>Erreurs fréquentes.</caption></table></div>
+<div class="tw"><table class="saisie" style="min-width:520px">
+<thead><tr><th>ML-KEM-768</th><th>Clé publique</th><th>Clé privée</th><th>Chiffré</th><th>Secret</th></tr></thead>
+<tbody>
+<tr><td>Mesuré</td><td><input data-v="m768ek" inputmode="numeric" aria-label="Clé publique mesurée"></td><td><input data-v="m768dk" inputmode="numeric" aria-label="Clé privée mesurée"></td><td><input data-v="m768ct" inputmode="numeric" aria-label="Chiffré mesuré"></td><td><input data-v="m768k" inputmode="numeric" aria-label="Secret mesuré"></td></tr>
+<tr id="cmp768"><td>Comparaison à la norme</td><td></td><td></td><td></td><td></td></tr>
+</tbody><caption>La ligne « comparaison » confronte la mesure aux valeurs saisies en 1.1.</caption></table></div>
+<label class="chk" data-p="p1"><input type="checkbox" data-k="p1-3"><span>Programme écrit et exécuté ; les quatre tailles mesurées sont égales aux valeurs de la norme.</span></label>
+<p><label for="notes-p1">Notes personnelles</label></p>
+<textarea id="notes-p1" class="notes" data-v="notes-p1" rows="4"></textarea>
+</section>
+
+<section>
+<h2 id="echange">Partie 2 : l'échange</h2>
+<p>La partie vérifie le fonctionnement de bout en bout et le comportement face à des entrées incorrectes : chiffré modifié, mauvaise clé privée, clé publique altérée. Elle se réalise dans le projet <code>mon-essai</code> créé en 1.3. Chaque sous-étape commence par une prédiction écrite dans les notes, avant toute exécution. Durée estimée : 4 heures.</p>
+<div class="tw"><table style="min-width:520px">
+<thead><tr><th>Besoin</th><th>Syntaxe Rust</th></tr></thead>
+<tbody>
+<tr><td>Comparer deux secrets</td><td><code>a.as_bytes() == b.as_bytes()</code></td></tr>
+<tr><td>Condition</td><td><code>if condition { … } else { … }</code></td></tr>
+<tr><td>Boucle de 1 000 tours</td><td><code>for _ in 0..1000 { … }</code></td></tr>
+<tr><td>Compteur</td><td><code>let mut n = 0;</code> puis <code>n += 1;</code></td></tr>
+<tr><td>Copie modifiable des octets</td><td><code>let mut octets = chiffre.as_bytes().to_vec();</code></td></tr>
+<tr><td>Inverser le bit de poids faible d'un octet</td><td><code>octets[0] ^= 1;</code></td></tr>
+<tr><td>Recréer un chiffré à partir d'octets</td><td><code>Ciphertext::from_bytes(ML_KEM_768, &amp;octets).unwrap()</code></td></tr>
+<tr><td>Afficher un résultat ou une erreur</td><td><code>println!("{:?}", valeur);</code></td></tr>
+</tbody><caption>Éléments de syntaxe utiles pour la partie 2.</caption></table></div>
+
+<h3>2.1 Réaliser un échange complet</h3>
+<ol>
+<li>Dans <code>main.rs</code>, générer une paire de clés, encapsuler avec la clé publique, puis décapsuler le chiffré avec la clé privée.</li>
+<li>Afficher les 8 premiers octets des deux secrets avec <code>{:02x?}</code> et <code>[..8]</code>.</li>
+<li>Lancer trois fois <code>cargo run</code>.</li>
+</ol>
+<p>Résultat attendu : à chaque exécution, les deux secrets sont identiques entre eux et différents de ceux de l'exécution précédente.</p>
+<label class="chk" data-p="p2"><input type="checkbox" data-k="p2-1"><span>Les deux secrets sont identiques, et changent à chaque exécution.</span></label>
+
+<h3>2.2 Comparer par le programme</h3>
+<p>La comparaison à l'œil ne porte que sur 8 octets sur 32. Ajouter une condition qui compare les 32 octets et affiche « OK » ou « ÉCHEC ». Résultat attendu : « OK ».</p>
+<details><summary>Corrigé des sous-étapes 2.1 et 2.2</summary>
+<pre class="code">use ml_kem_rs::*;
+
+fn main() {
+    let (cle_publique, cle_privee) = generate(ML_KEM_768);
+    let (secret_bob, chiffre) = cle_publique.encapsulate();
+    let secret_alice = cle_privee.decapsulate(&amp;chiffre).unwrap();
+    println!("Bob   : {:02x?}", &amp;secret_bob.as_bytes()[..8]);
+    println!("Alice : {:02x?}", &amp;secret_alice.as_bytes()[..8]);
+    if secret_bob.as_bytes() == secret_alice.as_bytes() { println!("OK"); } else { println!("ÉCHEC"); }
+}</pre>
+</details>
+<label class="chk" data-p="p2"><input type="checkbox" data-k="p2-2"><span>Comparaison des 32 octets écrite ; le programme affiche OK.</span></label>
+
+<h3>2.3 Répéter 1 000 échanges</h3>
+<p>Un succès isolé peut être dû au hasard. Placer l'échange dans une boucle de 1 000 tours, avec un compteur de réussites. Avant d'exécuter, noter la valeur attendue. Résultat attendu : 1 000 échanges réussis sur 1 000, en moins d'une seconde avec <code>cargo run --release</code>.</p>
+<details><summary>Corrigé de la sous-étape 2.3</summary>
+<pre class="code">let mut reussis = 0;
+for _ in 0..1000 {
+    let (cle_publique, cle_privee) = generate(ML_KEM_768);
+    let (secret_bob, chiffre) = cle_publique.encapsulate();
+    let secret_alice = cle_privee.decapsulate(&amp;chiffre).unwrap();
+    if secret_bob.as_bytes() == secret_alice.as_bytes() { reussis += 1; }
+}
+println!("{reussis} échanges réussis sur 1000");</pre>
+</details>
+<label class="chk" data-p="p2"><input type="checkbox" data-k="p2-3"><span>1 000 échanges réussis sur 1 000.</span></label>
+
+<h3>2.4 Encapsuler deux fois avec la même clé publique</h3>
+<p>Deux personnes encapsulent avec la même clé publique. Prédire, puis vérifier, si elles obtiennent le même secret et le même chiffré. Résultat attendu : secrets et chiffrés différents, car chaque encapsulation tire un nouvel aléa de 32 octets. Alice retrouve pourtant chacun des deux secrets à partir du chiffré correspondant.</p>
+<label class="chk" data-p="p2"><input type="checkbox" data-k="p2-4"><span>Deux encapsulations donnent deux secrets et deux chiffrés différents ; Alice retrouve les deux.</span></label>
+
+<h3>2.5 Décapsuler avec une autre clé privée</h3>
+<p>Générer une seconde paire de clés et décapsuler le chiffré de la sous-étape 2.1 avec la seconde clé privée. Résultat attendu : aucune erreur, mais un secret différent de celui de Bob. La librairie ne signale pas l'erreur ; seule l'utilisation ultérieure de la clé révèle le désaccord.</p>
+<label class="chk" data-p="p2"><input type="checkbox" data-k="p2-5"><span>Pas d'erreur ; le secret obtenu diffère de celui de Bob.</span></label>
+
+<h3>2.6 Modifier un bit du chiffré</h3>
+<ol>
+<li>Copier les octets du chiffré, inverser un bit du premier octet, puis recréer un chiffré.</li>
+<li>Le décapsuler avec la bonne clé privée et afficher si le résultat est une erreur.</li>
+<li>Recommencer avec le dernier octet (<code>octets[1087]</code>), puis avec un octet du milieu.</li>
+</ol>
+<p>Résultat attendu : pas d'erreur (<code>true</code>), et un secret sans rapport avec celui de Bob, différent selon la position modifiée. Ce comportement est le rejet implicite : la page <a href="ml-kem.html#reel">ML-KEM expliqué</a> en donne le principe.</p>
+<details><summary>Corrigé de la sous-étape 2.6</summary>
+<pre class="code">let mut octets = chiffre.as_bytes().to_vec();
+octets[0] ^= 1;
+let abime = Ciphertext::from_bytes(ML_KEM_768, &amp;octets).unwrap();
+let resultat = cle_privee.decapsulate(&amp;abime);
+println!("{:?}", resultat.is_ok());
+println!("{:02x?}", &amp;resultat.unwrap().as_bytes()[..8]);</pre>
+</details>
+<label class="chk" data-p="p2"><input type="checkbox" data-k="p2-6"><span>Chiffré modifié : pas d'erreur, secret différent ; principe du rejet implicite compris.</span></label>
+
+<h3>2.7 Altérer la clé publique</h3>
+<p>FIPS 203 (section 7.2, page 36) impose deux contrôles avant l'encapsulation : la taille de la clé (<em>type check</em>) et la valeur de chaque coefficient, qui doit être inférieure à 3 329 (<em>modulus check</em>). Trois essais avec <code>EncapsulationKey::from_bytes</code> :</p>
+<ol>
+<li>inverser le bit de poids faible du premier octet ;</li>
+<li>remplacer le premier octet par <code>0xff</code> et forcer à 1 les quatre bits de poids faible du deuxième : le premier coefficient vaut alors 4 095 ;</li>
+<li>ne garder que les 100 premiers octets.</li>
+</ol>
+<div class="tw"><table style="min-width:520px">
+<thead><tr><th>Essai</th><th>Résultat attendu</th><th>Contrôle concerné</th></tr></thead>
+<tbody>
+<tr><td>1. Un bit inversé</td><td>clé acceptée</td><td>le coefficient reste inférieur à 3 329</td></tr>
+<tr><td>2. Coefficient à 4 095</td><td><code>Some(ClePubliqueInvalide)</code></td><td><em>modulus check</em></td></tr>
+<tr><td>3. 100 octets</td><td><code>Some(MauvaiseTaille)</code></td><td><em>type check</em></td></tr>
+</tbody><caption>L'essai 1 montre qu'une clé altérée n'est pas toujours détectable : seules les valeurs impossibles le sont.</caption></table></div>
+<details><summary>Corrigé de la sous-étape 2.7</summary>
+<pre class="code">let mut octets = cle_publique.as_bytes().to_vec();
+octets[0] ^= 1;
+println!("{:?}", EncapsulationKey::from_bytes(ML_KEM_768, &amp;octets).is_ok());
+
+let mut octets = cle_publique.as_bytes().to_vec();
+octets[0] = 0xff;
+octets[1] |= 0x0f;
+println!("{:?}", EncapsulationKey::from_bytes(ML_KEM_768, &amp;octets).err());
+
+println!("{:?}", EncapsulationKey::from_bytes(ML_KEM_768, &amp;octets[..100]).err());</pre>
+</details>
+<label class="chk" data-p="p2"><input type="checkbox" data-k="p2-7"><span>Les trois essais donnent les résultats attendus ; les deux contrôles de FIPS 203 sont identifiés.</span></label>
+<p><label for="notes-p2">Notes personnelles</label></p>
+<textarea id="notes-p2" class="notes" data-v="notes-p2" rows="4"></textarea>
+</section>
+
+<section>
+<h2 id="nist">Partie 3 : les vecteurs du NIST</h2>
+<p>Les tests automatiques s'appuient sur le fichier <code>tests/vecteurs/nist.txt</code>, présenté comme une conversion des vecteurs officiels du NIST. Cette conversion a été faite par l'IA. La partie vérifie, à la source, que ce fichier correspond bien aux données publiées, puis que le test détecte une altération. La page <a href="verifier.html">Vérifier avec les vecteurs du NIST</a> sert de lecture préalable. Durée estimée : 5 heures.</p>
+
+<h3>3.1 Lire la page de présentation</h3>
+<p>Lire la page <a href="verifier.html">Vérifier avec les vecteurs du NIST</a> en entier et noter les cinq types de cas (<code>keygen</code>, <code>encaps</code>, <code>decaps</code>, <code>ekcheck</code>, <code>dkcheck</code>) et leur nombre.</p>
+<label class="chk" data-p="p3"><input type="checkbox" data-k="p3-1"><span>Page lue ; cinq types de cas et 240 cas au total notés.</span></label>
+
+<h3>3.2 Trouver les fichiers du NIST</h3>
+<ol>
+<li>Ouvrir le dépôt public du NIST : <a href="https://github.com/usnistgov/ACVP-Server/tree/master/gen-val/json-files/ML-KEM-keyGen-FIPS203">ML-KEM-keyGen-FIPS203</a>, puis <a href="https://github.com/usnistgov/ACVP-Server/tree/master/gen-val/json-files/ML-KEM-encapDecap-FIPS203">ML-KEM-encapDecap-FIPS203</a>.</li>
+<li>Constater que chaque dossier contient cinq fichiers : <code>expectedResults.json</code>, <code>internalProjection.json</code>, <code>prompt.json</code>, <code>registration.json</code> et <code>validation.json</code>.</li>
+<li>Ouvrir <code>internalProjection.json</code> de chaque dossier : c'est le seul qui réunit les entrées et les résultats attendus d'un même cas.</li>
+</ol>
+<label class="chk" data-p="p3"><input type="checkbox" data-k="p3-2"><span>Les deux dossiers et leurs fichiers sont identifiés.</span></label>
+
+<h3>3.3 Télécharger les deux fichiers</h3>
+<ol>
+<li>Créer un dossier de travail hors du dépôt :</li>
+</ol>
+<div class="term" aria-label="PowerShell">
+<div class="term-bar"><i></i><i></i><i></i><span>PowerShell</span></div>
+<pre><span class="p">&gt;</span> <span class="g">mkdir "C:\Users\Taher Karimdjee\Documents\Projets\Cryptography-tools\essais"</span></pre>
+</div>
+<ol start="2">
+<li>Sur la page de chaque <code>internalProjection.json</code>, utiliser le bouton de téléchargement du fichier brut (<em>Download raw file</em>).</li>
+<li>Enregistrer les fichiers dans <code>essais</code> sous les noms <code>keygen.json</code> et <code>encapdecap.json</code>.</li>
+</ol>
+<label class="chk" data-p="p3"><input type="checkbox" data-k="p3-3"><span>Fichiers keygen.json et encapdecap.json enregistrés dans essais.</span></label>
+
+<h3>3.4 Retrouver un cas à la main</h3>
+<ol>
+<li>Ouvrir <code>pqc-lab/ml-kem-rs/tests/vecteurs/nist.txt</code> dans un éditeur. La première ligne commence par <code>keygen ML-KEM-512</code>, suivie de quatre valeurs hexadécimales : d, z, la clé publique et la clé privée.</li>
+<li>Copier les 16 premiers caractères de la valeur d.</li>
+<li>Les rechercher dans <code>keygen.json</code> (Ctrl + F). Les valeurs du NIST sont en majuscules ; la recherche des éditeurs ignore la casse.</li>
+<li>Dans le cas trouvé, comparer le début et la fin des champs <code>z</code>, <code>ek</code> et <code>dk</code> avec la ligne de <code>nist.txt</code>, et relever le numéro de cas <code>tcId</code>.</li>
+<li>Recommencer avec une ligne <code>decaps</code> de <code>nist.txt</code> dans <code>encapdecap.json</code>.</li>
+</ol>
+<label class="chk" data-p="p3"><input type="checkbox" data-k="p3-4"><span>Deux cas retrouvés à la main dans les fichiers du NIST, numéros tcId notés.</span></label>
+
+<h3>3.5 Refaire la conversion et comparer</h3>
+<p>Le script <code>outils/acvp_vers_txt.py</code>, écrit par l'IA, produit <code>nist.txt</code>. Le lire d'abord : il ne contient qu'une soixantaine de lignes et n'utilise que la bibliothèque standard de Python. Puis le relancer sur les fichiers téléchargés et comparer le résultat, ligne par ligne, au fichier du dépôt.</p>
+<div class="term" aria-label="PowerShell">
+<div class="term-bar"><i></i><i></i><i></i><span>PowerShell</span></div>
+<pre><span class="p">&gt;</span> <span class="g">cd "C:\Users\Taher Karimdjee\Documents\Projets\Cryptography-tools\essais"</span>
+<span class="p">&gt;</span> <span class="g">python ..\pqc-lab\ml-kem-rs\outils\acvp_vers_txt.py keygen.json encapdecap.json | Set-Content -Encoding ascii nist-refait.txt</span>
+<span class="p">&gt;</span> <span class="g">Compare-Object (Get-Content nist-refait.txt) (Get-Content ..\pqc-lab\ml-kem-rs\tests\vecteurs\nist.txt)</span></pre>
+</div>
+<p>Résultat attendu : la dernière commande n'affiche rien, ce qui signifie que les deux fichiers ont les mêmes lignes. Si des lignes apparaissent, le NIST a pu mettre à jour ses fichiers depuis la conversion : le noter, sans modifier le dépôt.</p>
+<label class="chk" data-p="p3"><input type="checkbox" data-k="p3-5"><span>Script lu ; conversion refaite ; comparaison sans différence, ou différences notées.</span></label>
+
+<h3>3.6 Vérifier que le test détecte une altération</h3>
+<ol>
+<li>Dans <code>nist.txt</code>, remplacer le premier caractère de la valeur d de la première ligne (<code>6</code>) par <code>7</code>, puis enregistrer.</li>
+<li>Lancer le test, depuis le dossier <code>pqc-lab/ml-kem-rs</code> :</li>
+</ol>
+<div class="term" aria-label="PowerShell">
+<div class="term-bar"><i></i><i></i><i></i><span>PowerShell</span></div>
+<pre><span class="p">&gt;</span> <span class="g">cargo test --release --test vecteurs_nist</span></pre>
+</div>
+<div class="term" aria-label="Résultat attendu">
+<div class="term-bar"><i></i><i></i><i></i><span>Résultat attendu</span></div>
+<pre>test vecteurs_nist ... FAILED
+assertion `left == right` failed: ek, ligne 1 (keygen ML-KEM-512)</pre>
+</div>
+<ol start="3">
+<li>Remettre le fichier d'origine, puis relancer le test, qui doit à nouveau réussir :</li>
+</ol>
+<div class="term" aria-label="PowerShell">
+<div class="term-bar"><i></i><i></i><i></i><span>PowerShell</span></div>
+<pre><span class="p">&gt;</span> <span class="g">git checkout -- tests/vecteurs/nist.txt</span>
+<span class="p">&gt;</span> <span class="g">cargo test --release --test vecteurs_nist</span></pre>
+</div>
+<div class="note piege"><div class="nt">Piège</div><p>La commande <code>git checkout --</code> efface toute modification non enregistrée du fichier désigné. Elle ne doit viser que <code>nist.txt</code>.</p></div>
+<label class="chk" data-p="p3"><input type="checkbox" data-k="p3-6"><span>Altération détectée à la ligne 1 ; fichier restauré ; test de nouveau réussi.</span></label>
+<p><label for="notes-p3">Notes personnelles</label></p>
+<textarea id="notes-p3" class="notes" data-v="notes-p3" rows="4"></textarea>
+</section>
+
+<section>
+<h2 id="openssl">Partie 4 : la comparaison avec OpenSSL</h2>
+<p>OpenSSL 3.5, développé indépendamment et largement déployé, implémente ML-KEM. Deux implémentations écrites par des équipes différentes qui produisent les mêmes octets fournissent une preuve de conformité indépendante de l'IA. La partie utilise l'outil <code>mlkem</code> de la librairie (fichier <code>examples/mlkem.rs</code>), à lire avant de commencer. Durée estimée : 5 heures.</p>
+
+<h3>4.1 Préparer les outils</h3>
+<div class="term" aria-label="PowerShell">
+<div class="term-bar"><i></i><i></i><i></i><span>PowerShell</span></div>
+<pre><span class="p">&gt;</span> <span class="g">openssl version</span>
+<span class="p">&gt;</span> <span class="g">cd "C:\Users\Taher Karimdjee\Documents\Projets\Cryptography-tools\pqc-lab\ml-kem-rs"</span>
+<span class="p">&gt;</span> <span class="g">cargo build --release --example mlkem</span>
+<span class="p">&gt;</span> <span class="g">$mlkem = "C:\Users\Taher Karimdjee\Documents\Projets\Cryptography-tools\pqc-lab\ml-kem-rs\target\release\examples\mlkem.exe"</span>
+<span class="p">&gt;</span> <span class="g">cd "C:\Users\Taher Karimdjee\Documents\Projets\Cryptography-tools\essais"</span>
+<span class="p">&gt;</span> <span class="g">&amp; $mlkem</span></pre>
+</div>
+<p>Résultat attendu : <code>OpenSSL 3.5</code> ou plus récent, puis la liste des quatre commandes de l'outil (<code>keygen</code>, <code>graine</code>, <code>encaps</code>, <code>decaps</code>). La variable <code>$mlkem</code> est à redéfinir à chaque nouveau terminal.</p>
+<label class="chk" data-p="p4"><input type="checkbox" data-k="p4-1"><span>OpenSSL 3.5 présent ; outil mlkem compilé et lancé depuis essais.</span></label>
+
+<h3>4.2 Examiner une clé produite par OpenSSL</h3>
+<div class="term" aria-label="PowerShell">
+<div class="term-bar"><i></i><i></i><i></i><span>PowerShell</span></div>
+<pre><span class="p">&gt;</span> <span class="g">openssl genpkey -algorithm ML-KEM-768 -out prive.pem</span>
+<span class="p">&gt;</span> <span class="g">openssl pkey -in prive.pem -text -noout</span>
+<span class="p">&gt;</span> <span class="g">openssl pkey -in prive.pem -pubout -outform DER -out public.der</span>
+<span class="p">&gt;</span> <span class="g">(Get-Item public.der).Length</span></pre>
+</div>
+<p>Résultat attendu : l'affichage montre une graine (<code>seed</code>) de 64 octets, puis la clé privée (<code>dk</code>) et la clé publique (<code>ek</code>). Le fichier <code>public.der</code> fait 1 206 octets : 1 184 octets de clé publique précédés d'un en-tête de 22 octets qui identifie l'algorithme.</p>
+<label class="chk" data-p="p4"><input type="checkbox" data-k="p4-2"><span>Graine, clé privée et clé publique repérées ; public.der fait 1 206 octets.</span></label>
+
+<h3>4.3 ml-kem-rs encapsule, OpenSSL décapsule</h3>
+<div class="term" aria-label="PowerShell">
+<div class="term-bar"><i></i><i></i><i></i><span>PowerShell</span></div>
+<pre><span class="p">&gt;</span> <span class="g">&amp; $mlkem encaps public.der chiffre.bin</span>
+<span class="p">&gt;</span> <span class="g">openssl pkeyutl -decap -inkey prive.pem -in chiffre.bin -secret secret.bin</span>
+<span class="p">&gt;</span> <span class="g">Format-Hex secret.bin</span></pre>
+</div>
+<p>Résultat attendu : les 32 octets affichés par <code>Format-Hex</code> sont ceux du secret affiché par <code>mlkem</code>.</p>
+<label class="chk" data-p="p4"><input type="checkbox" data-k="p4-3"><span>Secret identique des deux côtés (ml-kem-rs vers OpenSSL).</span></label>
+
+<h3>4.4 OpenSSL encapsule, ml-kem-rs décapsule</h3>
+<div class="term" aria-label="PowerShell">
+<div class="term-bar"><i></i><i></i><i></i><span>PowerShell</span></div>
+<pre><span class="p">&gt;</span> <span class="g">&amp; $mlkem keygen public2.der prive2.bin</span>
+<span class="p">&gt;</span> <span class="g">openssl pkeyutl -encap -pubin -inkey public2.der -keyform DER -out chiffre2.bin -secret secret2.bin</span>
+<span class="p">&gt;</span> <span class="g">Format-Hex secret2.bin</span>
+<span class="p">&gt;</span> <span class="g">&amp; $mlkem decaps prive2.bin chiffre2.bin</span></pre>
+</div>
+<p>Résultat attendu : OpenSSL accepte la clé publique produite par ml-kem-rs, et les deux secrets sont identiques.</p>
+<label class="chk" data-p="p4"><input type="checkbox" data-k="p4-4"><span>Secret identique des deux côtés (OpenSSL vers ml-kem-rs).</span></label>
+
+<h3>4.5 Même graine, même clé</h3>
+<p>La génération de clés est déterministe : à graine égale, deux implémentations conformes produisent exactement la même clé. La graine de 64 octets se compose de d puis z.</p>
+<div class="term" aria-label="PowerShell">
+<div class="term-bar"><i></i><i></i><i></i><span>PowerShell</span></div>
+<pre><span class="p">&gt;</span> <span class="g">$g = openssl rand -hex 64</span>
+<span class="p">&gt;</span> <span class="g">openssl genpkey -algorithm ML-KEM-768 -pkeyopt hexseed:$g -out prive3.pem</span>
+<span class="p">&gt;</span> <span class="g">openssl pkey -in prive3.pem -pubout -outform DER -out public3-openssl.der</span>
+<span class="p">&gt;</span> <span class="g">&amp; $mlkem graine $g public3-rs.der prive3-rs.bin</span>
+<span class="p">&gt;</span> <span class="g">Get-FileHash public3-openssl.der, public3-rs.der</span></pre>
+</div>
+<p>Résultat attendu : les deux empreintes SHA-256 sont identiques. En complément, les premiers octets de <code>Format-Hex prive3-rs.bin</code> sont ceux de la rubrique <code>dk</code> de <code>openssl pkey -in prive3.pem -text -noout</code>.</p>
+<label class="chk" data-p="p4"><input type="checkbox" data-k="p4-5"><span>Même graine : clés publiques identiques (empreintes égales) et début de clé privée identique.</span></label>
+
+<h3>4.6 Même rejet implicite</h3>
+<p>Avec un chiffré modifié, les deux implémentations doivent renvoyer la même valeur de rejet, calculée à partir du secret z de la clé privée et du chiffré. La sous-étape réutilise les clés de 4.5.</p>
+<div class="term" aria-label="PowerShell">
+<div class="term-bar"><i></i><i></i><i></i><span>PowerShell</span></div>
+<pre><span class="p">&gt;</span> <span class="g">&amp; $mlkem encaps public3-rs.der chiffre3.bin</span>
+<span class="p">&gt;</span> <span class="g">$b = [IO.File]::ReadAllBytes("$PWD\chiffre3.bin")</span>
+<span class="p">&gt;</span> <span class="g">$b[0] = $b[0] -bxor 1</span>
+<span class="p">&gt;</span> <span class="g">[IO.File]::WriteAllBytes("$PWD\abime.bin", $b)</span>
+<span class="p">&gt;</span> <span class="g">openssl pkeyutl -decap -inkey prive3.pem -in abime.bin -secret rejet.bin</span>
+<span class="p">&gt;</span> <span class="g">Format-Hex rejet.bin</span>
+<span class="p">&gt;</span> <span class="g">&amp; $mlkem decaps prive3-rs.bin abime.bin</span></pre>
+</div>
+<p>Résultat attendu : les deux valeurs de rejet sont identiques entre elles et différentes du secret affiché par l'encapsulation.</p>
+<label class="chk" data-p="p4"><input type="checkbox" data-k="p4-6"><span>Même valeur de rejet dans OpenSSL et ml-kem-rs.</span></label>
+
+<h3>4.7 Lire et lancer le test automatique</h3>
+<p>Lire <code>examples/interop_openssl.rs</code> et vérifier qu'il enchaîne les mêmes opérations que les sous-étapes 4.3 à 4.6, puis le lancer depuis <code>pqc-lab/ml-kem-rs</code>.</p>
+<div class="term" aria-label="PowerShell">
+<div class="term-bar"><i></i><i></i><i></i><span>PowerShell</span></div>
+<pre><span class="p">&gt;</span> <span class="g">cargo run --release --example interop_openssl</span></pre>
+</div>
+<div class="term" aria-label="Résultat attendu">
+<div class="term-bar"><i></i><i></i><i></i><span>Résultat attendu</span></div>
+<pre>1. Même graine, même clé publique            20/20 OK
+2. ml-kem-rs encapsule, OpenSSL décapsule    20/20 OK
+3. OpenSSL encapsule, ml-kem-rs décapsule    20/20 OK
+4. Chiffré modifié, même rejet implicite     20/20 OK</pre>
+</div>
+<label class="chk" data-p="p4"><input type="checkbox" data-k="p4-7"><span>Programme lu et compris ; quatre lignes à 20/20.</span></label>
+<p><label for="notes-p4">Notes personnelles</label></p>
+<textarea id="notes-p4" class="notes" data-v="notes-p4" rows="4"></textarea>
+</section>
+
+<section>
+<h2 id="mutation">Partie 5 : le test des tests</h2>
+<p>Un test qui réussit toujours ne prouve rien. Le test de mutation consiste à introduire volontairement une erreur dans le code et à vérifier que les tests la détectent. Durée estimée : 2 heures.</p>
+
+<h3>5.1 Supprimer le rejet implicite</h3>
+<ol>
+<li>Ouvrir <code>src/kem.rs</code> et trouver, dans la fonction <code>decaps_internal</code> (vers la ligne 126), la ligne <code>key[i] ^= mask &amp; (key[i] ^ rejet[i]);</code>. C'est elle qui remplace la clé par la valeur de rejet quand le chiffré est modifié.</li>
+<li>La neutraliser en ajoutant <code>//</code> au début, puis enregistrer.</li>
+<li>Prédire dans les notes quels tests vont échouer, puis lancer tous les tests sans arrêt au premier échec :</li>
+</ol>
+<div class="term" aria-label="PowerShell">
+<div class="term-bar"><i></i><i></i><i></i><span>PowerShell</span></div>
+<pre><span class="p">&gt;</span> <span class="g">cargo test --release --no-fail-fast</span></pre>
+</div>
+<div class="term" aria-label="Résultat attendu">
+<div class="term-bar"><i></i><i></i><i></i><span>Résultat attendu</span></div>
+<pre>test kem::tests::chiffre_trafique_rejete ... FAILED
+test un_bit_change_tout ... FAILED
+test vecteurs_nist ... FAILED</pre>
+</div>
+<p>Résultat attendu : ces trois tests échouent, un dans chaque série, et le compilateur signale que les variables <code>mask</code> et <code>rejet</code> ne sont plus utilisées.</p>
+<label class="chk" data-p="p5"><input type="checkbox" data-k="p5-1"><span>Mutation détectée par les trois tests attendus ; prédiction comparée au résultat.</span></label>
+
+<h3>5.2 Restaurer et confirmer</h3>
+<div class="term" aria-label="PowerShell">
+<div class="term-bar"><i></i><i></i><i></i><span>PowerShell</span></div>
+<pre><span class="p">&gt;</span> <span class="g">git checkout -- src/kem.rs</span>
+<span class="p">&gt;</span> <span class="g">cargo test --release</span></pre>
+</div>
+<p>Résultat attendu : tous les tests réussissent de nouveau, et <code>git status</code> n'affiche plus aucune modification.</p>
+<label class="chk" data-p="p5"><input type="checkbox" data-k="p5-2"><span>Code restauré ; tous les tests réussissent.</span></label>
+
+<h3>5.3 Mutations libres</h3>
+<p>Choisir trois modifications, par exemple une constante, un signe ou une borne de boucle dans <code>src/ntt.rs</code> ou <code>src/codage.rs</code>. Pour chacune : noter la modification et la prédiction, lancer les tests, noter le résultat, restaurer avec <code>git checkout -- src</code>. Une mutation qu'aucun test ne détecte n'est pas un échec de l'exercice : c'est une information, à consigner.</p>
+<div class="tw"><table class="saisie" style="min-width:520px">
+<thead><tr><th>Mutation</th><th>Prédiction</th><th>Tests en échec</th></tr></thead>
+<tbody>
+<tr><td><input data-v="mut1a" aria-label="Mutation 1"></td><td><input data-v="mut1b" aria-label="Prédiction 1"></td><td><input data-v="mut1c" aria-label="Résultat 1"></td></tr>
+<tr><td><input data-v="mut2a" aria-label="Mutation 2"></td><td><input data-v="mut2b" aria-label="Prédiction 2"></td><td><input data-v="mut2c" aria-label="Résultat 2"></td></tr>
+<tr><td><input data-v="mut3a" aria-label="Mutation 3"></td><td><input data-v="mut3b" aria-label="Prédiction 3"></td><td><input data-v="mut3c" aria-label="Résultat 3"></td></tr>
+</tbody></table></div>
+<label class="chk" data-p="p5"><input type="checkbox" data-k="p5-3"><span>Trois mutations essayées et consignées ; code restauré.</span></label>
+<p><label for="notes-p5">Notes personnelles</label></p>
+<textarea id="notes-p5" class="notes" data-v="notes-p5" rows="4"></textarea>
+</section>
+
+<section>
+<h2 id="temps">Partie 6 : le temps et la performance</h2>
+<p>Une implémentation correcte peut laisser fuir un secret par son temps de calcul. La partie mesure les durées et applique un test statistique de fuite. Les mesures sur un ordinateur de bureau sont bruitées : elles servent à comprendre la méthode, pas à conclure sur la sécurité. Lecture préalable : la démonstration de <a href="comprendre.html#temps">fuite par le temps</a>. Durée estimée : 3 heures.</p>
+
+<h3>6.1 Mesurer les durées des opérations</h3>
+<div class="term" aria-label="PowerShell">
+<div class="term-bar"><i></i><i></i><i></i><span>PowerShell</span></div>
+<pre><span class="p">&gt;</span> <span class="g">cargo run --release --example echange</span>
+<span class="p">&gt;</span> <span class="g">cargo run --release --example profil</span></pre>
+</div>
+<p>Résultat attendu : des durées de l'ordre de 50 à 150 microsecondes pour la génération, l'encapsulation et la décapsulation, et de quelques microsecondes pour chaque brique (NTT, échantillonnage, SHA-3). Noter les valeurs obtenues : elles dépendent de la machine.</p>
+<label class="chk" data-p="p6"><input type="checkbox" data-k="p6-1"><span>Durées relevées pour les trois opérations et les briques.</span></label>
+
+<h3>6.2 Comparer les modes de compilation</h3>
+<p>Lancer <code>cargo run --example echange</code>, sans <code>--release</code>. Résultat attendu : des durées une dizaine de fois plus longues ou davantage (de l'ordre de la milliseconde au lieu de 50 à 150 microsecondes lors de la préparation de cette page), le code n'étant pas optimisé. Toute mesure de performance se fait donc en mode <code>--release</code>.</p>
+<label class="chk" data-p="p6"><input type="checkbox" data-k="p6-2"><span>Écart entre les deux modes constaté et noté.</span></label>
+
+<h3>6.3 Appliquer le test statistique de fuite</h3>
+<ol>
+<li>Lire l'en-tête de <code>examples/temps_constant.rs</code> : le programme chronomètre une opération sur deux classes d'entrées mélangées, puis compare les moyennes par un test t de Welch. Au-delà de |t| = 4,5, une fuite est probable.</li>
+<li>Lancer le programme trois fois et reporter la valeur de |t| des lignes ML-KEM-768.</li>
+</ol>
+<div class="term" aria-label="PowerShell">
+<div class="term-bar"><i></i><i></i><i></i><span>PowerShell</span></div>
+<pre><span class="p">&gt;</span> <span class="g">cargo run --release --example temps_constant</span></pre>
+</div>
+<div class="tw"><table class="saisie" style="min-width:520px">
+<thead><tr><th>Exécution</th><th>Témoin</th><th>Décapsulation 768</th><th>Encapsulation 768</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><input data-v="t1a" aria-label="Témoin 1"></td><td><input data-v="t1b" aria-label="Décapsulation 1"></td><td><input data-v="t1c" aria-label="Encapsulation 1"></td></tr>
+<tr><td>2</td><td><input data-v="t2a" aria-label="Témoin 2"></td><td><input data-v="t2b" aria-label="Décapsulation 2"></td><td><input data-v="t2c" aria-label="Encapsulation 2"></td></tr>
+<tr><td>3</td><td><input data-v="t3a" aria-label="Témoin 3"></td><td><input data-v="t3b" aria-label="Décapsulation 3"></td><td><input data-v="t3c" aria-label="Encapsulation 3"></td></tr>
+</tbody></table></div>
+<p>Résultat attendu : le témoin, une comparaison volontairement naïve, dépasse largement le seuil (plusieurs centaines ou milliers) ; les lignes ML-KEM restent le plus souvent sous 4,5. Une exécution isolée peut franchir le seuil sous l'effet du bruit de la machine : lors de la préparation de cette page, une ligne a donné 4,89 puis 1,39 à l'exécution suivante.</p>
+<div class="note retenir"><div class="nt">À retenir</div><p>Un dépassement qui ne se reproduit pas relève du bruit ; un dépassement systématique signale une fuite probable. Une conclusion fiable demande des mesures répétées sur un matériel dédié, comme un microcontrôleur sans système d'exploitation.</p></div>
+<label class="chk" data-p="p6"><input type="checkbox" data-k="p6-3"><span>Trois exécutions relevées ; rôle du témoin et du seuil compris.</span></label>
+
+<h3>6.4 Chronométrer soi-même la décapsulation</h3>
+<p>Dans <code>mon-essai</code>, mesurer la durée moyenne de 2 000 décapsulations d'un chiffré valide, puis de 2 000 décapsulations du chiffré modifié de la sous-étape 2.6. Résultat attendu : deux durées proches, à quelques pour cent près, et un écart qui change de sens d'une exécution à l'autre. Une durée nettement plus courte pour le chiffré modifié révélerait qu'il a été détecté plus tôt, donc une fuite.</p>
+<details><summary>Corrigé de la sous-étape 6.4</summary>
+<pre class="code">use std::time::Instant;
+// après avoir créé cle_privee, chiffre et abime :
+let n = 2000;
+let t = Instant::now();
+for _ in 0..n { let _ = cle_privee.decapsulate(&amp;chiffre); }
+println!("valide   : {:?}", t.elapsed() / n);
+let t = Instant::now();
+for _ in 0..n { let _ = cle_privee.decapsulate(&amp;abime); }
+println!("modifié  : {:?}", t.elapsed() / n);</pre>
+</details>
+<label class="chk" data-p="p6"><input type="checkbox" data-k="p6-4"><span>Durées valide et modifié mesurées et comparées.</span></label>
+<p><label for="notes-p6">Notes personnelles</label></p>
+<textarea id="notes-p6" class="notes" data-v="notes-p6" rows="4"></textarea>
+</section>
+
+<section>
+<h2 id="code">Partie 7 : la lecture du code</h2>
+<p>La partie établit la correspondance entre la norme et le code, algorithme par algorithme, puis compare la librairie à la seconde implémentation en Python. Elle demande d'avoir FIPS 203 ouvert à côté du code. Durée estimée : 4 heures.</p>
+
+<h3>7.1 Situer chaque algorithme de FIPS 203 dans le code</h3>
+<p>Pour chaque algorithme, trouver le fichier et la fonction correspondants dans <code>src</code>. Une recherche du mot « algorithme » dans les fichiers (Ctrl + Maj + F dans VS Code) en localise la plupart ; deux ne sont pas signalés de cette façon et demandent une recherche par le nom.</p>
+<div class="tw"><table class="saisie" style="min-width:560px">
+<thead><tr><th class="n">N°</th><th>Algorithme</th><th>Fichier</th><th>Fonction</th></tr></thead>
+<tbody>
+<tr><td class="n">5</td><td><em>ByteEncode</em></td><td><input data-v="alg5f" aria-label="Fichier de l'algorithme 5"></td><td><input data-v="alg5g" aria-label="Fonction de l'algorithme 5"></td></tr>
+<tr><td class="n">6</td><td><em>ByteDecode</em></td><td><input data-v="alg6f" aria-label="Fichier de l'algorithme 6"></td><td><input data-v="alg6g" aria-label="Fonction de l'algorithme 6"></td></tr>
+<tr><td class="n">7</td><td><em>SampleNTT</em></td><td><input data-v="alg7f" aria-label="Fichier de l'algorithme 7"></td><td><input data-v="alg7g" aria-label="Fonction de l'algorithme 7"></td></tr>
+<tr><td class="n">8</td><td><em>SamplePolyCBD</em></td><td><input data-v="alg8f" aria-label="Fichier de l'algorithme 8"></td><td><input data-v="alg8g" aria-label="Fonction de l'algorithme 8"></td></tr>
+<tr><td class="n">9</td><td><em>NTT</em></td><td><input data-v="alg9f" aria-label="Fichier de l'algorithme 9"></td><td><input data-v="alg9g" aria-label="Fonction de l'algorithme 9"></td></tr>
+<tr><td class="n">10</td><td><em>NTT inverse</em></td><td><input data-v="alg10f" aria-label="Fichier de l'algorithme 10"></td><td><input data-v="alg10g" aria-label="Fonction de l'algorithme 10"></td></tr>
+<tr><td class="n">11</td><td><em>MultiplyNTTs</em></td><td><input data-v="alg11f" aria-label="Fichier de l'algorithme 11"></td><td><input data-v="alg11g" aria-label="Fonction de l'algorithme 11"></td></tr>
+<tr><td class="n">12</td><td><em>BaseCaseMultiply</em></td><td><input data-v="alg12f" aria-label="Fichier de l'algorithme 12"></td><td><input data-v="alg12g" aria-label="Fonction de l'algorithme 12"></td></tr>
+<tr><td class="n">13</td><td><em>K-PKE.KeyGen</em></td><td><input data-v="alg13f" aria-label="Fichier de l'algorithme 13"></td><td><input data-v="alg13g" aria-label="Fonction de l'algorithme 13"></td></tr>
+<tr><td class="n">14</td><td><em>K-PKE.Encrypt</em></td><td><input data-v="alg14f" aria-label="Fichier de l'algorithme 14"></td><td><input data-v="alg14g" aria-label="Fonction de l'algorithme 14"></td></tr>
+<tr><td class="n">15</td><td><em>K-PKE.Decrypt</em></td><td><input data-v="alg15f" aria-label="Fichier de l'algorithme 15"></td><td><input data-v="alg15g" aria-label="Fonction de l'algorithme 15"></td></tr>
+<tr><td class="n">16</td><td><em>ML-KEM.KeyGen_internal</em></td><td><input data-v="alg16f" aria-label="Fichier de l'algorithme 16"></td><td><input data-v="alg16g" aria-label="Fonction de l'algorithme 16"></td></tr>
+<tr><td class="n">17</td><td><em>ML-KEM.Encaps_internal</em></td><td><input data-v="alg17f" aria-label="Fichier de l'algorithme 17"></td><td><input data-v="alg17g" aria-label="Fonction de l'algorithme 17"></td></tr>
+<tr><td class="n">18</td><td><em>ML-KEM.Decaps_internal</em></td><td><input data-v="alg18f" aria-label="Fichier de l'algorithme 18"></td><td><input data-v="alg18g" aria-label="Fonction de l'algorithme 18"></td></tr>
+<tr><td class="n">19</td><td><em>ML-KEM.KeyGen</em></td><td><input data-v="alg19f" aria-label="Fichier de l'algorithme 19"></td><td><input data-v="alg19g" aria-label="Fonction de l'algorithme 19"></td></tr>
+<tr><td class="n">20</td><td><em>ML-KEM.Encaps</em></td><td><input data-v="alg20f" aria-label="Fichier de l'algorithme 20"></td><td><input data-v="alg20g" aria-label="Fonction de l'algorithme 20"></td></tr>
+<tr><td class="n">21</td><td><em>ML-KEM.Decaps</em></td><td><input data-v="alg21f" aria-label="Fichier de l'algorithme 21"></td><td><input data-v="alg21g" aria-label="Fonction de l'algorithme 21"></td></tr>
+</tbody></table></div>
+<details><summary>Corrigé de la sous-étape 7.1</summary>
+<pre class="code"> 5  ByteEncode               codage.rs, byte_encode
+ 6  ByteDecode               codage.rs, byte_decode
+ 7  SampleNTT                codage.rs, sample_ntt
+ 8  SamplePolyCBD            codage.rs, sample_poly_cbd
+ 9  NTT                      ntt.rs, ntt
+10  NTT inverse              ntt.rs, ntt_inv
+11  MultiplyNTTs             ntt.rs, multiply_ntts
+12  BaseCaseMultiply         ntt.rs, dans multiply_ntts
+13  K-PKE.KeyGen             kpke.rs, keygen
+14  K-PKE.Encrypt            kpke.rs, encrypt
+15  K-PKE.Decrypt            kpke.rs, decrypt
+16  ML-KEM.KeyGen_internal   kem.rs, keygen_internal
+17  ML-KEM.Encaps_internal   kem.rs, encaps_internal
+18  ML-KEM.Decaps_internal   kem.rs, decaps_internal
+19  ML-KEM.KeyGen            lib.rs, generate
+20  ML-KEM.Encaps            lib.rs, encapsulate
+21  ML-KEM.Decaps            lib.rs, decapsulate</pre>
+</details>
+<label class="chk" data-p="p7"><input type="checkbox" data-k="p7-1"><span>Les 17 algorithmes situés dans le code.</span></label>
+
+<h3>7.2 Comparer un algorithme ligne à ligne</h3>
+<p>Choisir l'algorithme 18 (<em>ML-KEM.Decaps_internal</em>, page 34 de FIPS 203) et la fonction <code>decaps_internal</code> de <code>src/kem.rs</code>. Pour chaque ligne de l'algorithme, repérer la ligne de code correspondante. Résultat attendu : toutes les lignes se retrouvent ; la comparaison finale entre les deux chiffrés est écrite sans instruction <code>if</code>, pour que le temps ne dépende pas du résultat.</p>
+<label class="chk" data-p="p7"><input type="checkbox" data-k="p7-2"><span>Algorithme 18 comparé ligne à ligne ; absence de branchement comprise.</span></label>
+
+<h3>7.3 Comparer à la seconde implémentation</h3>
+<p>Le dépôt contient une seconde implémentation, en Python, dans <code>outils/reference.py</code>. Elle aussi a été écrite par l'IA : elle ne vaut pas preuve indépendante, contrairement à OpenSSL. La lancer depuis <code>pqc-lab/ml-kem-rs</code> :</p>
+<div class="term" aria-label="PowerShell">
+<div class="term-bar"><i></i><i></i><i></i><span>PowerShell</span></div>
+<pre><span class="p">&gt;</span> <span class="g">cargo run -q --release --example controle | python outils/reference.py</span></pre>
+</div>
+<div class="term" aria-label="Résultat attendu">
+<div class="term-bar"><i></i><i></i><i></i><span>Résultat attendu</span></div>
+<pre>24 cas identiques entre Rust et la référence Python</pre>
+</div>
+<label class="chk" data-p="p7"><input type="checkbox" data-k="p7-3"><span>Comparaison lancée ; limite de cette seconde implémentation comprise.</span></label>
+<p><label for="notes-p7">Notes personnelles</label></p>
+<textarea id="notes-p7" class="notes" data-v="notes-p7" rows="4"></textarea>
+</section>
+
+<section>
+<h2 id="limites">Partie 8 : les limites et le compte rendu</h2>
+<p>La dernière partie fixe ce que la semaine a démontré, et surtout ce qu'elle n'a pas démontré, avant toute présentation des résultats. Durée estimée : 2 heures.</p>
+
+<h3>8.1 Recenser les limites</h3>
+<p>Pour chaque limite ci-dessous, retrouver la partie de la semaine qui la met en évidence, ou constater qu'aucune ne la couvre.</p>
+<label class="chk" data-p="p8"><input type="checkbox" data-k="p8-1"><span>Canaux auxiliaires : mesures sur ordinateur de bureau seulement, aucune sur microcontrôleur ni par la consommation électrique.</span></label>
+<label class="chk" data-p="p8"><input type="checkbox" data-k="p8-2"><span>Aléa : la qualité du générateur du système n'est pas évaluée.</span></label>
+<label class="chk" data-p="p8"><input type="checkbox" data-k="p8-3"><span>Mémoire : l'effacement des secrets après usage n'est pas vérifié par un outil.</span></label>
+<label class="chk" data-p="p8"><input type="checkbox" data-k="p8-4"><span>Audit : aucun examen du code par un tiers.</span></label>
+<label class="chk" data-p="p8"><input type="checkbox" data-k="p8-5"><span>Validation : aucun passage par un laboratoire accrédité (CAVP).</span></label>
+
+<h3>8.2 Rédiger le compte rendu</h3>
+<p>Rédiger une page avec le plan suivant, en ne citant que les résultats obtenus soi-même :</p>
+<ol>
+<li>Objet : librairie, version (identifiant du commit, obtenu par <code>git log -1</code>), dates de la vérification.</li>
+<li>Méthode : les parties réalisées et leurs sources (FIPS 203, fichiers ACVP du NIST, OpenSSL 3.5).</li>
+<li>Résultats : pour chaque partie, le résultat obtenu, y compris les écarts constatés.</li>
+<li>Limites : la liste de la sous-étape 8.1.</li>
+<li>Suites proposées.</li>
+</ol>
+<label class="chk" data-p="p8"><input type="checkbox" data-k="p8-6"><span>Compte rendu rédigé et relu.</span></label>
+<p><label for="notes-p8">Notes personnelles</label></p>
+<textarea id="notes-p8" class="notes" data-v="notes-p8" rows="4"></textarea>
+</section>
+
+</article>
+</div>
+</main>
+
+<div id="site-footer"></div>
+<nav id="site-tabbar"></nav>
+<script src="assets/glossary.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/tester.js"></script>
+<i id="fin" hidden></i>
+</body>
+</html>

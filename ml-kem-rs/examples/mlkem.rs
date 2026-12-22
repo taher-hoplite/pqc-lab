@@ -1,5 +1,6 @@
 //! Outil en ligne de commande, ML-KEM-768, pour des essais à la main (par exemple avec OpenSSL).
 //!   cargo run -q --release --example mlkem -- keygen public.der prive.bin
+//!   cargo run -q --release --example mlkem -- graine <128 caractères hexa> public.der prive.bin
 //!   cargo run -q --release --example mlkem -- encaps public.der chiffre.bin
 //!   cargo run -q --release --example mlkem -- decaps prive.bin chiffre.bin
 //!
@@ -32,6 +33,17 @@ fn main() {
             println!("clé publique : {public} ({} octets)", ENTETE.len() + ek.as_bytes().len());
             println!("clé privée   : {prive} ({} octets)", dk.as_bytes().len());
         }
+        ["graine", hexa, public, prive] => {
+            let g: Vec<u8> = (0..hexa.len() / 2)
+                .map(|i| u8::from_str_radix(&hexa[2 * i..2 * i + 2], 16).expect("graine : caractères hexadécimaux attendus"))
+                .collect();
+            assert_eq!(g.len(), 64, "graine : 64 octets attendus (d puis z), soit 128 caractères");
+            let (ek, dk) = generate_from_seed(ML_KEM_768, &g[..32].try_into().unwrap(), &g[32..].try_into().unwrap());
+            fs::write(public, [&ENTETE[..], ek.as_bytes()].concat()).unwrap();
+            fs::write(prive, dk.as_bytes()).unwrap();
+            println!("clé publique : {public} ({} octets)", ENTETE.len() + ek.as_bytes().len());
+            println!("clé privée   : {prive} ({} octets)", dk.as_bytes().len());
+        }
         ["encaps", public, chiffre] => {
             let der = lire(public);
             let brut = der.strip_prefix(&ENTETE[..]).unwrap_or(&der);
@@ -47,7 +59,7 @@ fn main() {
             println!("secret  : {}", hex(dk.decapsulate(&c).unwrap().as_bytes()));
         }
         _ => {
-            eprintln!("usage :\n  mlkem keygen <public.der> <prive.bin>\n  mlkem encaps <public.der> <chiffre.bin>\n  mlkem decaps <prive.bin> <chiffre.bin>");
+            eprintln!("usage :\n  mlkem keygen <public.der> <prive.bin>\n  mlkem graine <hexa> <public.der> <prive.bin>\n  mlkem encaps <public.der> <chiffre.bin>\n  mlkem decaps <prive.bin> <chiffre.bin>");
             std::process::exit(2);
         }
     }

@@ -17,6 +17,7 @@
     { id: 'demarche', sec: 'crypto', href: 'demarche.html', label: 'De la norme à la librairie', sub: 'Démarche et choix de conception' },
     { id: 'impl',   sec: 'crypto', href: 'implementer.html',   label: 'Implémenter ML-KEM', sub: 'La norme FIPS 203 traduite en Rust' },
     { id: 'verif',  sec: 'crypto', href: 'verifier.html',      label: 'Vérifier avec les vecteurs du NIST', sub: 'Les 240 cas ACVP de FIPS 203' },
+    { id: 'tester', sec: 'crypto', href: 'tester.html',        label: 'Tester la librairie', sub: 'Vérification humaine, partie par partie' },
     { id: 'gloss',  sec: 'crypto', href: 'glossaire.html',     label: 'Glossaire', sub: 'Les termes techniques, par thème' },
     { id: 'otspec', sec: 'ot',     href: 'specialite-ot.html', label: 'Spécialité OT', sub: 'Entrée de la spécialité OT et IoT' },
     { id: 'iot',    sec: 'ot',     href: 'iot.html',           label: 'Objets contraints', sub: 'Objets contraints : tailles, radio, énergie' },
