@@ -518,6 +518,72 @@
     });
   }
 
+  /* ---------- Ouverture de l'app installée : grille de points ou logo, réglable dans le menu ---------- */
+  function ouverture() {
+    var installee = navigator.standalone === true || (!!window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    if (!installee || window.name === 'voisine' || !root.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var STYLES = [['grille', 'Grille'], ['logo', 'Logo'], ['non', 'Aucune']], TEMPS = [['700', 'Rapide'], ['900', 'Normale'], ['1100', 'Lente']];
+    function lu(k, l, d) { var v = load(k); return l.some(function (x) { return x[0] === v; }) ? v : d; }
+    function style() { return lu('pqc-ouv', STYLES, 'grille'); }
+    function temps() { return lu('pqc-ouv-t', TEMPS, '900'); }
+
+    function joue() {
+      if (style() === 'non' || document.querySelector('.ouv')) return;
+      var D = style() === 'logo' ? 740 : +temps(), W = innerWidth, Hh = innerHeight, L = 132, cx = W / 2, cy = Hh / 2, FOND = '6,11,14', marque = document.querySelector('.brand svg');
+      var o = document.createElement('div'); o.className = 'ouv'; o.setAttribute('aria-hidden', 'true'); o.innerHTML = '<canvas></canvas><div class="ouv-l">' + LOGO + '</div>'; body.appendChild(o);
+      var cv = o.firstChild, lg = o.lastChild, g = cv.getContext('2d'), R = Math.min(2, window.devicePixelRatio || 1), fini = false;
+      cv.width = W * R; cv.height = Hh * R; g.scale(R, R); g.fillStyle = 'rgb(' + FOND + ')'; g.fillRect(0, 0, W, Hh);
+      function pose(x, y, s) { return 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')'; }
+      var depart = pose(cx - L / 2, cy - L / 2, 1); lg.style.transform = depart;
+      function fin() { if (fini) return; fini = true; marque.style.visibility = ''; o.remove(); }
+      o.addEventListener('click', function (e) { e.stopPropagation(); fin(); }); setTimeout(fin, D + 1500);
+
+      /* Une vague de points part du logo, la page apparaît en fondu derrière elle */
+      function grille() {
+        var M = Math.hypot(cx, cy), F = .34, PAS = 15, t0 = performance.now();
+        lg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: D * .3, fill: 'both' });
+        (function trace(n) {
+          var p = Math.min(1, Math.max(0, (n - t0) / D)); if (fini) return; if (p === 1) { fin(); return; }
+          var r = (1 - Math.pow(1 - p, 1.6)) * (1 + F) * M, v = g.createRadialGradient(cx, cy, Math.max(0, r - F * M), cx, cy, Math.max(1, r));
+          v.addColorStop(0, 'rgba(' + FOND + ',0)'); v.addColorStop(1, 'rgb(' + FOND + ')');
+          g.clearRect(0, 0, W, Hh); g.fillStyle = v; g.fillRect(0, 0, W, Hh); g.fillStyle = '#3ddc97';
+          for (var y = PAS / 2; y < Hh; y += PAS) for (var x = (W % PAS) / 2; x < W; x += PAS) {
+            var q = (r - Math.hypot(x - cx, y - cy)) / (F * M); if (q <= 0 || q >= 1) continue;
+            var h = Math.sin(Math.PI * q), c = 5 * h; g.globalAlpha = h * .85; g.fillRect(x - c / 2, y - c / 2, c, c);
+          }
+          g.globalAlpha = 1; requestAnimationFrame(trace);
+        })(t0);
+      }
+      /* Le point central bouge, puis le logo rejoint sa place dans l'en-tête */
+      function logo() {
+        var b = marque.getBoundingClientRect(), d1 = D * .4, d2 = D * .6; marque.style.visibility = 'hidden';
+        lg.querySelectorAll('circle')[4].animate([{ transform: 'none' }, { transform: 'translate(-1.4px,1.2px)' }, { transform: 'none' }], { duration: d1, easing: 'ease-in-out' });
+        cv.animate([{ opacity: 1 }, { opacity: 0 }], { duration: d2 * .75, delay: d1 + d2 * .2, fill: 'both' });
+        lg.animate([{ transform: depart }, { transform: pose(b.left, b.top, b.width / L) }], { duration: d2, delay: d1, easing: EASE, fill: 'both' }).onfinish = fin;
+      }
+      requestAnimationFrame(function () { requestAnimationFrame(function () { if (!fini) (style() === 'logo' ? logo : grille)(); }); });
+    }
+
+    /* Au lancement seulement, pas d'une page à l'autre */
+    try { if (!sessionStorage.getItem('pqc-ouvert')) { sessionStorage.setItem('pqc-ouvert', '1'); if (style() !== 'non') { window.PQC_titre = true; joue(); } } } catch (e) {}
+
+    var sh = document.getElementById('sheet'); if (!sh) return;
+    function choix(nom, titre, l) { return '<div class="ouv-r" data-r="' + nom + '"><span id="ouv-' + nom + '">' + titre + '</span><div class="seg" role="group" aria-labelledby="ouv-' + nom + '">' + l.map(function (x) { return '<button type="button" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div></div>'; }
+    var z = document.createElement('div'); z.className = 'ouv-p';
+    z.innerHTML = '<h5>Ouverture de l’app</h5>' + choix('style', 'Animation', STYLES) + choix('temps', 'Vitesse', TEMPS) + '<button type="button" class="btn sec ouv-e">Revoir l’animation</button>';
+    sh.appendChild(z);
+    function peint() {
+      z.querySelectorAll('[data-r] button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === (b.closest('[data-r]').getAttribute('data-r') === 'style' ? style() : temps()))); });
+      z.querySelector('[data-r="temps"]').hidden = style() !== 'grille'; z.querySelector('.ouv-e').hidden = style() === 'non';
+    }
+    z.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.classList.contains('ouv-e')) { joue(); return; }
+      save(b.closest('[data-r]').getAttribute('data-r') === 'style' ? 'pqc-ouv' : 'pqc-ouv-t', b.getAttribute('data-v')); peint();
+    });
+    peint();
+  }
+
   /* ---------- Balayage au doigt : onglets du bas et jours de l'ECW ---------- */
   function swipe() {
     var H = document.documentElement, bar = document.querySelector('.tabbar'); if (!bar || !window.PointerEvent || window.name === 'voisine') return;
@@ -742,7 +808,7 @@
     window.addEventListener('scroll', function () { if (cur) place(cur, false); }, { passive: true });
   }
 
-  buildChrome(); buildSubnav(); buildRail(); badgeTips(); newTabLinks(); wireChrome(); glideWatch(); motion(); anchors(); buildToc(); watchToc(); glossMove(); tooltips(); sourceTips(); tabs(); offline(); swipe();
+  buildChrome(); ouverture(); buildSubnav(); buildRail(); badgeTips(); newTabLinks(); wireChrome(); glideWatch(); motion(); anchors(); buildToc(); watchToc(); glossMove(); tooltips(); sourceTips(); tabs(); offline(); swipe();
   document.querySelectorAll('.sheet>*').forEach(function (e, i) { e.style.setProperty('--i', i); });
   decode(document.querySelector('.hero h1, .pagehead h1'));
   window.PQC = {

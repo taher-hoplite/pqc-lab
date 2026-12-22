@@ -857,3 +857,13 @@ details.discret[open] summary{margin-bottom:6px}
   .bal-on .tabbar a[aria-current="page"]{border-top-color:transparent}
 }
 @media print{.voisine{display:none}}
+
+/* ---------- Ouverture de l'app installée ---------- */
+.ouv{--accent:#3ddc97;position:fixed;inset:0;z-index:300;overflow:hidden;touch-action:none}
+.ouv canvas{position:absolute;inset:0;width:100%;height:100%}
+.ouv-l{position:absolute;left:0;top:0;width:132px;height:132px;transform-origin:0 0}
+.ouv-l svg{display:block;width:100%;height:100%}
+.ouv-r{margin:12px 0 0}
+.ouv-r>span{display:block;margin:0 0 6px;font-size:.88rem;color:var(--fg-2)}
+.ouv-p [hidden]{display:none}
+.ouv-e{margin:16px 0 0}
