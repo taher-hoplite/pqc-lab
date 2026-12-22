@@ -550,10 +550,7 @@ article .card h3{margin-bottom:6px}
 .has-rail article>.pagehead{padding:0 0 18px}
 .has-rail article>.pagehead h1{font-size:clamp(1.8rem,4.2vw,2.5rem)}
 .has-rail article>.pagehead .lead{max-width:none}
-/* Texte justifié avec césure, comme dans un livre */
-@media (min-width:760px){
-  article>p,article :is(section,.lv2,.lv3,details)>p,article :is(section,.lv2,.lv3)>:is(ul,ol)>li,article .note p,article table.just td:nth-child(3){text-align:justify;hyphens:auto;-webkit-hyphens:auto}
-}
+article table.just td:nth-child(3){text-align:justify;hyphens:auto;-webkit-hyphens:auto}
 
 /* Pages de présentation : liste plutôt que grille de cartes */
 .grid.lst{display:block}
@@ -633,16 +630,15 @@ article .card p,article .card li{font-size:.9rem}
 .has-rail article .card p,.has-rail article .card li{font-size:calc(var(--read)*.82)}
 .has-rail .rail .rl a,.has-rail .rail .rl .soon2{font-size:.9rem}
 
-/* Justification partout dans le texte courant, y compris intro et listes, sauf outils et tableaux */
-@media (min-width:760px){
-  .has-rail article :is(p,li,.lead){text-align:justify;hyphens:auto;-webkit-hyphens:auto;text-justify:inter-word}
-  .has-rail article :is(.tool,table,.term,.tw,.crumbs,.meta,.nt,.badge,.chip,.tabs,.seg) :is(p,li,div,span){text-align:left}
-  .has-rail article .meta,.has-rail article .crumbs{text-align:left}
-}
+/* Texte courant justifié avec césure sur tous les écrans, outils et pied de page compris ; sauf tableaux, frises et étiquettes */
+:is(main,.ftr) :is(p,li,dd,figcaption,.verdict,.box,.q){text-align:justify;hyphens:auto;-webkit-hyphens:auto;text-justify:inter-word}
+:is(main,.ftr) :is(table,.term,.tw,.crumbs,.meta,.nt,.badge,.chip,.tabs,.seg) :is(p,li,div,span){text-align:left}
+:is(main,.ftr) :is(p,div,nav,li):is(.meta,.crumbs,.slot){text-align:left}
+main code{hyphens:manual;-webkit-hyphens:manual}
 
 /* Pas de fil d'Ariane : le menu du haut et le titre disent déjà où l'on est. Pages d'accueil de rubrique : la page est elle-même le menu, donc pas d'arbre. */
 .crumbs{display:none!important}
-.page.has-rail article{grid-column:2}
+@media (min-width:1020px){.page.has-rail article{grid-column:2}}
 
 .subnav-t{display:none}
 
