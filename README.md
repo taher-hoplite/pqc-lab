@@ -35,6 +35,7 @@ Le dépôt réunit deux éléments :
 | Page | Sujet |
 |---|---|
 | [Comprendre la cryptographie post-quantique](https://taher-hoplite.github.io/pqc-lab/comprendre.html) | Ce que l'ordinateur quantique remet en cause dans la cryptographie actuelle (algorithmes de Shor et Grover), nouveaux problèmes mathématiques, calendrier des standards |
+| [Cours ML-KEM](https://taher-hoplite.github.io/pqc-lab/cours.html) | Construction de ML-KEM en sept chapitres, avec démonstrations et exercices corrigés |
 | [ML-KEM expliqué](https://taher-hoplite.github.io/pqc-lab/ml-kem.html) | Fonctionnement de l'échange de clés, problème mathématique sous-jacent, déploiements actuels |
 | [De la norme à la librairie](https://taher-hoplite.github.io/pqc-lab/demarche.html) | Démarche suivie pour développer ml-kem-rs, choix de conception, domaine d'emploi |
 | [Implémenter ML-KEM](https://taher-hoplite.github.io/pqc-lab/implementer.html) | La norme FIPS 203 traduite en Rust, étape par étape |
