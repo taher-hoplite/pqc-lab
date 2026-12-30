@@ -54,6 +54,37 @@ article h4{margin:22px 0 6px;font:700 .95rem var(--mono)}
 .mk-eq{margin:0;font:400 .8rem/1.8 var(--mono);color:var(--fg-2);white-space:pre;overflow-x:auto}
 .mk-note{margin:8px 0 0;font:400 .76rem var(--mono);color:var(--fg-3)}
 #mk-result{margin-top:14px}
+
+/* Mise en page de manuel : seuls les encadrés portent de la couleur. */
+body::before{display:none}
+section.ch{--def:var(--accent-2);--prop:var(--accent);--ret:var(--amber)}
+section.ch :is(h2,h3,h4){font-family:var(--font);letter-spacing:-.01em}
+section.ch :is(h2,h3)::before,section.ch .note .nt::before{content:none}
+section.ch>h2{font-size:clamp(1.6rem,2vw + .8rem,2.1rem);border:0;padding:0 0 12px;border-bottom:2px solid var(--line-strong);margin-bottom:24px}
+section.ch>h3{font-size:1.35rem;margin:52px 0 14px}
+section.ch>h4{font-size:1.05rem;margin:30px 0 6px}
+section.ch>p.ch-n{font:600 .9rem var(--font)}
+section.ch :is(p,li,.note p){hyphens:manual;-webkit-hyphens:manual}
+section.ch abbr.g{text-decoration-color:var(--line-strong)}
+section.ch li::marker{color:var(--fg-3)}
+section.ch .note{position:relative;margin:34px 0 28px;padding:24px 22px 14px;border:1.5px solid var(--c,var(--line-strong));border-radius:4px;background:var(--bg-elev)}
+section.ch .note.def{--c:var(--def)}section.ch .note.prop{--c:var(--prop)}
+section.ch .note .nt{position:absolute;top:0;left:16px;right:16px;transform:translateY(-50%);display:flex;margin:0;font:600 .95rem/1.3 var(--font);letter-spacing:0;text-transform:none;color:var(--fg)}
+section.ch .note .nt b{background:var(--c,var(--fg-2));color:var(--bg);padding:4px 11px;border-radius:3px;white-space:nowrap}
+section.ch .note .nt span{background:var(--bg);border:1.5px solid var(--c);border-left:0;padding:2.5px 11px;border-radius:0 3px 3px 0}
+section.ch .note .nt b:has(+span){border-radius:3px 0 0 3px}
+section.ch .note>:is(p,ul){margin:0 0 10px}
+section.ch .note li{font-family:var(--serif);font-size:var(--read,1.125rem);line-height:1.6;margin-bottom:6px}
+section.ch .note.retenir{--c:var(--ret);background:color-mix(in srgb,var(--ret) 9%,var(--bg));border-color:color-mix(in srgb,var(--ret) 45%,var(--bg));margin-top:44px}
+section.ch .dem{border:0;padding:0 0 0 22px;margin:0 0 30px}
+section.ch .dem p{font-size:calc(var(--read,1.125rem)*.94);color:var(--fg-2)}
+section.ch .dem strong{font-style:italic;color:var(--fg)}
+section.ch .qed{float:right;color:var(--fg-3)}
+section.ch .fig{border:0;border-radius:4px;background:var(--bg-elev)}
+section.ch details{border-radius:4px}
+section.ch details>summary{font-family:var(--font);font-weight:600}
+section.ch .eq{font-size:1.3rem;margin:20px 0}
+@media (max-width:480px){section.ch .note{padding:26px 14px 10px}section.ch .note .nt{left:10px;right:10px;font-size:.86rem}section.ch .dem{padding-left:0}}
 </style>
 </head>
 <body data-page="cours">
@@ -77,75 +108,75 @@ article h4{margin:22px 0 6px;font:700 .95rem var(--mono)}
 
 <section class="ch">
 <h2 id="c0" style="margin-top:28px">Introduction</h2>
-<p>La cryptographie est l'étude des méthodes mathématiques qui protègent l'information contre un adversaire. Elle vise principalement trois propriétés : la <strong>confidentialité</strong>, qui réserve la lecture d'un message à ses destinataires ; l'<strong>intégrité</strong>, qui permet de détecter une modification ; l'<strong>authenticité</strong>, qui établit l'origine d'un message. Longtemps limitée aux usages militaires et diplomatiques, elle intervient aujourd'hui dans les paiements, les communications, les dossiers médicaux et les systèmes industriels.</p>
-<p>La situation de base est toujours la même. Deux parties, appelées par convention Alice et Bob, communiquent par un canal qu'elles ne contrôlent pas, tel qu'un réseau informatique. Un adversaire peut lire ce qui y circule. On suppose en outre qu'il connaît la méthode employée : selon le principe énoncé par Auguste Kerckhoffs en 1883, la sécurité ne doit reposer que sur le secret d'une donnée de petite taille, la <strong>clé</strong>.</p>
-<p>Pour que l'adversaire ne comprenne pas ce qu'il lit, Alice transforme son message avant de l'envoyer : il devient une suite de caractères sans signification apparente. Cette opération s'appelle le <strong>chiffrement</strong>. À la réception, Bob effectue l'opération inverse, le <strong>déchiffrement</strong>, et retrouve le message d'origine. La clé intervient dans ces deux opérations : elle détermine la façon dont le message est transformé, et il faut la connaître pour revenir en arrière. Bob y parvient donc, mais pas l'adversaire.</p>
-<p>Dans la forme la plus ancienne de chiffrement, Alice et Bob utilisent la même clé, l'une pour chiffrer, l'autre pour déchiffrer. Comme ils détiennent tous deux le même secret, ce chiffrement est dit <strong>symétrique</strong>. L'algorithme <abbr class="g" data-g="aes">AES</abbr> en est aujourd'hui l'exemple le plus répandu. Les algorithmes de ce type sont rapides et leur sécurité est bien étudiée, mais ils supposent résolue une question préalable : comment Alice et Bob obtiennent-ils la même clé, s'ils ne disposent que d'un canal observé par l'adversaire ? C'est le problème de la distribution des clés. Il a longtemps été traité par des moyens matériels, comme la remise de clés en main propre. Cette solution est inapplicable à un réseau ouvert, où des machines sans relation préalable établissent des connexions en permanence.</p>
+<p>La cryptographie est l'étude des méthodes mathématiques qui protègent l'information contre un adversaire. Elle vise principalement trois propriétés&nbsp;: la <strong>confidentialité</strong>, qui réserve la lecture d'un message à ses destinataires&nbsp;; l'<strong>intégrité</strong>, qui permet de détecter une modification&nbsp;; l'<strong>authenticité</strong>, qui établit l'origine d'un message. Longtemps limitée aux usages militaires et diplomatiques, elle intervient aujourd'hui dans les paiements, les communications, les dossiers médicaux et les systèmes industriels.</p>
+<p>La situation de base est toujours la même. Deux parties, appelées par convention Alice et Bob, communiquent par un canal qu'elles ne contrôlent pas, tel qu'un réseau informatique. Un adversaire peut lire ce qui y circule. On suppose en outre qu'il connaît la méthode employée&nbsp;: selon le principe énoncé par Auguste Kerckhoffs en 1883, la sécurité ne doit reposer que sur le secret d'une donnée de petite taille, la <strong>clé</strong>.</p>
+<p>Pour que l'adversaire ne comprenne pas ce qu'il lit, Alice transforme son message avant de l'envoyer&nbsp;: il devient une suite de caractères sans signification apparente. Cette opération s'appelle le <strong>chiffrement</strong>. À la réception, Bob effectue l'opération inverse, le <strong>déchiffrement</strong>, et retrouve le message d'origine. La clé intervient dans ces deux opérations&nbsp;: elle détermine la façon dont le message est transformé, et il faut la connaître pour revenir en arrière. Bob y parvient donc, mais pas l'adversaire.</p>
+<p>Dans la forme la plus ancienne de chiffrement, Alice et Bob utilisent la même clé, l'une pour chiffrer, l'autre pour déchiffrer. Comme ils détiennent tous deux le même secret, ce chiffrement est dit <strong>symétrique</strong>. L'algorithme <abbr class="g" data-g="aes">AES</abbr> en est aujourd'hui l'exemple le plus répandu. Les algorithmes de ce type sont rapides et leur sécurité est bien étudiée, mais ils supposent résolue une question préalable&nbsp;: comment Alice et Bob obtiennent-ils la même clé, s'ils ne disposent que d'un canal observé par l'adversaire&nbsp;? C'est le problème de la distribution des clés. Il a longtemps été traité par des moyens matériels, comme la remise de clés en main propre. Cette solution est inapplicable à un réseau ouvert, où des machines sans relation préalable établissent des connexions en permanence.</p>
 <p>Une première réponse est apportée en 1976 par Whitfield Diffie et Martin Hellman <a class="s" href="https://doi.org/10.1109/TIT.1976.1055638" data-t="New Directions in Cryptography" data-w="W. Diffie et M. Hellman, IEEE Transactions on Information Theory, 1976" data-c="Établissement d'une clé commune par des échanges publics.">[1]</a>. Dans leur méthode, le secret n'est jamais envoyé. Alice et Bob choisissent chacun un nombre qu'ils gardent pour eux, effectuent un calcul avec ce nombre et n'échangent que les résultats. En combinant son propre nombre avec le résultat reçu, chacun obtient la même valeur, qui devient la clé commune. L'adversaire voit passer les deux résultats, mais il lui faudrait remonter de l'un d'eux au nombre de départ. Ce calcul inverse, appelé <abbr class="g" data-g="logdiscret">logarithme discret</abbr>, est hors de portée des ordinateurs ordinaires lorsque les nombres sont assez grands.</p>
-<p>Deux ans plus tard, Ronald Rivest, Adi Shamir et Leonard Adleman publient une solution différente, le système <abbr class="g" data-g="rsa">RSA</abbr> <a class="s" href="https://doi.org/10.1145/359340.359342" data-t="A Method for Obtaining Digital Signatures and Public-Key Cryptosystems" data-w="R. Rivest, A. Shamir et L. Adleman, Communications of the ACM, 1978" data-c="Description du système RSA.">[2]</a>. Alice y possède deux clés : une <abbr class="g" data-g="clepub">clé publique</abbr>, que tout le monde peut utiliser pour lui chiffrer un message, et une clé privée, qu'elle seule détient et qui sert à déchiffrer. Bob choisit alors la clé commune et l'envoie chiffrée à Alice. Il faut pour cela que la clé publique ne révèle pas la clé privée. RSA l'obtient grâce aux nombres premiers : Alice en choisit deux très grands, qu'elle garde secrets, et publie leur produit. Multiplier ces deux nombres est immédiat, tandis que les retrouver à partir du produit, c'est-à-dire le factoriser, demanderait un temps démesuré.</p>
-<p>Les deux méthodes ont donc le même fondement, un calcul facile dans un sens et très long dans l'autre. L'adversaire dispose en principe de toute l'information nécessaire ; seul le temps de calcul l'arrête. Or cette protection dépend des machines disponibles. En 1994, Peter Shor décrit un algorithme <a class="s" href="https://arxiv.org/abs/quant-ph/9508027" data-t="Algorithms for Quantum Computation: Discrete Logarithms and Factoring" data-w="P. Shor, FOCS, 1994. Le lien mène à la version étendue." data-c="Factorisation et logarithme discret en temps polynomial sur un ordinateur quantique.">[3]</a> qui résoudrait rapidement le logarithme discret et la factorisation sur un ordinateur quantique, machine qui exploite les lois de la physique quantique pour effectuer autrement certains calculs. <abbr class="g" data-g="dh">Diffie-Hellman</abbr> et RSA seraient alors compromis tous les deux. Aucune machine connue n'atteint aujourd'hui la taille nécessaire, et la date à laquelle ce sera le cas est incertaine.</p>
-<p>La menace concerne néanmoins les communications actuelles, puisqu'un échange intercepté peut être conservé en vue d'un déchiffrement ultérieur. L'histoire en fournit un précédent. Dans le cadre du projet Venona, les États-Unis ont déchiffré à partir de 1946 une partie de messages soviétiques interceptés pendant la Seconde Guerre mondiale ; ce travail s'est poursuivi jusqu'en 1980 <a class="s" href="https://en.wikipedia.org/wiki/Venona_project" data-t="Venona project" data-w="Wikipédia en anglais, source secondaire" data-c="Déchiffrement, de 1946 à 1980, de messages soviétiques interceptés dans les années 1940.">[4]</a>. La cause était différente, une réutilisation de clés, mais la conséquence est la même : la confidentialité d'un message doit être évaluée sur toute la durée pendant laquelle son contenu reste sensible.</p>
+<p>Deux ans plus tard, Ronald Rivest, Adi Shamir et Leonard Adleman publient une solution différente, le système <abbr class="g" data-g="rsa">RSA</abbr> <a class="s" href="https://doi.org/10.1145/359340.359342" data-t="A Method for Obtaining Digital Signatures and Public-Key Cryptosystems" data-w="R. Rivest, A. Shamir et L. Adleman, Communications of the ACM, 1978" data-c="Description du système RSA.">[2]</a>. Alice y possède deux clés&nbsp;: une <abbr class="g" data-g="clepub">clé publique</abbr>, que tout le monde peut utiliser pour lui chiffrer un message, et une clé privée, qu'elle seule détient et qui sert à déchiffrer. Bob choisit alors la clé commune et l'envoie chiffrée à Alice. Il faut pour cela que la clé publique ne révèle pas la clé privée. RSA l'obtient grâce aux nombres premiers&nbsp;: Alice en choisit deux très grands, qu'elle garde secrets, et publie leur produit. Multiplier ces deux nombres est immédiat, tandis que les retrouver à partir du produit, c'est-à-dire le factoriser, demanderait un temps démesuré.</p>
+<p>Les deux méthodes ont donc le même fondement, un calcul facile dans un sens et très long dans l'autre. L'adversaire dispose en principe de toute l'information nécessaire&nbsp;; seul le temps de calcul l'arrête. Or cette protection dépend des machines disponibles. En 1994, Peter Shor décrit un algorithme <a class="s" href="https://arxiv.org/abs/quant-ph/9508027" data-t="Algorithms for Quantum Computation: Discrete Logarithms and Factoring" data-w="P. Shor, FOCS, 1994. Le lien mène à la version étendue." data-c="Factorisation et logarithme discret en temps polynomial sur un ordinateur quantique.">[3]</a> qui résoudrait rapidement le logarithme discret et la factorisation sur un ordinateur quantique, machine qui exploite les lois de la physique quantique pour effectuer autrement certains calculs. <abbr class="g" data-g="dh">Diffie-Hellman</abbr> et RSA seraient alors compromis tous les deux. Aucune machine connue n'atteint aujourd'hui la taille nécessaire, et la date à laquelle ce sera le cas est incertaine.</p>
+<p>La menace concerne néanmoins les communications actuelles, puisqu'un échange intercepté peut être conservé en vue d'un déchiffrement ultérieur. L'histoire en fournit un précédent. Dans le cadre du projet Venona, les États-Unis ont déchiffré à partir de 1946 une partie de messages soviétiques interceptés pendant la Seconde Guerre mondiale&nbsp;; ce travail s'est poursuivi jusqu'en 1980 <a class="s" href="https://en.wikipedia.org/wiki/Venona_project" data-t="Venona project" data-w="Wikipédia en anglais, source secondaire" data-c="Déchiffrement, de 1946 à 1980, de messages soviétiques interceptés dans les années 1940.">[4]</a>. La cause était différente, une réutilisation de clés, mais la conséquence est la même&nbsp;: la confidentialité d'un message doit être évaluée sur toute la durée pendant laquelle son contenu reste sensible.</p>
 <p>Il faut par conséquent fonder l'établissement de clé sur un autre calcul, difficile à inverser même pour un ordinateur quantique. C'est l'objet de la cryptographie <strong><abbr class="g" data-g="pqc">post-quantique</abbr></strong>. Un problème de ce type a été introduit par Oded Regev en 2005 sous le nom de <em>Learning With Errors</em>, ou LWE <a class="s" href="https://arxiv.org/abs/2401.03703" data-t="On Lattices, Learning with Errors, Random Linear Codes, and Cryptography" data-w="O. Regev, STOC, 2005" data-c="Introduction du problème LWE et d'un chiffrement fondé sur lui.">[5]</a>. Il part d'un système d'équations linéaires, que l'on sait résoudre efficacement lorsque ses résultats sont exacts. Si chaque résultat est modifié par une petite erreur aléatoire, la méthode habituelle conduit à une solution fausse, et aucune méthode efficace n'est connue lorsque les inconnues se comptent par centaines.</p>
 <p>En 2016, le NIST, organisme de normalisation américain, a lancé une sélection internationale de méthodes post-quantiques. Il a retenu pour l'établissement de clé l'algorithme Kyber <a class="s" href="https://eprint.iacr.org/2017/634" data-t="CRYSTALS-Kyber: A CCA-Secure Module-Lattice-Based KEM" data-w="J. Bos et al., IEEE EuroS&amp;P, 2018" data-c="Description de Kyber, dont ML-KEM est issu.">[6]</a>, fondé sur une variante de LWE et normalisé en août 2024 sous le nom de <strong>ML-KEM</strong> <a class="s" href="https://csrc.nist.gov/pubs/fips/203/final" data-t="FIPS 203 : Module-Lattice-Based Key-Encapsulation Mechanism Standard" data-w="NIST, août 2024" data-c="Norme du NIST qui spécifie ML-KEM.">[7]</a>. Comme dans RSA, Alice y possède une clé privée, formée de nombres secrets, et une clé publique, formée d'équations sur ces nombres dont les résultats sont légèrement faussés. Bob se sert de ces équations pour lui transmettre un secret, dont tous deux tirent la clé commune.</p>
-<p>Ce choix soulève une difficulté propre. Les erreurs qui protègent le secret se retrouvent dans le calcul d'Alice, qui doit pourtant obtenir exactement la même clé que Bob. <strong>Comment construire, à partir d'équations volontairement faussées, un mécanisme d'établissement de clé qui soit à la fois correct pour le destinataire et sûr face à un adversaire ?</strong></p>
+<p>Ce choix soulève une difficulté propre. Les erreurs qui protègent le secret se retrouvent dans le calcul d'Alice, qui doit pourtant obtenir exactement la même clé que Bob. <strong>Comment construire, à partir d'équations volontairement faussées, un mécanisme d'établissement de clé qui soit à la fois correct pour le destinataire et sûr face à un adversaire&nbsp;?</strong></p>
 <p>Pour répondre à cette question, le <a href="#c1">chapitre 1</a> définit ce que l'on attend d'un tel mécanisme. Les chapitres <a href="#c2">2</a> et <a href="#c3">3</a> mettent en place les outils algébriques. Le <a href="#c4">chapitre 4</a> étudie le problème LWE et le <a href="#c5">chapitre 5</a> le schéma de chiffrement qui en découle, dont la correction est démontrée. Le <a href="#c6">chapitre 6</a> traite des adversaires capables d'envoyer des messages modifiés et aboutit à ML-KEM. Le <a href="#c7">chapitre 7</a> aborde l'implémentation.</p>
 <h3 id="plan">Plan du cours</h3>
 <details class="plan"><summary><span>1. Mécanisme d'encapsulation de clé</span></summary>
 <ol>
-<li><a href="#c1-a">Définition et correction</a> : les trois algorithmes d'un KEM et la condition pour que les deux clés soient égales.<ul><li>Schéma pas à pas : un échange ML-KEM-768 avec les tailles réelles</li></ul></li>
-<li><a href="#c1-b">Sécurité</a> : ce que peut faire l'attaquant et ce qu'il ne doit pas réussir.</li>
-<li><a href="#c1-c">Exemple : Diffie-Hellman écrit comme un KEM</a> : la méthode de 1976 décrite avec ces trois algorithmes.<ul><li>Calcul complet avec p = 23 et g = 5</li></ul></li>
-<li><a href="#exercices-1">Exercices</a> : 2 exercices corrigés.</li>
+<li><a href="#c1-a">Définition et correction</a>&nbsp;: les trois algorithmes d'un KEM et la condition pour que les deux clés soient égales.<ul><li>Schéma pas à pas&nbsp;: un échange ML-KEM-768 avec les tailles réelles</li></ul></li>
+<li><a href="#c1-b">Sécurité</a>&nbsp;: ce que peut faire l'attaquant et ce qu'il ne doit pas réussir.</li>
+<li><a href="#c1-c">Exemple&nbsp;: Diffie-Hellman écrit comme un KEM</a>&nbsp;: la méthode de 1976 décrite avec ces trois algorithmes.<ul><li>Calcul complet avec p = 23 et g = 5</li></ul></li>
+<li><a href="#exercices-1">Exercices</a>&nbsp;: 2 exercices corrigés.</li>
 </ol></details>
 <details class="plan"><summary><span>2. Le corps Z<sub>q</sub></span></summary>
 <ol>
-<li><a href="#c2-a">Inversibilité</a> : pourquoi choisir un nombre premier.<ul><li>L'inverse de 2 modulo 3329</li></ul></li>
-<li><a href="#c2-b">Représentant centré</a> : donner un sens à « petit nombre » modulo q.<ul><li>3327 et −2 désignent le même élément</li></ul></li>
-<li><a href="#c2-c">Racines de l'unité</a> : la propriété de 3329 qui permettra les calculs rapides.<ul><li>ζ = 17</li></ul></li>
-<li><a href="#exercices-2">Exercices</a> : 3 exercices corrigés.</li>
+<li><a href="#c2-a">Inversibilité</a>&nbsp;: pourquoi choisir un nombre premier.<ul><li>L'inverse de 2 modulo 3329</li></ul></li>
+<li><a href="#c2-b">Représentant centré</a>&nbsp;: donner un sens à «&nbsp;petit nombre&nbsp;» modulo q.<ul><li>3327 et −2 désignent le même élément</li></ul></li>
+<li><a href="#c2-c">Racines de l'unité</a>&nbsp;: la propriété de 3329 qui permettra les calculs rapides.<ul><li>ζ = 17</li></ul></li>
+<li><a href="#exercices-2">Exercices</a>&nbsp;: 3 exercices corrigés.</li>
 </ol></details>
 <details class="plan"><summary><span>3. L'anneau R<sub>q</sub></span></summary>
 <ol>
-<li><a href="#c3-a">Construction</a> : calculer avec des polynômes de 256 coefficients.</li>
-<li><a href="#c3-b">Exemple</a> : un produit développé puis réduit.<ul><li>n = 4 et q = 17</li></ul></li>
-<li><a href="#c3-c">Le petit reste petit</a> : majoration des coefficients d'un produit.</li>
-<li><a href="#c3-d">Vecteurs et matrices sur R<sub>q</sub></a> : les objets manipulés par ML-KEM.<ul><li>768 coefficients pour ML-KEM-768</li></ul></li>
-<li><a href="#exercices-3">Exercices</a> : 2 exercices corrigés.</li>
+<li><a href="#c3-a">Construction</a>&nbsp;: calculer avec des polynômes de 256 coefficients.</li>
+<li><a href="#c3-b">Exemple</a>&nbsp;: un produit développé puis réduit.<ul><li>n = 4 et q = 17</li></ul></li>
+<li><a href="#c3-c">Le petit reste petit</a>&nbsp;: majoration des coefficients d'un produit.</li>
+<li><a href="#c3-d">Vecteurs et matrices sur R<sub>q</sub></a>&nbsp;: les objets manipulés par ML-KEM.<ul><li>768 coefficients pour ML-KEM-768</li></ul></li>
+<li><a href="#exercices-3">Exercices</a>&nbsp;: 2 exercices corrigés.</li>
 </ol></details>
 <details class="plan"><summary><span>4. Le problème LWE</span></summary>
 <ol>
-<li><a href="#c4-a">Énoncé</a> : retrouver un secret à partir d'équations faussées.</li>
-<li><a href="#c4-b">Effet de l'erreur : exemple</a> : pourquoi la résolution habituelle échoue.<ul><li>Un système à deux inconnues modulo 97</li><li>Démonstration interactive : faire varier la taille de l'erreur</li></ul></li>
-<li><a href="#c4-c">Loi du bruit</a> : comment les erreurs sont tirées au hasard.</li>
-<li><a href="#c4-d">Variante Module-LWE</a> : la version utilisée par ML-KEM.<ul><li>Schéma de t = A·s + e</li></ul></li>
-<li><a href="#c4-e">Difficulté</a> : ce qui est supposé, et ce qui est démontré.</li>
-<li><a href="#exercices-4">Exercices</a> : 3 exercices corrigés.</li>
+<li><a href="#c4-a">Énoncé</a>&nbsp;: retrouver un secret à partir d'équations faussées.</li>
+<li><a href="#c4-b">Effet de l'erreur&nbsp;: exemple</a>&nbsp;: pourquoi la résolution habituelle échoue.<ul><li>Un système à deux inconnues modulo 97</li><li>Démonstration interactive&nbsp;: faire varier la taille de l'erreur</li></ul></li>
+<li><a href="#c4-c">Loi du bruit</a>&nbsp;: comment les erreurs sont tirées au hasard.</li>
+<li><a href="#c4-d">Variante Module-LWE</a>&nbsp;: la version utilisée par ML-KEM.<ul><li>Schéma de t = A·s + e</li></ul></li>
+<li><a href="#c4-e">Difficulté</a>&nbsp;: ce qui est supposé, et ce qui est démontré.</li>
+<li><a href="#exercices-4">Exercices</a>&nbsp;: 3 exercices corrigés.</li>
 </ol></details>
 <details class="plan"><summary><span>5. Le chiffrement K-PKE</span></summary>
 <ol>
-<li><a href="#c5-a">Algorithmes</a> : créer les clés, chiffrer, déchiffrer.<ul><li>Extrait de kpke.rs</li></ul></li>
-<li><a href="#c5-b">Correction</a> : démonstration que le destinataire élimine les erreurs.<ul><li>Schéma pas à pas de l'arrondi</li></ul></li>
-<li><a href="#c5-c">Exemple numérique</a> : un bit chiffré puis déchiffré à la main.<ul><li>Calcul complet avec q = 97</li><li>Démonstration interactive : chiffrer un 0 ou un 1</li></ul></li>
-<li><a href="#c5-d">Ordre de grandeur du bruit</a> : la marge avant une erreur de lecture.<ul><li>ML-KEM-768 sans compression : une marge de 21 écarts-types</li></ul></li>
-<li><a href="#c5-e">Compression</a> : réduire la taille du chiffré.</li>
-<li><a href="#exercices-5">Exercices</a> : 3 exercices corrigés.</li>
+<li><a href="#c5-a">Algorithmes</a>&nbsp;: créer les clés, chiffrer, déchiffrer.<ul><li>Extrait de kpke.rs</li></ul></li>
+<li><a href="#c5-b">Correction</a>&nbsp;: démonstration que le destinataire élimine les erreurs.<ul><li>Schéma pas à pas de l'arrondi</li></ul></li>
+<li><a href="#c5-c">Exemple numérique</a>&nbsp;: un bit chiffré puis déchiffré à la main.<ul><li>Calcul complet avec q = 97</li><li>Démonstration interactive&nbsp;: chiffrer un 0 ou un 1</li></ul></li>
+<li><a href="#c5-d">Ordre de grandeur du bruit</a>&nbsp;: la marge avant une erreur de lecture.<ul><li>ML-KEM-768 sans compression&nbsp;: une marge de 21 écarts-types</li></ul></li>
+<li><a href="#c5-e">Compression</a>&nbsp;: réduire la taille du chiffré.</li>
+<li><a href="#exercices-5">Exercices</a>&nbsp;: 3 exercices corrigés.</li>
 </ol></details>
 <details class="plan"><summary><span>6. De K-PKE à ML-KEM</span></summary>
 <ol>
-<li><a href="#c6-a">Attaque à chiffrés choisis</a> : ce que révèle un message modifié.<ul><li>Suite de l'exemple du chapitre 5</li></ul></li>
-<li><a href="#c6-b">Transformation de Fujisaki-Okamoto</a> : refaire le chiffrement pour le vérifier.<ul><li>Schéma pas à pas</li></ul></li>
-<li><a href="#c6-c">Rejet implicite</a> : répondre à un chiffré modifié sans signaler d'erreur.<ul><li>Extrait de kem.rs</li></ul></li>
-<li><a href="#c6-d">Tailles</a> : calcul des tailles de clés et de chiffrés.<ul><li>Tableau des trois variantes</li></ul></li>
-<li><a href="#exercices-6">Exercices</a> : 3 exercices corrigés.</li>
+<li><a href="#c6-a">Attaque à chiffrés choisis</a>&nbsp;: ce que révèle un message modifié.<ul><li>Suite de l'exemple du chapitre 5</li></ul></li>
+<li><a href="#c6-b">Transformation de Fujisaki-Okamoto</a>&nbsp;: refaire le chiffrement pour le vérifier.<ul><li>Schéma pas à pas</li></ul></li>
+<li><a href="#c6-c">Rejet implicite</a>&nbsp;: répondre à un chiffré modifié sans signaler d'erreur.<ul><li>Extrait de kem.rs</li></ul></li>
+<li><a href="#c6-d">Tailles</a>&nbsp;: calcul des tailles de clés et de chiffrés.<ul><li>Tableau des trois variantes</li></ul></li>
+<li><a href="#exercices-6">Exercices</a>&nbsp;: 3 exercices corrigés.</li>
 </ol></details>
 <details class="plan"><summary><span>7. Algorithmique et implémentation</span></summary>
 <ol>
-<li><a href="#c7-a">Transformée NTT</a> : multiplier rapidement deux polynômes.<ul><li>Comparaison du nombre de multiplications</li></ul></li>
-<li><a href="#c7-b">Réduction de Barrett</a> : calculer un reste sans division.<ul><li>Extrait de field.rs</li></ul></li>
-<li><a href="#c7-c">Temps constant</a> : ne rien révéler par la durée du calcul.<ul><li>Démonstration interactive : retrouver un code par le temps</li></ul></li>
-<li><a href="#c7-d">Du cours au code</a> : où se trouve chaque notion dans la librairie.</li>
-<li><a href="#c7-e">Portée des contrôles</a> : ce que les tests établissent, et ce qu'ils n'établissent pas.</li>
-<li><a href="#exercices-7">Exercices</a> : 3 exercices corrigés.</li>
+<li><a href="#c7-a">Transformée NTT</a>&nbsp;: multiplier rapidement deux polynômes.<ul><li>Comparaison du nombre de multiplications</li></ul></li>
+<li><a href="#c7-b">Réduction de Barrett</a>&nbsp;: calculer un reste sans division.<ul><li>Extrait de field.rs</li></ul></li>
+<li><a href="#c7-c">Temps constant</a>&nbsp;: ne rien révéler par la durée du calcul.<ul><li>Démonstration interactive&nbsp;: retrouver un code par le temps</li></ul></li>
+<li><a href="#c7-d">Du cours au code</a>&nbsp;: où se trouve chaque notion dans la librairie.</li>
+<li><a href="#c7-e">Portée des contrôles</a>&nbsp;: ce que les tests établissent, et ce qu'ils n'établissent pas.</li>
+<li><a href="#exercices-7">Exercices</a>&nbsp;: 3 exercices corrigés.</li>
 </ol></details>
 <h3 id="prerequis-et-notations">Prérequis et notations</h3>
 <p>Le niveau visé est celui d'une première ou deuxième année d'études scientifiques. Sont supposés connus le calcul matriciel, les polynômes, la congruence des entiers et les notions d'espérance et de variance.</p>
@@ -154,19 +185,19 @@ article h4{margin:22px 0 6px;font:700 .95rem var(--mono)}
 <tbody>
 <tr><td>q = 3329, n = 256</td><td>Module et nombre de coefficients, fixés par la norme</td></tr>
 <tr><td>k ∈ {2, 3, 4}</td><td>Dimension des vecteurs, qui détermine le niveau de sécurité</td></tr>
-<tr><td>ℤ<sub>q</sub>, R<sub>q</sub></td><td>Entiers modulo q ; anneau ℤ<sub>q</sub>[X]/(X<sup>n</sup> + 1)</td></tr>
+<tr><td>ℤ<sub>q</sub>, R<sub>q</sub></td><td>Entiers modulo q&nbsp;; anneau ℤ<sub>q</sub>[X]/(X<sup>n</sup> + 1)</td></tr>
 <tr><td>x mod<sup>±</sup> q</td><td>Représentant de x compris entre −(q − 1)/2 et (q − 1)/2</td></tr>
-<tr><td>⌊x⌋, ⌈x⌋</td><td>Partie entière ; entier le plus proche (arrondi supérieur en cas d'égalité)</td></tr>
+<tr><td>⌊x⌋, ⌈x⌋</td><td>Partie entière&nbsp;; entier le plus proche (arrondi supérieur en cas d'égalité)</td></tr>
 <tr><td>a ‖ b</td><td>Concaténation de deux suites d'octets</td></tr>
 </tbody></table></div>
 <h3 id="references">Références</h3>
 <ol class="refs">
-<li id="ref1">W. Diffie, M. Hellman, « <a href="https://doi.org/10.1109/TIT.1976.1055638">New Directions in Cryptography</a> », <em>IEEE Transactions on Information Theory</em>, vol. 22, n° 6, 1976.</li>
-<li id="ref2">R. Rivest, A. Shamir, L. Adleman, « <a href="https://doi.org/10.1145/359340.359342">A Method for Obtaining Digital Signatures and Public-Key Cryptosystems</a> », <em>Communications of the ACM</em>, vol. 21, n° 2, 1978.</li>
-<li id="ref3">P. Shor, « <a href="https://arxiv.org/abs/quant-ph/9508027">Algorithms for Quantum Computation: Discrete Logarithms and Factoring</a> », <em>FOCS</em>, 1994.</li>
-<li id="ref4">« <a href="https://en.wikipedia.org/wiki/Venona_project">Venona project</a> », Wikipédia en anglais, consulté en décembre 2026.</li>
-<li id="ref5">O. Regev, « <a href="https://arxiv.org/abs/2401.03703">On Lattices, Learning with Errors, Random Linear Codes, and Cryptography</a> », <em>STOC</em>, 2005.</li>
-<li id="ref6">J. Bos et al., « <a href="https://eprint.iacr.org/2017/634">CRYSTALS-Kyber: A CCA-Secure Module-Lattice-Based KEM</a> », <em>IEEE EuroS&amp;P</em>, 2018.</li>
+<li id="ref1">W. Diffie, M. Hellman, «&nbsp;<a href="https://doi.org/10.1109/TIT.1976.1055638">New Directions in Cryptography</a>&nbsp;», <em>IEEE Transactions on Information Theory</em>, vol. 22, n° 6, 1976.</li>
+<li id="ref2">R. Rivest, A. Shamir, L. Adleman, «&nbsp;<a href="https://doi.org/10.1145/359340.359342">A Method for Obtaining Digital Signatures and Public-Key Cryptosystems</a>&nbsp;», <em>Communications of the ACM</em>, vol. 21, n° 2, 1978.</li>
+<li id="ref3">P. Shor, «&nbsp;<a href="https://arxiv.org/abs/quant-ph/9508027">Algorithms for Quantum Computation: Discrete Logarithms and Factoring</a>&nbsp;», <em>FOCS</em>, 1994.</li>
+<li id="ref4">«&nbsp;<a href="https://en.wikipedia.org/wiki/Venona_project">Venona project</a>&nbsp;», Wikipédia en anglais, consulté en décembre 2026.</li>
+<li id="ref5">O. Regev, «&nbsp;<a href="https://arxiv.org/abs/2401.03703">On Lattices, Learning with Errors, Random Linear Codes, and Cryptography</a>&nbsp;», <em>STOC</em>, 2005.</li>
+<li id="ref6">J. Bos et al., «&nbsp;<a href="https://eprint.iacr.org/2017/634">CRYSTALS-Kyber: A CCA-Secure Module-Lattice-Based KEM</a>&nbsp;», <em>IEEE EuroS&amp;P</em>, 2018.</li>
 <li id="ref7">NIST, <a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203, <em>Module-Lattice-Based Key-Encapsulation Mechanism Standard</em></a>, août 2024.</li>
 </ol>
 </section>
@@ -176,28 +207,28 @@ article h4{margin:22px 0 6px;font:700 .95rem var(--mono)}
 <h2 id="c1" style="margin-top:6px">1. Mécanisme d'encapsulation de clé</h2>
 <p>Un algorithme symétrique comme <abbr class="g" data-g="aes">AES</abbr> suppose une clé commune aux deux parties. Ce chapitre formalise l'objet qui permet de l'établir sur un canal public.</p>
 <h3 id="c1-a">a) Définition et correction</h3>
-<div class="note "><div class="nt">Définition 1.1 : KEM</div><p>Un mécanisme d'<abbr class="g" data-g="encaps">encapsulation</abbr> de clé (KEM) est un triplet d'algorithmes :</p>
-<ul><li>KeyGen() → (ek, dk), qui produit une clé publique d'encapsulation et une clé privée de <abbr class="g" data-g="decaps">décapsulation</abbr> ;</li>
-<li>Encaps(ek) → (K, c), algorithme probabiliste qui produit une <abbr class="g" data-g="clepartagee">clé partagée</abbr> et un <abbr class="g" data-g="chiffre">chiffré</abbr> ;</li>
-<li>Decaps(dk, c) → K′, algorithme déterministe.</li></ul></div>
-<div class="note "><div class="nt">Définition 1.2 : correction</div><p>Un KEM est δ-correct si, pour des clés et une encapsulation tirées au hasard, P(Decaps(dk, c) ≠ K) ≤ δ.</p></div>
-<p>Dans ML-KEM, δ n'est pas nul mais négligeable : le déchiffrement comporte un arrondi qui pourrait échouer (chapitre 5).</p>
-<div class="tool stp" id="stp-kem" data-t="kem --tailles" data-h="260" data-a="Échange ML-KEM-768 avec les tailles réelles, étape par étape" data-steps></div>
+<div class="note def"><div class="nt"><b>Définition 1.1</b> <span>KEM</span></div><p>Un mécanisme d'<abbr class="g" data-g="encaps">encapsulation</abbr> de clé (KEM) est un triplet d'algorithmes&nbsp;:</p>
+<ul><li><strong>KeyGen() → (ek, dk)</strong>, qui produit une clé publique d'encapsulation et une clé privée de <abbr class="g" data-g="decaps">décapsulation</abbr>&nbsp;;</li>
+<li><strong>Encaps(ek) → (K, c)</strong>, algorithme probabiliste qui produit une <abbr class="g" data-g="clepartagee">clé partagée</abbr> et un <abbr class="g" data-g="chiffre">chiffré</abbr>&nbsp;;</li>
+<li><strong>Decaps(dk, c) → K′</strong>, algorithme déterministe.</li></ul></div>
+<div class="note def"><div class="nt"><b>Définition 1.2</b> <span>Correction</span></div><p>Un KEM est δ-correct si, pour des clés et une encapsulation tirées au hasard, P(Decaps(dk, c) ≠ K) ≤ δ.</p></div>
+<p>Dans ML-KEM, δ n'est pas nul mais négligeable&nbsp;: le déchiffrement comporte un arrondi qui pourrait échouer (chapitre 5).</p>
+<div class="tool stp" id="stp-kem" data-t="Échange ML-KEM-768" data-h="260" data-a="Échange ML-KEM-768 avec les tailles réelles, étape par étape" data-steps></div>
 <h3 id="c1-b">b) Sécurité</h3>
-<div class="note "><div class="nt">Définition 1.3 : sécurité IND-CCA2</div><p>L'attaquant reçoit ek, un chiffré c et une valeur qui est, avec probabilité 1/2, soit la clé K encapsulée dans c, soit 32 octets aléatoires. Il peut faire décapsuler tout chiffré différent de c. Le KEM est sûr si aucun attaquant efficace ne distingue les deux cas avec une probabilité sensiblement supérieure à 1/2.</p></div>
+<div class="note def"><div class="nt"><b>Définition 1.3</b> <span>Sécurité IND-CCA2</span></div><p>L'attaquant reçoit ek, un chiffré c et une valeur qui est, avec probabilité 1/2, soit la clé K encapsulée dans c, soit 32 octets aléatoires. Il peut faire décapsuler tout chiffré différent de c. Le KEM est sûr si aucun attaquant efficace ne distingue les deux cas avec une probabilité sensiblement supérieure à 1/2.</p></div>
 <p>Si l'attaquant ne peut rien faire décapsuler, la notion est plus faible et se nomme IND-CPA. Le passage de l'une à l'autre fait l'objet du chapitre 6.</p>
-<h3 id="c1-c">c) Exemple : Diffie-Hellman écrit comme un KEM</h3>
+<h3 id="c1-c">c) Exemple&nbsp;: Diffie-Hellman écrit comme un KEM</h3>
 <p>Soit p = 23 et g = 5, paramètres publics de démonstration.</p>
 <div class="fig"><pre>KeyGen   dk = a = 6            ek = A = 5⁶ mod 23  = 8
 Encaps   b = 15 (aléatoire)   c  = 5¹⁵ mod 23     = 19
                               K  = A¹⁵ mod 23     = 2
 Decaps                        K′ = c⁶ mod 23      = 2</pre></div>
 <p>La correction vient de l'égalité (g<sup>a</sup>)<sup>b</sup> = (g<sup>b</sup>)<sup>a</sup>. La sécurité repose sur la difficulté de retrouver a à partir de g<sup>a</sup> mod p, c'est-à-dire sur le <abbr class="g" data-g="logdiscret">logarithme discret</abbr>. C'est précisément le problème que l'<abbr class="g" data-g="shor">algorithme de Shor</abbr> résout.</p>
-<div class="note retenir"><div class="nt">À retenir</div><p>Un KEM établit une clé, il ne chiffre pas de données. Un nouveau KEM demande un nouveau problème difficile et une preuve de correction.</p></div>
+<div class="note retenir"><div class="nt"><b>À retenir</b></div><p>Un KEM établit une clé, il ne chiffre pas de données. Un nouveau KEM demande un nouveau problème difficile et une preuve de correction.</p></div>
 <h3 id="exercices-1">d) Exercices</h3>
 <h4>Exercice 1.1</h4>
 <p>Avec p = 23 et g = 5, calculer ek, c et K pour a = 4 et b = 3, puis vérifier la correction.</p>
-<details><summary>Corrigé</summary><p>ek = 5⁴ = 625 ≡ 4 et c = 5³ = 125 ≡ 10 modulo 23. Côté encapsulation : K = 4³ = 64 ≡ 18. Côté décapsulation : 10² = 100 ≡ 8, donc 10⁴ ≡ 64 ≡ 18. Les deux valeurs coïncident.</p></details>
+<details><summary>Corrigé</summary><p>ek = 5⁴ = 625 ≡ 4 et c = 5³ = 125 ≡ 10 modulo 23. Côté encapsulation&nbsp;: K = 4³ = 64 ≡ 18. Côté décapsulation&nbsp;: 10² = 100 ≡ 8, donc 10⁴ ≡ 64 ≡ 18. Les deux valeurs coïncident.</p></details>
 <h4>Exercice 1.2</h4>
 <p>Montrer qu'un KEM dont l'algorithme Encaps serait déterministe ne peut pas être sûr.</p>
 <details><summary>Corrigé</summary><p>La clé ek étant publique, l'attaquant exécute lui-même Encaps(ek) et obtient le couple (K, c), identique à celui produit par l'autre partie. Il connaît donc K. L'aléa d'Encaps est indispensable.</p></details>
@@ -208,27 +239,27 @@ Decaps                        K′ = c⁶ mod 23      = 2</pre></div>
 <h2 id="c2" style="margin-top:6px">2. Le corps Z<sub>q</sub></h2>
 <p>Tous les coefficients de ML-KEM sont des entiers <abbr class="g" data-g="modulo">modulo</abbr> q = 3329. Ce chapitre justifie le choix de ce nombre.</p>
 <h3 id="c2-a">a) Inversibilité</h3>
-<div class="note dire"><div class="nt">Proposition 2.1</div><p>Un élément a de ℤ<sub>q</sub> est inversible si et seulement si pgcd(a, q) = 1. En particulier, si q est premier, ℤ<sub>q</sub> est un corps.</p></div>
-<div class="dem"><p><strong>Démonstration.</strong> Si pgcd(a, q) = 1, le théorème de Bézout fournit des entiers u et w tels que au + qw = 1, d'où au ≡ 1 modulo q : u est l'<abbr class="g" data-g="inverse">inverse</abbr> de a. Réciproquement, si au ≡ 1, il existe w tel que au + qw = 1, et tout diviseur commun de a et q divise 1. Si q est premier, tout a non nul modulo q est premier avec q. <span class="qed" aria-label="fin de la démonstration">∎</span></p></div>
-<p><strong>Exemple.</strong> 2 × 1665 = 3330 ≡ 1 modulo 3329, donc 2<sup>−1</sup> = 1665. Cette valeur est aussi l'arrondi de q/2 ; elle servira à coder un bit au chapitre 5.</p>
+<div class="note prop"><div class="nt"><b>Proposition 2.1</b></div><p>Un élément a de ℤ<sub>q</sub> est inversible si et seulement si pgcd(a, q) = 1. En particulier, si q est premier, ℤ<sub>q</sub> est un corps.</p></div>
+<div class="dem"><p><strong>Démonstration.</strong> Si pgcd(a, q) = 1, le théorème de Bézout fournit des entiers u et w tels que au + qw = 1, d'où au ≡ 1 modulo q&nbsp;: u est l'<abbr class="g" data-g="inverse">inverse</abbr> de a. Réciproquement, si au ≡ 1, il existe w tel que au + qw = 1, et tout diviseur commun de a et q divise 1. Si q est premier, tout a non nul modulo q est premier avec q. <span class="qed" aria-label="fin de la démonstration">∎</span></p></div>
+<p><strong>Exemple.</strong> 2 × 1665 = 3330 ≡ 1 modulo 3329, donc 2<sup>−1</sup> = 1665. Cette valeur est aussi l'arrondi de q/2&nbsp;; elle servira à coder un bit au chapitre 5.</p>
 <p>Comme ℤ<sub>q</sub> est un corps, l'<abbr class="g" data-g="gauss">élimination de Gauss</abbr> s'y applique comme dans ℝ. Un système linéaire exact n'offre donc aucune sécurité.</p>
 <h3 id="c2-b">b) Représentant centré</h3>
-<p>La notion de « petit » nombre n'a pas de sens immédiat modulo q : 3327 et −2 désignent le même élément. On la définit par le représentant centré.</p>
-<div class="note "><div class="nt">Définition 2.2</div><p>Pour x dans ℤ<sub>q</sub>, x mod<sup>±</sup> q est l'unique représentant de x dans [−1664, 1664]. La taille de x est |x mod<sup>±</sup> q|.</p></div>
-<p><strong>Exemple.</strong> 3327 mod<sup>±</sup> 3329 = −2 : cet élément est de taille 2. L'élément de plus grande taille est 1664, ou son opposé.</p>
+<p>La notion de «&nbsp;petit&nbsp;» nombre n'a pas de sens immédiat modulo q&nbsp;: 3327 et −2 désignent le même élément. On la définit par le représentant centré.</p>
+<div class="note def"><div class="nt"><b>Définition 2.2</b></div><p>Pour x dans ℤ<sub>q</sub>, x mod<sup>±</sup> q est l'unique représentant de x dans [−1664, 1664]. La taille de x est |x mod<sup>±</sup> q|.</p></div>
+<p><strong>Exemple.</strong> 3327 mod<sup>±</sup> 3329 = −2&nbsp;: cet élément est de taille 2. L'élément de plus grande taille est 1664, ou son opposé.</p>
 <h3 id="c2-c">c) Racines de l'unité</h3>
-<div class="note "><div class="nt">Définition 2.3</div><p>ζ est une <abbr class="g" data-g="racine">racine primitive</abbr> m-ième de l'unité dans ℤ<sub>q</sub> si ζ<sup>m</sup> = 1 et ζ<sup>j</sup> ≠ 1 pour 0 &lt; j &lt; m.</p></div>
-<div class="note dire"><div class="nt">Proposition 2.4</div><p>Si q est premier et s'il existe une racine primitive m-ième de l'unité dans ℤ<sub>q</sub>, alors m divise q − 1.</p></div>
+<div class="note def"><div class="nt"><b>Définition 2.3</b></div><p>ζ est une <abbr class="g" data-g="racine">racine primitive</abbr> m-ième de l'unité dans ℤ<sub>q</sub> si ζ<sup>m</sup> = 1 et ζ<sup>j</sup> ≠ 1 pour 0 &lt; j &lt; m.</p></div>
+<div class="note prop"><div class="nt"><b>Proposition 2.4</b></div><p>Si q est premier et s'il existe une racine primitive m-ième de l'unité dans ℤ<sub>q</sub>, alors m divise q − 1.</p></div>
 <div class="dem"><p><strong>Démonstration.</strong> D'après le petit théorème de Fermat, ζ<sup>q−1</sup> = 1. On écrit la division euclidienne q − 1 = mb + r, avec 0 ≤ r &lt; m. Alors 1 = ζ<sup>q−1</sup> = (ζ<sup>m</sup>)<sup>b</sup> ζ<sup>r</sup> = ζ<sup>r</sup>. Par définition de m, on a nécessairement r = 0. <span class="qed" aria-label="fin de la démonstration">∎</span></p></div>
-<p>La réciproque est vraie et admise. Ici, q − 1 = 3328 = 2<sup>8</sup> × 13 : il existe donc une racine primitive 256-ième. <a class="s" href="https://csrc.nist.gov/pubs/fips/203/final" data-t="FIPS 203 : Module-Lattice-Based Key-Encapsulation Mechanism Standard" data-w="NIST, août 2024, source primaire" data-c="La norme fixe q = 3329, n = 256 et ζ = 17.">La norme</a> retient <strong>ζ = 17</strong>, qui vérifie 17<sup>128</sup> ≡ −1 modulo 3329. Cette propriété rend possible la multiplication rapide du chapitre 7.</p>
-<div class="note retenir"><div class="nt">À retenir</div><p>q = 3329 est premier, donc ℤ<sub>q</sub> est un corps. De plus, 256 divise q − 1, donc ℤ<sub>q</sub> contient une racine primitive 256-ième de l'unité.</p></div>
+<p>La réciproque est vraie et admise. Ici, q − 1 = 3328 = 2<sup>8</sup> × 13&nbsp;: il existe donc une racine primitive 256-ième. <a class="s" href="https://csrc.nist.gov/pubs/fips/203/final" data-t="FIPS 203 : Module-Lattice-Based Key-Encapsulation Mechanism Standard" data-w="NIST, août 2024, source primaire" data-c="La norme fixe q = 3329, n = 256 et ζ = 17.">La norme</a> retient <strong>ζ = 17</strong>, qui vérifie 17<sup>128</sup> ≡ −1 modulo 3329. Cette propriété rend possible la multiplication rapide du chapitre 7.</p>
+<div class="note retenir"><div class="nt"><b>À retenir</b></div><p>q = 3329 est premier, donc ℤ<sub>q</sub> est un corps. De plus, 256 divise q − 1, donc ℤ<sub>q</sub> contient une racine primitive 256-ième de l'unité.</p></div>
 <h3 id="exercices-2">d) Exercices</h3>
 <h4>Exercice 2.1</h4>
 <p>Déterminer l'inverse de 3 modulo 3329.</p>
 <details><summary>Corrigé</summary><p>3 × 1110 = 3330 ≡ 1, donc 3<sup>−1</sup> = <strong>1110</strong>.</p></details>
 <h4>Exercice 2.2</h4>
-<p>Existe-t-il une racine primitive 512-ième de l'unité modulo 3329 ?</p>
-<details><summary>Corrigé</summary><p>Non. D'après la proposition 2.4, 512 = 2<sup>9</sup> devrait diviser 3328 = 2<sup>8</sup> × 13, ce qui est faux. Conséquence : X<sup>256</sup> + 1 n'est pas scindé en facteurs de degré 1 modulo 3329, seulement en facteurs de degré 2 (chapitre 7).</p></details>
+<p>Existe-t-il une racine primitive 512-ième de l'unité modulo 3329&nbsp;?</p>
+<details><summary>Corrigé</summary><p>Non. D'après la proposition 2.4, 512 = 2<sup>9</sup> devrait diviser 3328 = 2<sup>8</sup> × 13, ce qui est faux. Conséquence&nbsp;: X<sup>256</sup> + 1 n'est pas scindé en facteurs de degré 1 modulo 3329, seulement en facteurs de degré 2 (chapitre 7).</p></details>
 <h4>Exercice 2.3</h4>
 <p>Montrer que si ζ est une racine primitive 256-ième de l'unité, alors ζ<sup>128</sup> = −1.</p>
 <details><summary>Corrigé</summary><p>Posons y = ζ<sup>128</sup>. Alors y² = 1, donc (y − 1)(y + 1) = 0. ℤ<sub>q</sub> étant un corps, y = 1 ou y = −1. Le cas y = 1 est exclu, car ζ est primitive d'ordre 256.</p></details>
@@ -239,29 +270,29 @@ Decaps                        K′ = c⁶ mod 23      = 2</pre></div>
 <h2 id="c3" style="margin-top:6px">3. L'anneau R<sub>q</sub></h2>
 <p>ML-KEM ne manipule pas des entiers isolés mais des polynômes de 256 coefficients. Cette structure réduit la taille des clés et accélère les calculs.</p>
 <h3 id="c3-a">a) Construction</h3>
-<div class="note "><div class="nt">Définition 3.1</div><p>R<sub>q</sub> = ℤ<sub>q</sub>[X]/(X<sup>n</sup> + 1) est l'ensemble des polynômes de degré strictement inférieur à n à coefficients dans ℤ<sub>q</sub>. L'addition se fait terme à terme ; le produit est suivi de la réduction X<sup>n</sup> = −1.</p></div>
-<div class="note dire"><div class="nt">Proposition 3.2</div><p>Soit f = Σ f<sub>i</sub>X<sup>i</sup> et g = Σ g<sub>j</sub>X<sup>j</sup> dans R<sub>q</sub>. Les coefficients de h = fg sont :</p><div class="eq">h<sub>l</sub> = Σ<sub>i+j = l</sub> f<sub>i</sub>g<sub>j</sub> − Σ<sub>i+j = l+n</sub> f<sub>i</sub>g<sub>j</sub></div>
+<div class="note def"><div class="nt"><b>Définition 3.1</b></div><p>R<sub>q</sub> = ℤ<sub>q</sub>[X]/(X<sup>n</sup> + 1) est l'ensemble des polynômes de degré strictement inférieur à n à coefficients dans ℤ<sub>q</sub>. L'addition se fait terme à terme&nbsp;; le produit est suivi de la réduction X<sup>n</sup> = −1.</p></div>
+<div class="note prop"><div class="nt"><b>Proposition 3.2</b></div><p>Soit f = Σ f<sub>i</sub>X<sup>i</sup> et g = Σ g<sub>j</sub>X<sup>j</sup> dans R<sub>q</sub>. Les coefficients de h = fg sont&nbsp;:</p><div class="eq">h<sub>l</sub> = Σ<sub>i+j = l</sub> f<sub>i</sub>g<sub>j</sub> − Σ<sub>i+j = l+n</sub> f<sub>i</sub>g<sub>j</sub></div>
 </div>
-<div class="dem"><p><strong>Démonstration.</strong> Dans ℤ<sub>q</sub>[X], fg = Σ f<sub>i</sub>g<sub>j</sub>X<sup>i+j</sup> avec 0 ≤ i + j ≤ 2n − 2. Si i + j &lt; n, le terme contribue au coefficient l = i + j. Sinon, X<sup>i+j</sup> = X<sup>n</sup>X<sup>i+j−n</sup> = −X<sup>i+j−n</sup> : le terme contribue, avec un signe moins, au coefficient l = i + j − n. <span class="qed" aria-label="fin de la démonstration">∎</span></p></div>
+<div class="dem"><p><strong>Démonstration.</strong> Dans ℤ<sub>q</sub>[X], fg = Σ f<sub>i</sub>g<sub>j</sub>X<sup>i+j</sup> avec 0 ≤ i + j ≤ 2n − 2. Si i + j &lt; n, le terme contribue au coefficient l = i + j. Sinon, X<sup>i+j</sup> = X<sup>n</sup>X<sup>i+j−n</sup> = −X<sup>i+j−n</sup>&nbsp;: le terme contribue, avec un signe moins, au coefficient l = i + j − n. <span class="qed" aria-label="fin de la démonstration">∎</span></p></div>
 <h3 id="c3-b">b) Exemple</h3>
 <p>Avec n = 4 et q = 17, soit f = 1 + 2X³ et g = 3 + X.</p>
 <div class="fig"><pre>fg = 3 + X + 6X³ + 2X⁴      développement
    = 3 + X + 6X³ − 2        car X⁴ = −1
    = 1 + X + 6X³</pre></div>
 <h3 id="c3-c">c) Le petit reste petit</h3>
-<p>On étend la taille aux polynômes : ‖f‖<sub>∞</sub> est la plus grande taille des coefficients de f.</p>
-<div class="note dire"><div class="nt">Proposition 3.3</div><p>Pour f et g dans R<sub>q</sub>, ‖fg‖<sub>∞</sub> ≤ n ‖f‖<sub>∞</sub> ‖g‖<sub>∞</sub>.</p></div>
+<p>On étend la taille aux polynômes&nbsp;: ‖f‖<sub>∞</sub> est la plus grande taille des coefficients de f.</p>
+<div class="note prop"><div class="nt"><b>Proposition 3.3</b></div><p>Pour f et g dans R<sub>q</sub>, ‖fg‖<sub>∞</sub> ≤ n ‖f‖<sub>∞</sub> ‖g‖<sub>∞</sub>.</p></div>
 <div class="dem"><p><strong>Démonstration.</strong> D'après la proposition 3.2, chaque coefficient de fg est une somme de n produits exactement, au signe près. Chacun est majoré en valeur absolue par ‖f‖<sub>∞</sub>‖g‖<sub>∞</sub>. L'inégalité triangulaire conclut, la réduction centrée ne pouvant qu'abaisser la taille. <span class="qed" aria-label="fin de la démonstration">∎</span></p></div>
-<p>Le choix de X<sup>n</sup> + 1 est donc favorable : la réduction change des signes, sans faire apparaître de grands coefficients.</p>
+<p>Le choix de X<sup>n</sup> + 1 est donc favorable&nbsp;: la réduction change des signes, sans faire apparaître de grands coefficients.</p>
 <h3 id="c3-d">d) Vecteurs et matrices sur R<sub>q</sub></h3>
-<p>ML-KEM travaille avec des vecteurs de R<sub>q</sub><sup>k</sup> et des matrices k × k à coefficients dans R<sub>q</sub>. Les règles du calcul matriciel sont inchangées. Pour ML-KEM-768, k = 3 : un vecteur contient 3 × 256 = 768 coefficients.</p>
-<div class="note retenir"><div class="nt">À retenir</div><p>Un élément de R<sub>q</sub> est une suite de 256 entiers modulo 3329. Un produit direct coûte n² = 65 536 multiplications ; le produit de deux petits polynômes reste modéré.</p></div>
+<p>ML-KEM travaille avec des vecteurs de R<sub>q</sub><sup>k</sup> et des matrices k × k à coefficients dans R<sub>q</sub>. Les règles du calcul matriciel sont inchangées. Pour ML-KEM-768, k = 3&nbsp;: un vecteur contient 3 × 256 = 768 coefficients.</p>
+<div class="note retenir"><div class="nt"><b>À retenir</b></div><p>Un élément de R<sub>q</sub> est une suite de 256 entiers modulo 3329. Un produit direct coûte n² = 65 536 multiplications&nbsp;; le produit de deux petits polynômes reste modéré.</p></div>
 <h3 id="exercices-3">e) Exercices</h3>
 <h4>Exercice 3.1</h4>
 <p>Avec n = 4, calculer X³ · (1 + 2X + 3X² + 4X³). Interpréter.</p>
 <details><summary>Corrigé</summary><p>On obtient X³ + 2X⁴ + 3X⁵ + 4X⁶ = <strong>−2 − 3X − 4X² + X³</strong>. Multiplier par une puissance de X décale les coefficients de façon circulaire et change le signe de ceux qui franchissent le degré n.</p></details>
 <h4>Exercice 3.2</h4>
-<p>Soit f et g à coefficients dans [−2, 2], avec n = 256. Majorer ‖fg‖<sub>∞</sub>. Cette majoration est-elle réaliste ?</p>
+<p>Soit f et g à coefficients dans [−2, 2], avec n = 256. Majorer ‖fg‖<sub>∞</sub>. Cette majoration est-elle réaliste&nbsp;?</p>
 <details><summary>Corrigé</summary><p>La proposition 3.3 donne 256 × 2 × 2 = <strong>1024</strong>. Ce pire cas exige que tous les produits aient la même valeur et le même signe. Pour des coefficients aléatoires centrés, les termes se compensent et l'ordre de grandeur est celui de l'écart-type, étudié au chapitre 5.</p></details>
 </section>
 
@@ -270,9 +301,9 @@ Decaps                        K′ = c⁶ mod 23      = 2</pre></div>
 <h2 id="c4" style="margin-top:6px">4. Le problème LWE</h2>
 <p>Le problème LWE (<em>Learning With Errors</em>), introduit par <a class="s" href="https://arxiv.org/abs/2401.03703" data-t="On Lattices, Learning with Errors, Random Linear Codes, and Cryptography" data-w="O. Regev, STOC, 2005" data-c="Introduction du problème LWE et d'un chiffrement fondé sur lui.">Oded Regev en 2005</a>, consiste à résoudre un système linéaire dont les seconds membres sont légèrement faux.</p>
 <h3 id="c4-a">a) Énoncé</h3>
-<div class="note "><div class="nt">Définition 4.1 : LWE</div><p>Soit s un vecteur secret de ℤ<sub>q</sub><sup>d</sup>. On publie une matrice A à m lignes et d colonnes, tirée uniformément, et le vecteur :</p><div class="eq">t = A·s + e</div>
+<div class="note def"><div class="nt"><b>Définition 4.1</b> <span>LWE</span></div><p>Soit s un vecteur secret de ℤ<sub>q</sub><sup>d</sup>. On publie une matrice A à m lignes et d colonnes, tirée uniformément, et le vecteur&nbsp;:</p><div class="eq">t = A·s + e</div>
 <p>où e est un vecteur d'erreurs de petite taille. Le problème de recherche demande de retrouver s. Le problème de décision demande de distinguer (A, t) d'un couple tiré uniformément.</p></div>
-<h3 id="c4-b">b) Effet de l'erreur : exemple</h3>
+<h3 id="c4-b">b) Effet de l'erreur&nbsp;: exemple</h3>
 <p>On travaille modulo 97, avec le secret s = (12, 5) et l'erreur e = (1, −1).</p>
 <div class="fig"><pre>A = | 14  33 |     A·s = (333, 647) ≡ (42, 65)
     | 51   7 |     t   = (43, 64)
@@ -281,14 +312,14 @@ det A = 14×7 − 33×51 ≡ 64      64⁻¹ ≡ 47 (mod 97)
 
 Résolution avec (42, 65)  →  (12, 5)     le secret
 Résolution avec (43, 64)  →  (49, 54)    sans rapport</pre></div>
-<p>La résolution calcule A<sup>−1</sup>t = s + A<sup>−1</sup>e. L'erreur e est petite, mais A<sup>−1</sup> a des coefficients quelconques modulo 97 : A<sup>−1</sup>e n'est pas petit et masque s. L'<abbr class="g" data-g="gauss">élimination de Gauss</abbr> échoue pour cette raison.</p>
-<p>Avec une seule inconnue s modulo 97, le problème se représente dans le plan. Chaque point représente une équation b = a·s + e. Sans erreur, un seul secret convient à tous les points ; lorsque l'erreur augmente, plusieurs secrets deviennent compatibles.</p>
+<p>La résolution calcule A<sup>−1</sup>t = s + A<sup>−1</sup>e. L'erreur e est petite, mais A<sup>−1</sup> a des coefficients quelconques modulo 97&nbsp;: A<sup>−1</sup>e n'est pas petit et masque s. L'<abbr class="g" data-g="gauss">élimination de Gauss</abbr> échoue pour cette raison.</p>
+<p>Avec une seule inconnue s modulo 97, le problème se représente dans le plan. Chaque point représente une équation b = a·s + e. Sans erreur, un seul secret convient à tous les points&nbsp;; lorsque l'erreur augmente, plusieurs secrets deviennent compatibles.</p>
 <div class="tool" id="tool-lwe">
-<div class="tool-h"><h3>lwe --toy</h3><span class="tag">Interactif</span></div>
+<div class="tool-h"><h3>Retrouver le secret</h3><span class="tag">Interactif</span></div>
 <div class="ctl">
-  <div><label for="lwe-n">Nombre d'équations : <span id="lwe-n-v"></span></label><input id="lwe-n" type="range" min="6" max="60" value="30"></div>
-  <div><label for="lwe-noise">Taille de l'erreur : <span id="lwe-noise-v"></span></label><input id="lwe-noise" type="range" min="0" max="14" value="3"></div>
-  <div><label for="lwe-guess">Hypothèse pour s : <span id="lwe-guess-v"></span></label><input id="lwe-guess" type="range" min="0" max="96" value="10"></div>
+  <div><label for="lwe-n">Nombre d'équations&nbsp;: <span id="lwe-n-v"></span></label><input id="lwe-n" type="range" min="6" max="60" value="30"></div>
+  <div><label for="lwe-noise">Taille de l'erreur&nbsp;: <span id="lwe-noise-v"></span></label><input id="lwe-noise" type="range" min="0" max="14" value="3"></div>
+  <div><label for="lwe-guess">Hypothèse pour s&nbsp;: <span id="lwe-guess-v"></span></label><input id="lwe-guess" type="range" min="0" max="96" value="10"></div>
 </div>
 <svg id="lwe-svg" viewBox="0 0 400 300" role="img" aria-label="Nuage de points (a, b) et droite de l'hypothèse" style="width:100%;height:auto;background:var(--bg-sunk);border:1px solid var(--line)"></svg>
 <div class="legend"><span><i style="background:var(--accent)"></i>point expliqué par l'hypothèse</span><span><i style="background:var(--amber)"></i>point non expliqué</span><span><i style="background:var(--accent-2)"></i>droite de l'hypothèse</span></div>
@@ -297,24 +328,24 @@ Résolution avec (43, 64)  →  (49, 54)    sans rapport</pre></div>
 <div class="rowgap" style="margin-top:12px"><button type="button" class="btn sec" id="lwe-new" style="min-height:38px;padding:0 14px">Nouveau secret</button><button type="button" class="btn sec" id="lwe-reveal" style="min-height:38px;padding:0 14px">Révéler s</button></div>
 </div>
 <h3 id="c4-c">c) Loi du bruit</h3>
-<div class="note "><div class="nt">Définition 4.2 : loi binomiale centrée</div><p>Soit η un entier non nul. La <abbr class="g" data-g="binomiale">loi CBD</abbr><sub>η</sub> est celle de Z = Σ<sub>i=1</sub><sup>η</sup> (a<sub>i</sub> − b<sub>i</sub>), où les a<sub>i</sub> et b<sub>i</sub> sont 2η bits uniformes indépendants.</p></div>
-<div class="note dire"><div class="nt">Proposition 4.3</div><p>Si Z suit la loi CBD<sub>η</sub>, alors |Z| ≤ η, E(Z) = 0 et V(Z) = η/2.</p></div>
-<div class="dem"><p><strong>Démonstration.</strong> Chaque différence a<sub>i</sub> − b<sub>i</sub> est comprise entre −1 et 1, d'où la majoration. Par linéarité, E(Z) = η(1/2 − 1/2) = 0. Un bit uniforme a pour variance 1/4. Les 2η bits étant indépendants, les variances s'ajoutent : V(Z) = 2η × 1/4 = η/2. <span class="qed" aria-label="fin de la démonstration">∎</span></p></div>
+<div class="note def"><div class="nt"><b>Définition 4.2</b> <span>Loi binomiale centrée</span></div><p>Soit η un entier non nul. La <abbr class="g" data-g="binomiale">loi CBD</abbr><sub>η</sub> est celle de Z = Σ<sub>i=1</sub><sup>η</sup> (a<sub>i</sub> − b<sub>i</sub>), où les a<sub>i</sub> et b<sub>i</sub> sont 2η bits uniformes indépendants.</p></div>
+<div class="note prop"><div class="nt"><b>Proposition 4.3</b></div><p>Si Z suit la loi CBD<sub>η</sub>, alors |Z| ≤ η, E(Z) = 0 et V(Z) = η/2.</p></div>
+<div class="dem"><p><strong>Démonstration.</strong> Chaque différence a<sub>i</sub> − b<sub>i</sub> est comprise entre −1 et 1, d'où la majoration. Par linéarité, E(Z) = η(1/2 − 1/2) = 0. Un bit uniforme a pour variance 1/4. Les 2η bits étant indépendants, les variances s'ajoutent&nbsp;: V(Z) = 2η × 1/4 = η/2. <span class="qed" aria-label="fin de la démonstration">∎</span></p></div>
 <p>ML-KEM-768 et ML-KEM-1024 utilisent η = 2. ML-KEM-512 utilise η = 3 pour le secret et l'erreur de la clé.</p>
 <h3 id="c4-d">d) Variante Module-LWE</h3>
-<div class="note "><div class="nt">Définition 4.4 : Module-LWE</div><p>C'est le problème LWE dans lequel les coefficients de A, s et e sont des éléments de R<sub>q</sub> : A est une matrice k × k sur R<sub>q</sub>, s et e sont des vecteurs de R<sub>q</sub><sup>k</sup> dont les coefficients suivent la loi CBD<sub>η</sub>.</p></div>
-<div class="tool stp" id="fig-mlwe" data-t="module-lwe --k 3" data-h="200" data-a="Équation t = A·s + e pour ML-KEM-768"></div>
-<p>L'intérêt est la compacité : un seul polynôme de 256 coefficients représente 256 équations. La contrepartie est une structure supplémentaire, dont aucune exploitation efficace n'est connue pour les paramètres de la norme.</p>
+<div class="note def"><div class="nt"><b>Définition 4.4</b> <span>Module-LWE</span></div><p>C'est le problème LWE dans lequel les coefficients de A, s et e sont des éléments de R<sub>q</sub>&nbsp;: A est une matrice k × k sur R<sub>q</sub>, s et e sont des vecteurs de R<sub>q</sub><sup>k</sup> dont les coefficients suivent la loi CBD<sub>η</sub>.</p></div>
+<div class="tool stp" id="fig-mlwe" data-t="Module-LWE avec k = 3" data-h="200" data-a="Équation t = A·s + e pour ML-KEM-768"></div>
+<p>L'intérêt est la compacité&nbsp;: un seul polynôme de 256 coefficients représente 256 équations. La contrepartie est une structure supplémentaire, dont aucune exploitation efficace n'est connue pour les paramètres de la norme.</p>
 <h3 id="c4-e">e) Difficulté</h3>
-<p>Les meilleures attaques connues traduisent le problème en recherche de vecteurs courts dans un <abbr class="g" data-g="reseaux">réseau euclidien</abbr>. Leur coût est exponentiel en la dimension, y compris avec un ordinateur quantique. Il s'agit d'une <strong>hypothèse</strong> étudiée depuis 2005, pas d'un théorème : aucune démonstration n'exclut un algorithme plus rapide.</p>
-<div class="note retenir"><div class="nt">À retenir</div><p>Sans erreur, t = A·s se résout par élimination de Gauss. Avec une petite erreur, le problème est supposé difficile. La clé publique est (A, t), la clé privée est s.</p></div>
+<p>Les meilleures attaques connues traduisent le problème en recherche de vecteurs courts dans un <abbr class="g" data-g="reseaux">réseau euclidien</abbr>. Leur coût est exponentiel en la dimension, y compris avec un ordinateur quantique. Il s'agit d'une <strong>hypothèse</strong> étudiée depuis 2005, pas d'un théorème&nbsp;: aucune démonstration n'exclut un algorithme plus rapide.</p>
+<div class="note retenir"><div class="nt"><b>À retenir</b></div><p>Sans erreur, t = A·s se résout par élimination de Gauss. Avec une petite erreur, le problème est supposé difficile. La clé publique est (A, t), la clé privée est s.</p></div>
 <h3 id="exercices-4">f) Exercices</h3>
 <h4>Exercice 4.1</h4>
 <p>Donner la loi CBD<sub>2</sub>, puis retrouver sa variance.</p>
-<details><summary>Corrigé</summary><p>Z est la différence de deux variables binomiales de paramètres (2, 1/2). Le dénombrement des 16 cas donne :</p><div class="tw"><table><thead><tr><th>z</th><th>−2</th><th>−1</th><th>0</th><th>1</th><th>2</th></tr></thead><tbody><tr><td>P(Z = z)</td><td>1/16</td><td>4/16</td><td>6/16</td><td>4/16</td><td>1/16</td></tr></tbody></table></div><p>V(Z) = E(Z²) = (4×1 + 1×4 + 1×4 + 4×1)/16 = 16/16 = <strong>1</strong>, conforme à η/2.</p></details>
+<details><summary>Corrigé</summary><p>Z est la différence de deux variables binomiales de paramètres (2, 1/2). Le dénombrement des 16 cas donne&nbsp;:</p><div class="tw"><table><thead><tr><th>z</th><th>−2</th><th>−1</th><th>0</th><th>1</th><th>2</th></tr></thead><tbody><tr><td>P(Z = z)</td><td>1/16</td><td>4/16</td><td>6/16</td><td>4/16</td><td>1/16</td></tr></tbody></table></div><p>V(Z) = E(Z²) = (4×1 + 1×4 + 1×4 + 4×1)/16 = 16/16 = <strong>1</strong>, conforme à η/2.</p></details>
 <h4>Exercice 4.2</h4>
-<p>Le secret de ML-KEM-768 compte 768 coefficients dans {−2, …, 2}. Combien existe-t-il de secrets ? Ce nombre mesure-t-il la sécurité ?</p>
-<details><summary>Corrigé</summary><p>Il y en a 5<sup>768</sup> = 2<sup>768 log₂ 5</sup> ≈ 2<sup>1783</sup>. La recherche exhaustive est exclue, mais ce nombre ne mesure pas la sécurité : les attaques par réseaux sont bien plus efficaces. Ce sont elles qui fixent les paramètres.</p></details>
+<p>Le secret de ML-KEM-768 compte 768 coefficients dans {−2, …, 2}. Combien existe-t-il de secrets&nbsp;? Ce nombre mesure-t-il la sécurité&nbsp;?</p>
+<details><summary>Corrigé</summary><p>Il y en a 5<sup>768</sup> = 2<sup>768 log₂ 5</sup> ≈ 2<sup>1783</sup>. La recherche exhaustive est exclue, mais ce nombre ne mesure pas la sécurité&nbsp;: les attaques par réseaux sont bien plus efficaces. Ce sont elles qui fixent les paramètres.</p></details>
 <h4>Exercice 4.3</h4>
 <p>On suppose e = 0. Expliquer comment un attaquant retrouve s et en quel ordre de coût.</p>
 <details><summary>Corrigé</summary><p>Le système t = A·s est linéaire et exact. Si A est inversible, l'élimination de Gauss donne s en O(d³) opérations dans ℤ<sub>q</sub>. Pour d = 768, cela représente environ 4,5 × 10<sup>8</sup> opérations, soit un calcul très court.</p></details>
@@ -337,18 +368,18 @@ Encrypt    r, e₁, e₂ petits
 
 Decrypt    w = v − sᵀ·u
            bit = 1 si w est plus proche de Δ que de 0, sinon 0</pre></div>
-<p>En pratique, A n'est pas transmise : elle est recalculée à partir d'une <abbr class="g" data-g="graine">graine</abbr> publique ρ de 32 octets. Dans la librairie <a href="implementer.html">ml-kem-rs</a>, la relation t = A·s + e s'écrit en une ligne, pour chacune des k composantes. Le code travaille sur les représentations NTT, présentées au chapitre 7.</p>
+<p>En pratique, A n'est pas transmise&nbsp;: elle est recalculée à partir d'une <abbr class="g" data-g="graine">graine</abbr> publique ρ de 32 octets. Dans la librairie <a href="implementer.html">ml-kem-rs</a>, la relation t = A·s + e s'écrit en une ligne, pour chacune des k composantes. Le code travaille sur les représentations NTT, présentées au chapitre 7.</p>
 <div class="term" style="margin:18px 0" aria-label="Extrait de kpke.rs">
 <div class="term-bar"><i></i><i></i><i></i><span>kpke.rs</span></div>
 <pre><span class="d">// t̂ = Â ∘ ŝ + ê</span>
 let t: PolyVec = (0..p.k).map(|i| ntt::add(&amp;dot(&amp;a[i], &amp;s), &amp;e[i])).collect();</pre>
 </div>
 <h3 id="c5-b">b) Correction</h3>
-<div class="note dire"><div class="nt">Proposition 5.1</div><p>On a w = Δ·m + ε, avec :</p><div class="eq">ε = e<sup>T</sup>·r + e₂ − s<sup>T</sup>·e₁</div>
+<div class="note prop"><div class="nt"><b>Proposition 5.1</b></div><p>On a w = Δ·m + ε, avec&nbsp;:</p><div class="eq">ε = e<sup>T</sup>·r + e₂ − s<sup>T</sup>·e₁</div>
 <p>Si tous les coefficients de ε sont de taille au plus 831, le déchiffrement restitue m.</p></div>
 <div class="dem"><p><strong>Démonstration.</strong> On développe v = (A·s + e)<sup>T</sup>·r + e₂ + Δ·m = s<sup>T</sup>A<sup>T</sup>r + e<sup>T</sup>r + e₂ + Δ·m, puis s<sup>T</sup>u = s<sup>T</sup>A<sup>T</sup>r + s<sup>T</sup>e₁. Le terme s<sup>T</sup>A<sup>T</sup>r, seul terme de grande taille, s'élimine par différence. Il reste w = Δ·m + ε. Un coefficient de w est lu comme un 1 lorsqu'il appartient à [833, 2496], et comme un 0 sinon. Si |ε| ≤ 831, alors Δ + ε appartient à [834, 2496], et ε, vu modulo q, n'appartient pas à [833, 2496]. Le bit lu est donc correct dans les deux cas. <span class="qed" aria-label="fin de la démonstration">∎</span></p></div>
-<div class="tool stp" id="stp-arrondi" data-t="arrondi --etapes" data-h="200" data-a="Déchiffrement par arrondi, étape par étape" data-steps></div>
-<p>Cette démonstration répond à la problématique posée en introduction. Le destinataire élimine A grâce à s ; l'attaquant, qui ignore s, reste face au terme s<sup>T</sup>A<sup>T</sup>r.</p>
+<div class="tool stp" id="stp-arrondi" data-t="Déchiffrement par arrondi" data-h="200" data-a="Déchiffrement par arrondi, étape par étape" data-steps></div>
+<p>Cette démonstration répond à la problématique posée en introduction. Le destinataire élimine A grâce à s&nbsp;; l'attaquant, qui ignore s, reste face au terme s<sup>T</sup>A<sup>T</sup>r.</p>
 <h3 id="c5-c">c) Exemple numérique</h3>
 <p>On prend q = 97, k = 2 et des entiers à la place des polynômes. Alors Δ = 49 et le bit à chiffrer est m = 1.</p>
 <div class="fig"><pre>A = | 20   5 |   s = (2, −1)   e = (1, −1)
@@ -360,18 +391,18 @@ u = Aᵀ·r + e₁ = (46, 87) + (−1, 0) = (45, 87)
 v = 36×1 + 81×2 + 1 + 49 = 248     ≡ 54
 
 w = v − sᵀ·u = 54 − (2×45 − 87)    = 51</pre></div>
-<p>w = 51 est proche de Δ = 49, donc le bit vaut 1. L'écart observé vaut 2, conforme à la formule : ε = (1×1 − 1×2) + 1 − (2×(−1) + (−1)×0) = 2.</p>
+<p>w = 51 est proche de Δ = 49, donc le bit vaut 1. L'écart observé vaut 2, conforme à la formule&nbsp;: ε = (1×1 − 1×2) + 1 − (2×(−1) + (−1)×0) = 2.</p>
 <p>Une variante simplifiée comporte quatre inconnues et huit équations, avec un bit 1 codé par 48. Bob y additionne des équations choisies au hasard sans ajouter de bruit. Avec si peu d'inconnues, elle n'offre aucune sécurité.</p>
 <div class="tool" id="tool-mlkem">
-<div class="tool-h"><h3>kem --toy</h3><span class="tag">Interactif</span></div>
+<div class="tool-h"><h3>Chiffrer un bit</h3><span class="tag">Interactif</span></div>
 <div class="mk-grid">
   <div class="mk-panel sec">
-    <h4>Alice conserve : clé privée</h4>
+    <h4>Alice conserve&nbsp;: clé privée</h4>
     <pre class="mk-eq" id="mk-secret"></pre>
     <p class="mk-note" id="mk-noise"></p>
   </div>
   <div class="mk-panel pub">
-    <h4>Alice publie : clé publique</h4>
+    <h4>Alice publie&nbsp;: clé publique</h4>
     <pre class="mk-eq" id="mk-public"></pre>
   </div>
 </div>
@@ -383,37 +414,37 @@ w = v − sᵀ·u = 54 − (2×45 − 87)    = 51</pre></div>
 <div id="mk-result" aria-live="polite"></div>
 </div>
 <h3 id="c5-d">d) Ordre de grandeur du bruit</h3>
-<div class="note dire"><div class="nt">Proposition 5.2</div><p>Sans compression et avec η = 2, chaque coefficient de ε a pour variance 2kn + 1.</p></div>
-<div class="dem"><p><strong>Démonstration.</strong> Un coefficient de e<sup>T</sup>r est une somme de kn produits de variables indépendantes, centrées et de variance 1 : chaque produit a pour variance 1. Ces produits sont centrés et deux à deux non corrélés, donc les variances s'ajoutent et donnent kn. Il en va de même pour s<sup>T</sup>e₁. Le terme e₂ ajoute 1. <span class="qed" aria-label="fin de la démonstration">∎</span></p></div>
+<div class="note prop"><div class="nt"><b>Proposition 5.2</b></div><p>Sans compression et avec η = 2, chaque coefficient de ε a pour variance 2kn + 1.</p></div>
+<div class="dem"><p><strong>Démonstration.</strong> Un coefficient de e<sup>T</sup>r est une somme de kn produits de variables indépendantes, centrées et de variance 1&nbsp;: chaque produit a pour variance 1. Ces produits sont centrés et deux à deux non corrélés, donc les variances s'ajoutent et donnent kn. Il en va de même pour s<sup>T</sup>e₁. Le terme e₂ ajoute 1. <span class="qed" aria-label="fin de la démonstration">∎</span></p></div>
 <p>Pour ML-KEM-768, 2 × 768 + 1 = 1537, soit un écart-type d'environ 39. La marge de 831 représente donc 21 écarts-types.</p>
 <h3 id="c5-e">e) Compression</h3>
-<p>Pour réduire la taille du chiffré, la norme ne conserve que les <abbr class="g" data-g="poids">bits de poids fort</abbr> : d<sub>u</sub> bits par coefficient de u et d<sub>v</sub> bits par coefficient de v. L'arrondi s'ajoute à ε. Sur 40 échanges ML-KEM-768 simulés avec compression, soit 10 240 coefficients, le plus grand écart relevé est 265, pour une marge de 831.</p>
-<div class="note retenir"><div class="nt">À retenir</div><p>Le déchiffrement élimine le terme s<sup>T</sup>A<sup>T</sup>r et laisse Δ·m + ε. L'arrondi supprime ε tant que sa taille reste inférieure à environ q/4.</p></div>
+<p>Pour réduire la taille du chiffré, la norme ne conserve que les <abbr class="g" data-g="poids">bits de poids fort</abbr>&nbsp;: d<sub>u</sub> bits par coefficient de u et d<sub>v</sub> bits par coefficient de v. L'arrondi s'ajoute à ε. Sur 40 échanges ML-KEM-768 simulés avec compression, soit 10 240 coefficients, le plus grand écart relevé est 265, pour une marge de 831.</p>
+<div class="note retenir"><div class="nt"><b>À retenir</b></div><p>Le déchiffrement élimine le terme s<sup>T</sup>A<sup>T</sup>r et laisse Δ·m + ε. L'arrondi supprime ε tant que sa taille reste inférieure à environ q/4.</p></div>
 <h3 id="exercices-5">f) Exercices</h3>
 <h4>Exercice 5.1</h4>
 <p>Reprendre l'exemple numérique avec m = 0.</p>
-<details><summary>Corrigé</summary><p>u est inchangé. v = 36 + 162 + 1 = 199 ≡ 5, puis w = 5 − 3 = <strong>2</strong>. Cette valeur est proche de 0 : le bit vaut 0. On retrouve ε = 2, qui ne dépend pas de m.</p></details>
+<details><summary>Corrigé</summary><p>u est inchangé. v = 36 + 162 + 1 = 199 ≡ 5, puis w = 5 − 3 = <strong>2</strong>. Cette valeur est proche de 0&nbsp;: le bit vaut 0. On retrouve ε = 2, qui ne dépend pas de m.</p></details>
 <h4>Exercice 5.2</h4>
-<p>Deux messages m et m′ sont chiffrés avec la même clé et les mêmes r, e₁, e₂. Que peut déduire un attaquant ?</p>
-<details><summary>Corrigé</summary><p>v − v′ = Δ(m − m′). Un coefficient nul indique deux bits égaux ; un coefficient égal à ±Δ indique deux bits différents. L'attaquant obtient m ⊕ m′ sans connaître s. L'aléa doit donc être renouvelé à chaque chiffrement.</p></details>
+<p>Deux messages m et m′ sont chiffrés avec la même clé et les mêmes r, e₁, e₂. Que peut déduire un attaquant&nbsp;?</p>
+<details><summary>Corrigé</summary><p>v − v′ = Δ(m − m′). Un coefficient nul indique deux bits égaux&nbsp;; un coefficient égal à ±Δ indique deux bits différents. L'attaquant obtient m ⊕ m′ sans connaître s. L'aléa doit donc être renouvelé à chaque chiffrement.</p></details>
 <h4>Exercice 5.3</h4>
-<p>Pourquoi ne pas choisir un bruit beaucoup plus grand, afin de renforcer la sécurité ?</p>
+<p>Pourquoi ne pas choisir un bruit beaucoup plus grand, afin de renforcer la sécurité&nbsp;?</p>
 <details><summary>Corrigé</summary><p>La variance de ε croît avec celle du bruit. Si ε dépasse la marge, le déchiffrement échoue. Les paramètres résultent d'un compromis entre la difficulté de Module-LWE, qui demande du bruit, et la correction, qui le limite.</p></details>
 </section>
 
 <section class="ch">
 <p class="ch-n">Chapitre 6 sur 7</p>
 <h2 id="c6" style="margin-top:6px">6. De K-PKE à ML-KEM</h2>
-<p>K-PKE vise la sécurité IND-CPA : il protège contre un attaquant qui observe. Il ne résiste pas à un attaquant qui soumet des <abbr class="g" data-g="passif">chiffrés modifiés</abbr>.</p>
+<p>K-PKE vise la sécurité IND-CPA&nbsp;: il protège contre un attaquant qui observe. Il ne résiste pas à un attaquant qui soumet des <abbr class="g" data-g="passif">chiffrés modifiés</abbr>.</p>
 <h3 id="c6-a">a) Attaque à chiffrés choisis</h3>
 <p>On reprend l'exemple du chapitre 5 avec m = 0, donc w = ε = 2. L'attaquant ajoute un entier x à la première composante de u, puis demande le déchiffrement.</p>
 <div class="eq">w(x) = v − s<sup>T</sup>·(u + (x, 0)) = ε − s₁·x</div>
-<p>Le bit déchiffré passe de 0 à 1 lorsque |ε − s₁x| dépasse q/4 = 24,25. Le plus petit x positif qui provoque ce changement dépend de s₁ :</p>
+<p>Le bit déchiffré passe de 0 à 1 lorsque |ε − s₁x| dépasse q/4 = 24,25. Le plus petit x positif qui provoque ce changement dépend de s₁&nbsp;:</p>
 <div class="tw"><table><thead><tr><th>Valeur de |s₁|</th><th class="n">0</th><th class="n">1</th><th class="n">2</th></tr></thead>
 <tbody><tr><td>Plus petit x (pour x ≤ 48)</td><td class="n">aucun</td><td class="n">26</td><td class="n">14</td></tr></tbody></table></div>
-<p>Quelques requêtes révèlent |s₁|, et des requêtes analogues donnent le signe et les autres coefficients. Un simple message « déchiffrement incorrect » suffirait à l'attaquant. Il faut donc rejeter les chiffrés modifiés sans le signaler.</p>
+<p>Quelques requêtes révèlent |s₁|, et des requêtes analogues donnent le signe et les autres coefficients. Un simple message «&nbsp;déchiffrement incorrect&nbsp;» suffirait à l'attaquant. Il faut donc rejeter les chiffrés modifiés sans le signaler.</p>
 <h3 id="c6-b">b) Transformation de Fujisaki-Okamoto</h3>
-<p>L'idée est de rendre le chiffrement vérifiable : l'aléa r n'est plus tiré librement mais <strong>dérivé du message</strong>. Le destinataire, une fois m retrouvé, peut refaire le chiffrement et comparer.</p>
+<p>L'idée est de rendre le chiffrement vérifiable&nbsp;: l'aléa r n'est plus tiré librement mais <strong>dérivé du message</strong>. Le destinataire, une fois m retrouvé, peut refaire le chiffrement et comparer.</p>
 <p>On note G = <abbr class="g" data-g="sha3">SHA3-512</abbr>, H = SHA3-256 et J la fonction SHAKE256 limitée à 32 octets.</p>
 <div class="fig"><pre>KeyGen   (ek, dkₚ) ← K-PKE.KeyGen ;  z aléatoire (32 octets)
          dk = dkₚ ‖ ek ‖ H(ek) ‖ z
@@ -426,8 +457,8 @@ Decaps   m′ = K-PKE.Decrypt(dkₚ, c)
          (K′, r′) = G(m′ ‖ H(ek))
          c′ = K-PKE.Encrypt(ek, m′, r′)
          si c = c′, renvoyer K′ ; sinon, renvoyer J(z ‖ c)</pre></div>
-<div class="tool stp" id="stp-fo" data-t="fo --etapes" data-h="250" data-a="Transformation de Fujisaki-Okamoto, étape par étape" data-steps></div>
-<div class="note dire"><div class="nt">Proposition 6.1</div><p>Si K-PKE déchiffre correctement c = Encrypt(ek, m, r), alors Decaps(dk, c) = K.</p></div>
+<div class="tool stp" id="stp-fo" data-t="Fujisaki-Okamoto" data-h="250" data-a="Transformation de Fujisaki-Okamoto, étape par étape" data-steps></div>
+<div class="note prop"><div class="nt"><b>Proposition 6.1</b></div><p>Si K-PKE déchiffre correctement c = Encrypt(ek, m, r), alors Decaps(dk, c) = K.</p></div>
 <div class="dem"><p><strong>Démonstration.</strong> On a m′ = m, donc (K′, r′) = G(m ‖ H(ek)) = (K, r). Encrypt est déterministe une fois r fixé, d'où c′ = c. La décapsulation renvoie K′ = K. <span class="qed" aria-label="fin de la démonstration">∎</span></p></div>
 <h3 id="c6-c">c) Rejet implicite</h3>
 <p>Un chiffré modifié conduit, sauf exception, à c′ ≠ c. Decaps renvoie alors J(z ‖ c), valeur d'apparence aléatoire et toujours identique pour un même c. L'attaquant ne reçoit aucun signal d'erreur et l'attaque précédente ne lui apprend plus rien. Dans la librairie, le choix entre les deux clés se fait sans condition visible, à l'aide d'un <abbr class="g" data-g="masque">masque</abbr>.</p>
@@ -443,35 +474,35 @@ key</pre>
 </div>
 <p>La transformation dispose d'une <a class="s" href="https://eprint.iacr.org/2017/604" data-t="A Modular Analysis of the Fujisaki-Okamoto Transformation" data-w="D. Hofheinz, K. Hövelmanns et E. Kiltz, TCC, 2017" data-c="Analyse de la transformation, variantes à rejet implicite comprises.">preuve de sécurité IND-CCA2</a> dans le modèle de l'oracle aléatoire, où les fonctions de hachage sont idéalisées, sous l'hypothèse que Module-LWE est difficile. Cette preuve est admise.</p>
 <h3 id="c6-d">d) Tailles</h3>
-<p>Un polynôme de 256 coefficients codés sur d bits occupe 32d octets, et 12 bits suffisent pour un entier inférieur à 3329. On en déduit, en octets :</p>
+<p>Un polynôme de 256 coefficients codés sur d bits occupe 32d octets, et 12 bits suffisent pour un entier inférieur à 3329. On en déduit, en octets&nbsp;:</p>
 <div class="eq">|ek| = 384k + 32 &nbsp;&nbsp;&nbsp; |dk| = 768k + 96 &nbsp;&nbsp;&nbsp; |c| = 32(d<sub>u</sub>k + d<sub>v</sub>)</div>
 <div class="tw"><table style="min-width:560px"><thead><tr><th>Variante</th><th class="n">k</th><th class="n">d<sub>u</sub></th><th class="n">d<sub>v</sub></th><th class="n">ek</th><th class="n">dk</th><th class="n">c</th><th class="n">K</th></tr></thead><tbody>
 <tr><td>ML-KEM-512</td><td class="n">2</td><td class="n">10</td><td class="n">4</td><td class="n">800</td><td class="n">1 632</td><td class="n">768</td><td class="n">32</td></tr>
 <tr><td>ML-KEM-768</td><td class="n">3</td><td class="n">10</td><td class="n">4</td><td class="n">1 184</td><td class="n">2 400</td><td class="n">1 088</td><td class="n">32</td></tr>
 <tr><td>ML-KEM-1024</td><td class="n">4</td><td class="n">11</td><td class="n">5</td><td class="n">1 568</td><td class="n">3 168</td><td class="n">1 568</td><td class="n">32</td></tr>
 </tbody><caption>Tailles en octets (<a class="s" href="https://csrc.nist.gov/pubs/fips/203/final" data-t="FIPS 203 : Module-Lattice-Based Key-Encapsulation Mechanism Standard" data-w="NIST, août 2024, source primaire" data-c="Paramètres et tailles des clés et des chiffrés pour les trois variantes.">FIPS 203</a>).</caption></table></div>
-<div class="note retenir"><div class="nt">À retenir</div><p>L'aléa est dérivé du message, ce qui permet de refaire le chiffrement et de comparer. En cas de différence, la décapsulation renvoie une clé pseudo-aléatoire au lieu d'une erreur.</p></div>
+<div class="note retenir"><div class="nt"><b>À retenir</b></div><p>L'aléa est dérivé du message, ce qui permet de refaire le chiffrement et de comparer. En cas de différence, la décapsulation renvoie une clé pseudo-aléatoire au lieu d'une erreur.</p></div>
 <h3 id="exercices-6">e) Exercices</h3>
 <h4>Exercice 6.1</h4>
 <p>Retrouver les tailles de ek, dk et c pour ML-KEM-768.</p>
-<details><summary>Corrigé</summary><p>ek contient t, soit 3 polynômes de 384 octets, et la graine ρ : 1152 + 32 = <strong>1184</strong>. dk contient s (1152), ek (1184), H(ek) (32) et z (32), soit <strong>2400</strong>. c contient u et v compressés : 32 × (10 × 3 + 4) = <strong>1088</strong>.</p></details>
+<details><summary>Corrigé</summary><p>ek contient t, soit 3 polynômes de 384 octets, et la graine ρ&nbsp;: 1152 + 32 = <strong>1184</strong>. dk contient s (1152), ek (1184), H(ek) (32) et z (32), soit <strong>2400</strong>. c contient u et v compressés&nbsp;: 32 × (10 × 3 + 4) = <strong>1088</strong>.</p></details>
 <h4>Exercice 6.2</h4>
-<p>Pourquoi la valeur z doit-elle rester secrète ?</p>
+<p>Pourquoi la valeur z doit-elle rester secrète&nbsp;?</p>
 <details><summary>Corrigé</summary><p>Si z était connue, l'attaquant calculerait J(z ‖ c) et le comparerait à la clé effectivement utilisée. Il saurait si le chiffré a été rejeté, ce qui rétablirait le signal que le <abbr class="g" data-g="rejet">rejet implicite</abbr> supprime.</p></details>
 <h4>Exercice 6.3</h4>
-<p>Pourquoi la comparaison entre c et c′ doit-elle durer le même temps dans tous les cas ?</p>
+<p>Pourquoi la comparaison entre c et c′ doit-elle durer le même temps dans tous les cas&nbsp;?</p>
 <details><summary>Corrigé</summary><p>Une comparaison qui s'arrête au premier octet différent aurait une durée liée à la position de cette différence. La mesure du temps révélerait que le chiffré est rejeté, et à quel endroit il diffère. L'attaque redeviendrait possible sans message d'erreur.</p></details>
 </section>
 
 <section class="ch">
 <p class="ch-n">Chapitre 7 sur 7</p>
 <h2 id="c7" style="margin-top:6px">7. Algorithmique et implémentation</h2>
-<p>Ce chapitre relie les notions précédentes à la librairie <a href="implementer.html">ml-kem-rs</a>. Deux exigences s'ajoutent à l'exactitude : la rapidité et une durée d'exécution indépendante des secrets.</p>
+<p>Ce chapitre relie les notions précédentes à la librairie <a href="implementer.html">ml-kem-rs</a>. Deux exigences s'ajoutent à l'exactitude&nbsp;: la rapidité et une durée d'exécution indépendante des secrets.</p>
 <h3 id="c7-a">a) Transformée NTT</h3>
-<div class="note dire"><div class="nt">Proposition 7.1</div><p>Avec ζ = 17, on a dans ℤ<sub>q</sub>[X] :</p><div class="eq">X<sup>256</sup> + 1 = Π<sub>i=0</sub><sup>127</sup> (X² − ζ<sup>2i+1</sup>)</div>
+<div class="note prop"><div class="nt"><b>Proposition 7.1</b></div><p>Avec ζ = 17, on a dans ℤ<sub>q</sub>[X]&nbsp;:</p><div class="eq">X<sup>256</sup> + 1 = Π<sub>i=0</sub><sup>127</sup> (X² − ζ<sup>2i+1</sup>)</div>
 </div>
 <div class="dem"><p><strong>Démonstration.</strong> Posons Y = X². Il s'agit de factoriser Y<sup>128</sup> + 1. Pour tout i, (ζ<sup>2i+1</sup>)<sup>128</sup> = (ζ<sup>128</sup>)<sup>2i+1</sup> = (−1)<sup>2i+1</sup> = −1, donc ζ<sup>2i+1</sup> est racine. Les 128 valeurs obtenues pour 0 ≤ i ≤ 127 sont distinctes, car ζ est d'ordre 256. Un polynôme unitaire de degré 128 sur un corps, qui possède 128 racines distinctes, est le produit des facteurs correspondants. <span class="qed" aria-label="fin de la démonstration">∎</span></p></div>
-<p>Les facteurs sont premiers entre eux deux à deux. Le théorème chinois des restes identifie alors un élément de R<sub>q</sub> à la famille de ses 128 restes de degré au plus 1 : c'est sa <abbr class="g" data-g="domainentt">représentation NTT</abbr>. Le produit s'y calcule reste par reste.</p>
+<p>Les facteurs sont premiers entre eux deux à deux. Le théorème chinois des restes identifie alors un élément de R<sub>q</sub> à la famille de ses 128 restes de degré au plus 1&nbsp;: c'est sa <abbr class="g" data-g="domainentt">représentation NTT</abbr>. Le produit s'y calcule reste par reste.</p>
 <div class="tw"><table><thead><tr><th>Méthode</th><th class="n">Multiplications dans ℤ<sub>q</sub></th></tr></thead><tbody>
 <tr><td>Produit direct</td><td class="n">256² = 65 536</td></tr>
 <tr><td>Deux NTT</td><td class="n">2 × 7 × 128 = 1 792</td></tr>
@@ -482,7 +513,7 @@ key</pre>
 <p>Le gain est d'un facteur 18 environ. La complexité passe de O(n²) à <abbr class="g" data-g="complexite">O(n log n)</abbr>.</p>
 <h3 id="c7-b">b) Réduction de Barrett</h3>
 <p>La durée d'une division entière dépend des opérandes sur certains processeurs. On remplace donc la division par q par une multiplication et un décalage.</p>
-<div class="note dire"><div class="nt">Proposition 7.2</div><p>Soit M = ⌊2<sup>32</sup>/q⌋ = 1 290 167. Pour 0 ≤ x &lt; q², l'entier t = ⌊xM/2<sup>32</sup>⌋ vaut ⌊x/q⌋ ou ⌊x/q⌋ − 1. Par conséquent, 0 ≤ x − tq &lt; 2q.</p></div>
+<div class="note prop"><div class="nt"><b>Proposition 7.2</b></div><p>Soit M = ⌊2<sup>32</sup>/q⌋ = 1 290 167. Pour 0 ≤ x &lt; q², l'entier t = ⌊xM/2<sup>32</sup>⌋ vaut ⌊x/q⌋ ou ⌊x/q⌋ − 1. Par conséquent, 0 ≤ x − tq &lt; 2q.</p></div>
 <div class="dem"><p><strong>Démonstration.</strong> On écrit M = 2<sup>32</sup>/q − θ, avec 0 ≤ θ &lt; 1. Alors x/q − xM/2<sup>32</sup> = xθ/2<sup>32</sup>, qui est positif et strictement inférieur à q²/2<sup>32</sup> ≈ 0,0026. Deux réels dont l'écart est inférieur à 1 ont des parties entières égales ou consécutives, d'où la première affirmation. Si t = ⌊x/q⌋, x − tq est le reste, inférieur à q. Sinon, il vaut le reste augmenté de q, donc moins de 2q. <span class="qed" aria-label="fin de la démonstration">∎</span></p></div>
 <div class="term" style="margin:18px 0" aria-label="Extrait de field.rs">
 <div class="term-bar"><i></i><i></i><i></i><span>field.rs</span></div>
@@ -494,10 +525,10 @@ fn barrett(x: u32) -&gt; u16 {
 </div>
 <p>La fonction reduce_once retranche q si nécessaire, à l'aide d'un <abbr class="g" data-g="masque">masque binaire</abbr> et sans <abbr class="g" data-g="branchement">branchement</abbr>.</p>
 <h3 id="c7-c">c) Temps constant</h3>
-<p>Un programme est dit en <abbr class="g" data-g="tempsconstant">temps constant</abbr> si sa durée ne dépend pas des valeurs secrètes. En pratique, trois constructions sont proscrites sur ces valeurs : les branchements, les accès mémoire indexés par un secret et les divisions. L'attaque <a class="s" href="https://eprint.iacr.org/2024/1049" data-t="KyberSlash: Exploiting secret-dependent division timings in Kyber implementations" data-w="IACR ePrint 2024/1049, source primaire" data-c="Récupération d'une clé Kyber par mesure du temps d'une division dépendant du secret.">KyberSlash</a>, rendue publique fin 2023, exploitait une division de ce type dans plusieurs implémentations de Kyber.</p>
-<p>Le même principe s'observe sur la vérification d'un code à quatre chiffres : si la comparaison s'arrête au premier chiffre faux, sa durée révèle les chiffres un par un.</p>
+<p>Un programme est dit en <abbr class="g" data-g="tempsconstant">temps constant</abbr> si sa durée ne dépend pas des valeurs secrètes. En pratique, trois constructions sont proscrites sur ces valeurs&nbsp;: les branchements, les accès mémoire indexés par un secret et les divisions. L'attaque <a class="s" href="https://eprint.iacr.org/2024/1049" data-t="KyberSlash: Exploiting secret-dependent division timings in Kyber implementations" data-w="IACR ePrint 2024/1049, source primaire" data-c="Récupération d'une clé Kyber par mesure du temps d'une division dépendant du secret.">KyberSlash</a>, rendue publique fin 2023, exploitait une division de ce type dans plusieurs implémentations de Kyber.</p>
+<p>Le même principe s'observe sur la vérification d'un code à quatre chiffres&nbsp;: si la comparaison s'arrête au premier chiffre faux, sa durée révèle les chiffres un par un.</p>
 <div class="tool" id="tool-timing">
-<div class="tool-h"><h3>timing --pin</h3><span class="tag">Interactif</span></div>
+<div class="tool-h"><h3>Retrouver un code par le temps</h3><span class="tag">Interactif</span></div>
 <div class="pill-row" style="margin-top:0">
   <button type="button" data-mode="naive" aria-pressed="true">Comparaison naïve</button>
   <button type="button" data-mode="const" aria-pressed="false">Temps constant</button>
@@ -516,17 +547,17 @@ fn barrett(x: u32) -&gt; u16 {
 <tr><td>6</td><td>kem.rs</td><td>Encapsulation, décapsulation, rejet implicite</td></tr>
 </tbody></table></div>
 <h3 id="c7-e">e) Portée des contrôles</h3>
-<p>La conformité est contrôlée par les <a href="verifier.html">240 cas de test du NIST</a>. Un test réussi établit l'exactitude sur les cas examinés ; il ne démontre ni l'absence d'erreur, ni la résistance aux attaques. La librairie n'a fait l'objet d'aucun audit indépendant.</p>
-<div class="note retenir"><div class="nt">À retenir</div><p>La NTT repose sur la factorisation de X<sup>256</sup> + 1 modulo 3329. La <abbr class="g" data-g="barrett">réduction de Barrett</abbr> évite la division. L'exactitude et le temps constant sont deux propriétés distinctes, à contrôler séparément.</p></div>
+<p>La conformité est contrôlée par les <a href="verifier.html">240 cas de test du NIST</a>. Un test réussi établit l'exactitude sur les cas examinés&nbsp;; il ne démontre ni l'absence d'erreur, ni la résistance aux attaques. La librairie n'a fait l'objet d'aucun audit indépendant.</p>
+<div class="note retenir"><div class="nt"><b>À retenir</b></div><p>La NTT repose sur la factorisation de X<sup>256</sup> + 1 modulo 3329. La <abbr class="g" data-g="barrett">réduction de Barrett</abbr> évite la division. L'exactitude et le temps constant sont deux propriétés distinctes, à contrôler séparément.</p></div>
 <h3 id="exercices-7">f) Exercices</h3>
 <h4>Exercice 7.1</h4>
 <p>Appliquer la réduction de Barrett à x = 6 000 000, puis à x = 3329. Conclure sur l'utilité de reduce_once.</p>
-<details><summary>Corrigé</summary><p>Pour x = 6 000 000 : t = 1802 et x − 1802 × 3329 = <strong>1142</strong>, déjà inférieur à q. Pour x = 3329 : 3329 × 1 290 167 est inférieur à 2<sup>32</sup>, donc t = 0 et x − tq = 3329, qui n'est pas réduit. La soustraction finale est nécessaire et donne <strong>0</strong>.</p></details>
+<details><summary>Corrigé</summary><p>Pour x = 6 000 000&nbsp;: t = 1802 et x − 1802 × 3329 = <strong>1142</strong>, déjà inférieur à q. Pour x = 3329&nbsp;: 3329 × 1 290 167 est inférieur à 2<sup>32</sup>, donc t = 0 et x − tq = 3329, qui n'est pas réduit. La soustraction finale est nécessaire et donne <strong>0</strong>.</p></details>
 <h4>Exercice 7.2</h4>
 <p>Factoriser X⁴ + 1 modulo 17, d'abord en facteurs de degré 2, puis de degré 1.</p>
 <details><summary>Corrigé</summary><p>4² = 16 ≡ −1, donc X⁴ + 1 = X⁴ − 4² = (X² − 4)(X² + 4). Ensuite, 4 = 2² et −4 ≡ 13 ≡ 8², car 64 = 3 × 17 + 13. D'où X⁴ + 1 = <strong>(X − 2)(X + 2)(X − 8)(X + 8)</strong>. La factorisation est ici complète, car 8 divise 17 − 1.</p></details>
 <h4>Exercice 7.3</h4>
-<p>Une implémentation réussit tous les tests du NIST. Peut-on conclure qu'elle est sûre ?</p>
+<p>Une implémentation réussit tous les tests du NIST. Peut-on conclure qu'elle est sûre&nbsp;?</p>
 <details><summary>Corrigé</summary><p>Non. Ces tests comparent des sorties à des valeurs de référence. Ils ne mesurent pas la durée d'exécution, n'examinent pas la qualité de l'aléa et ne couvrent qu'un nombre fini d'entrées. Ils sont nécessaires, mais pas suffisants.</p></details>
 </section>
 
