@@ -30,7 +30,7 @@ article section.ch>p.ch-n{font:400 .8rem var(--mono);color:var(--fg-3);margin:28
 .qed{color:var(--accent)}
 .refs li{text-align:left}
 article h4{margin:22px 0 6px;font:700 .95rem var(--mono)}
-@media screen{section.ch.off{position:relative;contain:paint;height:0;margin:0;padding:0;border:0;overflow:hidden;visibility:hidden}.pseg{display:none}}
+@media screen{section.ch.off{position:relative;contain:paint;height:0;margin:0;padding:0;border:0;overflow:hidden;visibility:hidden}}
 @media (max-width:480px){.fig{padding:12px 10px}main article .fig pre{font-size:.76rem}}
 .ch-nav [hidden]{display:none}
 @media print{.ch-nav{display:none}}
@@ -497,6 +497,23 @@ fn barrett(x: u32) -&gt; u16 {
 </script>
 <script src="assets/glossary.js"></script>
 <script src="assets/site.js"></script>
+<script>
+/* Ligne de lecture : un segment par chapitre, rempli jusqu'à la fin du chapitre ouvert. */
+(function () {
+  var base = window.PQC_gauges; if (!base) return;
+  window.PQC_gauges = function () {
+    base();
+    var S = [].slice.call(document.querySelectorAll('section.ch')), B = document.querySelectorAll('.pseg span');
+    var c = S.findIndex(function (s) { return !s.classList.contains('off'); });
+    var fin = S[c].getBoundingClientRect().bottom + scrollY - innerHeight;
+    B.forEach(function (b, i) {
+      var p = i < c ? 1 : i > c ? 0 : fin > 0 ? Math.min(1, scrollY / fin) : 1;
+      b.style.setProperty('--p', p.toFixed(3)); b.classList.toggle('on', p > 0 && p < 1);
+    });
+  };
+  window.PQC_gauges();
+})();
+</script>
 <script src="assets/tools.js"></script>
 <script src="assets/mlkem.js"></script>
 <script src="assets/schemas.js"></script>
