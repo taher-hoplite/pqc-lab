@@ -83,7 +83,6 @@ article h4{margin:22px 0 6px;font:700 .95rem var(--mono)}
 <p>Ce choix soulève une difficulté propre. Les erreurs qui protègent le secret se retrouvent dans le calcul d'Alice, qui doit pourtant obtenir exactement la même clé que Bob. <strong>Comment construire, à partir d'équations volontairement faussées, un mécanisme d'établissement de clé qui soit à la fois correct pour le destinataire et sûr face à un adversaire ?</strong></p>
 <p>Pour répondre à cette question, le <a href="#c1">chapitre 1</a> définit ce que l'on attend d'un tel mécanisme. Les chapitres <a href="#c2">2</a> et <a href="#c3">3</a> mettent en place les outils algébriques. Le <a href="#c4">chapitre 4</a> étudie le problème LWE et le <a href="#c5">chapitre 5</a> le schéma de chiffrement qui en découle, dont la correction est démontrée. Le <a href="#c6">chapitre 6</a> traite des adversaires capables d'envoyer des messages modifiés et aboutit à ML-KEM. Le <a href="#c7">chapitre 7</a> aborde l'implémentation.</p>
 <h3 id="plan">Plan du cours</h3>
-<p>Chaque chapitre se déplie pour afficher ses sous-parties et ses exemples.</p>
 <details class="plan"><summary><span>1. Mécanisme d'encapsulation de clé</span></summary>
 <ol>
 <li><a href="#c1-a">Définition et correction</a> : les trois algorithmes d'un KEM et la condition pour que les deux clés soient égales.<ul><li>Schéma pas à pas : un échange ML-KEM-768 avec les tailles réelles</li></ul></li>
@@ -283,7 +282,7 @@ det A = 14×7 − 33×51 ≡ 64      64⁻¹ ≡ 47 (mod 97)
 Résolution avec (42, 65)  →  (12, 5)     le secret
 Résolution avec (43, 64)  →  (49, 54)    sans rapport</pre></div>
 <p>La résolution calcule A<sup>−1</sup>t = s + A<sup>−1</sup>e. L'erreur e est petite, mais A<sup>−1</sup> a des coefficients quelconques modulo 97 : A<sup>−1</sup>e n'est pas petit et masque s. L'<abbr class="g" data-g="gauss">élimination de Gauss</abbr> échoue pour cette raison.</p>
-<p>La démonstration suivante réduit le problème à une seule inconnue s modulo 97. Chaque point représente une équation b = a·s + e. Sans erreur, un seul secret convient à tous les points ; lorsque l'erreur augmente, plusieurs secrets deviennent compatibles.</p>
+<p>Avec une seule inconnue s modulo 97, le problème se représente dans le plan. Chaque point représente une équation b = a·s + e. Sans erreur, un seul secret convient à tous les points ; lorsque l'erreur augmente, plusieurs secrets deviennent compatibles.</p>
 <div class="tool" id="tool-lwe">
 <div class="tool-h"><h3>lwe --toy</h3><span class="tag">Interactif</span></div>
 <div class="ctl">
@@ -362,7 +361,7 @@ v = 36×1 + 81×2 + 1 + 49 = 248     ≡ 54
 
 w = v − sᵀ·u = 54 − (2×45 − 87)    = 51</pre></div>
 <p>w = 51 est proche de Δ = 49, donc le bit vaut 1. L'écart observé vaut 2, conforme à la formule : ε = (1×1 − 1×2) + 1 − (2×(−1) + (−1)×0) = 2.</p>
-<p>La démonstration suivante refait ce calcul avec d'autres nombres : quatre inconnues, huit équations et un bit 1 codé par 48. C'est une variante simplifiée, dans laquelle Bob additionne des équations choisies au hasard sans ajouter de bruit. Avec si peu d'inconnues, elle n'offre aucune sécurité.</p>
+<p>Une variante simplifiée comporte quatre inconnues et huit équations, avec un bit 1 codé par 48. Bob y additionne des équations choisies au hasard sans ajouter de bruit. Avec si peu d'inconnues, elle n'offre aucune sécurité.</p>
 <div class="tool" id="tool-mlkem">
 <div class="tool-h"><h3>kem --toy</h3><span class="tag">Interactif</span></div>
 <div class="mk-grid">
@@ -496,7 +495,7 @@ fn barrett(x: u32) -&gt; u16 {
 <p>La fonction reduce_once retranche q si nécessaire, à l'aide d'un <abbr class="g" data-g="masque">masque binaire</abbr> et sans <abbr class="g" data-g="branchement">branchement</abbr>.</p>
 <h3 id="c7-c">Temps constant</h3>
 <p>Un programme est dit en <abbr class="g" data-g="tempsconstant">temps constant</abbr> si sa durée ne dépend pas des valeurs secrètes. En pratique, trois constructions sont proscrites sur ces valeurs : les branchements, les accès mémoire indexés par un secret et les divisions. L'attaque <a class="s" href="https://eprint.iacr.org/2024/1049" data-t="KyberSlash: Exploiting secret-dependent division timings in Kyber implementations" data-w="IACR ePrint 2024/1049, source primaire" data-c="Récupération d'une clé Kyber par mesure du temps d'une division dépendant du secret.">KyberSlash</a>, rendue publique fin 2023, exploitait une division de ce type dans plusieurs implémentations de Kyber.</p>
-<p>La démonstration suivante montre le principe sur un cas plus simple, la vérification d'un code à quatre chiffres : la durée de la comparaison révèle les chiffres un par un.</p>
+<p>Le même principe s'observe sur la vérification d'un code à quatre chiffres : si la comparaison s'arrête au premier chiffre faux, sa durée révèle les chiffres un par un.</p>
 <div class="tool" id="tool-timing">
 <div class="tool-h"><h3>timing --pin</h3><span class="tag">Interactif</span></div>
 <div class="pill-row" style="margin-top:0">
